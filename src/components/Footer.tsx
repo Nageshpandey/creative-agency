@@ -340,6 +340,35 @@ export default function Footer() {
             </Box>
 
             <Box sx={{ mt: 3, pt: 2, borderTop: '1px dashed rgba(255, 255, 255, 0.15)' }}>
+              <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 900, display: 'block', mb: 1, letterSpacing: '0.05em' }}>
+                FEATURED JOURNAL ARTICLES:
+              </Typography>
+              <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0, display: 'flex', flexDirection: 'column', gap: 0.8 }}>
+                {[
+                  { title: 'AI Automation in 2026: Workflow Scale', slug: 'ai-automation-in-2026-how-businesses-can-automate-workflows-and-scale-faster' },
+                  { title: 'SEO in 2026: Search Visibility & Growth', slug: 'seo-in-2026-how-to-build-search-visibility-that-actually-drives-growth' },
+                  { title: 'Next.js 16 Markdown Rendering Guide', slug: 'rendering-markdown-in-nextjs-16-with-gray-matter-and-remark' },
+                ].map((art) => (
+                  <Box key={art.slug} component="li">
+                    <Link href={`/blogs/${art.slug}`} style={{ textDecoration: 'none' }}>
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          fontWeight: 600,
+                          fontSize: '0.78rem',
+                          color: '#CCCCCC',
+                          '&:hover': { color: '#ffffff', textDecoration: 'underline' },
+                        }}
+                      >
+                        → {art.title}
+                      </Typography>
+                    </Link>
+                  </Box>
+                ))}
+              </Box>
+            </Box>
+
+            <Box sx={{ mt: 3, pt: 2, borderTop: '1px dashed rgba(255, 255, 255, 0.15)' }}>
               <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 800, display: 'block', mb: 1, letterSpacing: '0.05em' }}>
                 AUTHORITATIVE STANDARDS & CITATIONS:
               </Typography>
