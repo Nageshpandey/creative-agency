@@ -140,7 +140,13 @@ export default function BlogDetailClient() {
     '@type': 'BlogPosting',
     headline: blog.title,
     description: blog.excerpt,
-    image: blog.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80',
+    image: {
+      '@type': 'ImageObject',
+      url: blog.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80',
+      width: '1200',
+      height: '630',
+      caption: `Cover image for article: ${blog.title}`,
+    },
     datePublished: blog.publishedAt,
     author: {
       '@type': 'Organization',
@@ -150,6 +156,10 @@ export default function BlogDetailClient() {
       '@type': 'Organization',
       name: 'Code Minerals',
       url: 'https://www.codeminerals.com',
+      logo: {
+        '@type': 'ImageObject',
+        url: 'https://www.codeminerals.com/icon.png',
+      },
     },
     mainEntityOfPage: {
       '@type': 'WebPage',
@@ -275,7 +285,7 @@ export default function BlogDetailClient() {
                     overflow: 'hidden',
                   }}
                 >
-                  <CardMedia component="img" image={blog.coverImage} alt={blog.title} sx={{ maxHeight: 480, objectFit: 'cover' }} />
+                  <CardMedia component="img" image={blog.coverImage} alt={`Featured cover illustration for blog article: ${blog.title} - ${blog.category}`} sx={{ maxHeight: 480, objectFit: 'cover' }} />
                 </Paper>
               )}
 
@@ -384,7 +394,7 @@ export default function BlogDetailClient() {
                 {relatedBlogs.map((rel) => (
                   <Grid size={{ xs: 12, sm: 6, md: 4 }} key={rel.id}>
                     <Card sx={{ border: '4px solid #121212', boxShadow: '6px 6px 0px #121212', height: '100%', display: 'flex', flexDirection: 'column' }}>
-                      <CardMedia component="img" height="180" image={rel.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80'} alt={rel.title} />
+                      <CardMedia component="img" height="180" image={rel.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80'} alt={`Thumbnail image for related blog post: ${rel.title} - ${rel.category}`} />
                       <CardContent sx={{ flexGrow: 1, p: 3 }}>
                         <Chip label={rel.category} size="small" sx={{ backgroundColor: '#F0C020', color: '#121212', fontWeight: 900, mb: 1.5 }} />
                         <Typography variant="h6" sx={{ fontWeight: 900, color: '#121212', mb: 1.5, lineHeight: 1.25 }}>

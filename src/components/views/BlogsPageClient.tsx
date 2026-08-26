@@ -332,7 +332,7 @@ export default function BlogListingPage() {
                           <CardMedia
                             component="img"
                             image={featuredArticle.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80'}
-                            alt={featuredArticle.title}
+                            alt={`Cover image for featured article: ${featuredArticle.title} - ${featuredArticle.category}`}
                             sx={{
                               width: '100%',
                               height: '100%',
@@ -496,7 +496,7 @@ export default function BlogListingPage() {
                           <CardMedia
                             component="img"
                             image={article.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80'}
-                            alt={article.title}
+                            alt={`Cover thumbnail for article: ${article.title} - ${article.category}`}
                             sx={{
                               position: 'absolute',
                               top: 0,
