@@ -1820,7 +1820,7 @@ export default function AdminDashboardPage() {
                 '&:hover': { backgroundColor: '#00c853' },
               }}
             >
-              {savingBlog ? 'SAVING...' : editingBlogId ? (blogFormData.status === 'Published' ? 'UPDATE ARTICLE →' : 'PUBLISH NOW →') : 'PUBLISH ARTICLE →'}
+              {savingBlog ? 'SAVING...' : editingBlogId ? (blogFormData.status === 'Published' ? 'UPDATE ARTICLE' : 'PUBLISH NOW') : 'PUBLISH ARTICLE'}
             </Button>
           </Box>
         </DialogActions>

@@ -162,7 +162,7 @@ export default function WorkDetailClient() {
                   </Typography>
                   <Link href="/contact" style={{ textDecoration: 'none' }}>
                     <Button variant="contained" color="warning" fullWidth endIcon={<ArrowForwardIcon />}>
-                      GET STARTED →
+                      GET STARTED
                     </Button>
                   </Link>
                 </Box>

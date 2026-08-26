@@ -590,7 +590,7 @@ export default function BlogListingPage() {
                                   },
                                 }}
                               >
-                                READ →
+                                READ ARTICLE
                               </Button>
                             </Link>
                           </Box>
@@ -662,7 +662,7 @@ export default function BlogListingPage() {
                     },
                   }}
                 >
-                  START A PROJECT TODAY →
+                  START A PROJECT TODAY
                 </Button>
               </Link>
             </Box>

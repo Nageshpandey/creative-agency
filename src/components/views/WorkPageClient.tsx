@@ -85,7 +85,7 @@ export default function WorkPage() {
 
                     <Link href={`/work/${project.slug}`} style={{ textDecoration: 'none', marginTop: 'auto' }}>
                       <Button variant="contained" color="warning" fullWidth endIcon={<ArrowForwardIcon />}>
-                        VIEW CASE STUDY →
+                        VIEW CASE STUDY
                       </Button>
                     </Link>
                   </CardContent>

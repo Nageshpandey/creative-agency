@@ -991,7 +991,7 @@ export default function Home() {
                         endIcon={<SendIcon />}
                         sx={{ py: 2, fontSize: '1.05rem' }}
                       >
-                        {submitting ? 'SENDING INQUIRY...' : 'SEND PROJECT INQUIRY →'}
+                        {submitting ? 'SENDING INQUIRY...' : 'SEND PROJECT INQUIRY'}
                       </Button>
                     </Grid>
                   </Grid>

@@ -232,7 +232,7 @@ export default function ContactPage() {
 
                   <Grid size={{ xs: 12 }}>
                     <Button type="submit" variant="contained" color="primary" size="large" fullWidth disabled={submitting} endIcon={<SendIcon />} sx={{ py: 2, fontSize: '1.05rem' }}>
-                      {submitting ? 'SENDING INQUIRY...' : 'SEND PROJECT INQUIRY →'}
+                      {submitting ? 'SENDING INQUIRY...' : 'SEND PROJECT INQUIRY'}
                     </Button>
                   </Grid>
                 </Grid>

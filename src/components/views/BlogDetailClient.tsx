@@ -528,7 +528,7 @@ export default function BlogDetailClient() {
                   </Typography>
                   <Link href="/contact" style={{ textDecoration: 'none' }}>
                     <Button variant="contained" color="primary" fullWidth size="large" endIcon={<ArrowForwardIcon />}>
-                      START A PROJECT →
+                      START A PROJECT
                     </Button>
                   </Link>
                 </Box>
