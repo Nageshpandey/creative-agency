@@ -1,0 +1,31 @@
+import mongoose, { Schema, Document } from 'mongoose';
+
+export interface IContactInquiry extends Document {
+  name: string;
+  email: string;
+  company?: string;
+  phone?: string;
+  projectType: string;
+  budget: string;
+  message: string;
+  createdAt: Date;
+}
+
+const ContactInquirySchema = new Schema<IContactInquiry>(
+  {
+    name: { type: String, required: true, trim: true },
+    email: { type: String, required: true, trim: true, lowercase: true },
+    company: { type: String, trim: true },
+    phone: { type: String, trim: true },
+    projectType: { type: String, required: true },
+    budget: { type: String, required: true },
+    message: { type: String, required: true },
+    createdAt: { type: Date, default: Date.now },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+export default mongoose.models.ContactInquiry ||
+  mongoose.model<IContactInquiry>('ContactInquiry', ContactInquirySchema);

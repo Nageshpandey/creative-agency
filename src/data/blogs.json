@@ -1,0 +1,58 @@
+[
+  {
+    "id": "blog_1787689800157_450",
+    "title": "Next.js for beginners",
+    "slug": "nextjs-for-beginners",
+    "excerpt": "React is a library for building web applications in a declarative fashion.",
+    "content": "React does many things for us. It also has great community and support but it lacks \"opinion\". It's a library, so it's minimal by definition and leaves a lot of heavy lifting on the developers like routing, asset management, and optimizations like code splitting. While this gives a lot of flexibility, it also leads to bad choices and poor application organization.\n\nThis is where Next.js comes into the picture. It gives the right set of tools and guides you with a process to make the most out of them.\n\nIt provides built-in support for\n\nDirectory-based routing\nPre-rendering to HTML for SEO (Search engine optimization)\nSSR (server-side rendering at request time)\nSSG (static site generation at build time)\nAPI routes\nMiddlewares\nImage optimization\nCode splitting\nto name a few.\n\nIt does all of this while keeping\n\ndeveloper experience optimal\nmaintenance overhead to a minimum",
+    "category": "Engineering",
+    "coverImage": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80",
+    "readTime": "5 min read",
+    "author": "Code Minerals Team",
+    "status": "Published",
+    "publishedAt": "2026-08-25T20:30:00.157Z",
+    "createdAt": "2026-08-25T20:30:00.157Z"
+  },
+  {
+    "id": "blog_1740441000000_1",
+    "title": "Building Scalable Web Applications with Next.js 15 and Server Actions",
+    "slug": "building-scalable-web-apps-nextjs-15",
+    "excerpt": "Discover how Next.js 15 App Router, Turbopack, and server actions revolutionize full-stack web application development for enterprise scale.",
+    "content": "## Introduction\nNext.js 15 introduces unprecedented performance improvements, streamlined developer ergonomics, and native server action capabilities. In this deep dive, we explore how Code Minerals leverages Next.js 15 to architect lightning-fast digital products.\n\n### Key Architectural Pillars\n1. **App Router & Turbopack**: Sub-second hot module reloading and optimized server-side rendering.\n2. **Server Actions & Mutations**: Direct backend data fetching without API boilerplate clutter.\n3. **Bauhaus Brutalist UI**: Combining raw grid layouts with ultra-smooth GSAP micro-animations.\n\n```typescript\nexport async function submitInquiry(formData: FormData) {\n  'use server';\n  // Server-side validation and database persistence\n  const email = formData.get('email');\n  await db.inquiries.create({ email });\n}\n```\n\n### Business Impact\nFaster page loads directly correlate with higher user engagement and SEO rankings. By reducing bundle sizes by up to 40%, companies experience lower bounce rates and enhanced conversion metrics.",
+    "category": "Engineering",
+    "coverImage": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80",
+    "readTime": "5 min read",
+    "author": "Code Minerals Team",
+    "status": "Published",
+    "publishedAt": "2026-08-25T10:00:00.000Z",
+    "createdAt": "2026-08-25T10:00:00.000Z"
+  },
+  {
+    "id": "blog_1740441000000_2",
+    "title": "Why Modern Graphic Design Systems Power High-Converting Software",
+    "slug": "why-graphic-design-systems-power-software",
+    "excerpt": "Graphic design is not just visual ornamentation — it is the structural language of user trust, brand distinction, and SaaS conversion.",
+    "content": "## Design is Engineering for Perception\nAt Code Minerals, graphic design and software development are two sides of the same coin. A sleek backend architecture is meaningless if the UI lacks visual hierarchy, visual rhythm, and clear typography.\n\n### The Bauhaus Aesthetic in Modern Tech\n- **Bold Geometry**: Sharp grids and solid borders create immediate visual grounding.\n- **Vibrant Primary Colors**: Red (#D02020), Blue (#1040C0), and Gold (#F0C020) command visual attention.\n- **Uncompromising Contrast**: Clear typography prevents user fatigue.\n\n> 'Good design is obvious. Great design is transparent.' — Joe Sparano\n\nInvesting in a unified design system ensures consistency across marketing landing pages, mobile apps, and admin control panels.",
+    "category": "Graphic Design",
+    "coverImage": "https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&w=1200&q=80",
+    "readTime": "4 min read",
+    "author": "Code Minerals Design Guild",
+    "status": "Published",
+    "publishedAt": "2026-08-24T14:20:00.000Z",
+    "createdAt": "2026-08-24T14:20:00.000Z"
+  },
+  {
+    "id": "blog_1740441000000_3",
+    "title": "Integrating Autonomous AI Workflows into Everyday Business SaaS",
+    "slug": "integrating-ai-workflows-business-saas",
+    "excerpt": "Learn how AI agents and automated LLM pipelines automate business inquiries, data analytics, and customer support in modern web platforms.",
+    "content": "## The Shift from Static SaaS to AI-First Systems\nModern software is no longer passive storage; it actively acts on behalf of users. AI integrations empower SaaS platforms to summarize documents, route customer queries, and generate actionable insights automatically.\n\n### Real-World AI Integrations\n1. **Automated Lead Triage**: Natural language parsing of incoming project inquiries.\n2. **Document Parsing**: Extracting structured data from PDFs and contracts.\n3. **Generative Content**: AI-assisted copywriting and brand asset generation.\n\nIntegrating AI requires robust error fallbacks and clean background task handling so user workflows remain uninterrupted.",
+    "category": "AI & Automation",
+    "coverImage": "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1200&q=80",
+    "readTime": "6 min read",
+    "author": "Code Minerals Engineering",
+    "status": "Published",
+    "publishedAt": "2026-08-22T09:15:00.000Z",
+    "createdAt": "2026-08-22T09:15:00.000Z"
+  }
+]

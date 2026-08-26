@@ -1,0 +1,1793 @@
+'use client';
+
+import React, { useState, useEffect, useCallback } from 'react';
+import Link from 'next/link';
+import {
+  Container,
+  Box,
+  Typography,
+  Grid,
+  TextField,
+  MenuItem,
+  Button,
+  IconButton,
+  Chip,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Snackbar,
+  Alert,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  InputAdornment,
+  CircularProgress,
+  Tooltip,
+} from '@mui/material';
+import SearchIcon from '@mui/icons-material/Search';
+import RefreshIcon from '@mui/icons-material/Refresh';
+import DownloadIcon from '@mui/icons-material/Download';
+import DeleteIcon from '@mui/icons-material/Delete';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import EmailIcon from '@mui/icons-material/Email';
+import LockIcon from '@mui/icons-material/Lock';
+import LockOpenIcon from '@mui/icons-material/LockOpen';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import PhoneIcon from '@mui/icons-material/Phone';
+import BusinessIcon from '@mui/icons-material/Business';
+import SaveIcon from '@mui/icons-material/Save';
+import AddIcon from '@mui/icons-material/Add';
+import EditIcon from '@mui/icons-material/Edit';
+import ArticleIcon from '@mui/icons-material/Article';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
+
+interface Inquiry {
+  id: string;
+  name: string;
+  email: string;
+  company?: string;
+  phone?: string;
+  projectType: string;
+  message: string;
+  status: 'New' | 'In Progress' | 'Contacted' | 'Closed';
+  notes?: string;
+  createdAt: string;
+}
+
+interface Stats {
+  total: number;
+  newCount: number;
+  inProgressCount: number;
+  contactedCount: number;
+  closedCount: number;
+}
+
+interface BlogArticle {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  category: string;
+  coverImage?: string;
+  readTime: string;
+  author: string;
+  status: 'Draft' | 'Published';
+  publishedAt: string;
+  createdAt: string;
+}
+
+const statusColors: Record<Inquiry['status'], { bg: string; color: string; border: string }> = {
+  New: { bg: '#D02020', color: '#ffffff', border: '#D02020' },
+  'In Progress': { bg: '#F0C020', color: '#121212', border: '#F0C020' },
+  Contacted: { bg: '#1040C0', color: '#ffffff', border: '#1040C0' },
+  Closed: { bg: '#00E676', color: '#121212', border: '#00E676' },
+};
+
+const projectTypeOptions = [
+  'All',
+  'Graphic Design',
+  'Web Development',
+  'Mobile Application Development',
+  'Android Development',
+  'Search Engine Optimization (SEO)',
+  'User Experience Design (UED)',
+  'Web Design',
+  'Logo Design',
+  'Application Development',
+  'SaaS Development',
+  'Other',
+];
+
+const blogCategories = [
+  'Engineering',
+  'Graphic Design',
+  'AI & Automation',
+  'SaaS Development',
+  'SEO & Growth',
+  'Tutorials',
+];
+
+export default function AdminDashboardPage() {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [pinInput, setPinInput] = useState<string>('');
+  const [pinError, setPinError] = useState<boolean>(false);
+
+  // Tab State
+  const [activeTab, setActiveTab] = useState<'inquiries' | 'blogs'>('inquiries');
+
+  // Inquiries State
+  const [inquiries, setInquiries] = useState<Inquiry[]>([]);
+  const [stats, setStats] = useState<Stats>({
+    total: 0,
+    newCount: 0,
+    inProgressCount: 0,
+    contactedCount: 0,
+    closedCount: 0,
+  });
+  const [loadingInquiries, setLoadingInquiries] = useState<boolean>(true);
+
+  // Inquiry Filters
+  const [searchInquiries, setSearchInquiries] = useState<string>('');
+  const [statusFilter, setStatusFilter] = useState<string>('All');
+  const [projectFilter, setProjectFilter] = useState<string>('All');
+
+  // Inquiry Detail View
+  const [selectedInquiry, setSelectedInquiry] = useState<Inquiry | null>(null);
+  const [adminNotesInput, setAdminNotesInput] = useState<string>('');
+  const [savingNotes, setSavingNotes] = useState<boolean>(false);
+
+  // Blogs State
+  const [blogs, setBlogs] = useState<BlogArticle[]>([]);
+  const [loadingBlogs, setLoadingBlogs] = useState<boolean>(false);
+  const [searchBlogs, setSearchBlogs] = useState<string>('');
+  const [blogCategoryFilter, setBlogCategoryFilter] = useState<string>('All');
+
+  // Blog Editor Modal State
+  const [editorOpen, setEditorOpen] = useState<boolean>(false);
+  const [editingBlogId, setEditingBlogId] = useState<string | null>(null); // null = create new
+  const [blogFormData, setBlogFormData] = useState({
+    title: '',
+    slug: '',
+    category: blogCategories[0],
+    coverImage: '',
+    excerpt: '',
+    content: '',
+    readTime: '5 min read',
+    author: 'Code Minerals Team',
+    status: 'Published' as 'Draft' | 'Published',
+  });
+  const [editorTab, setEditorTab] = useState<'write' | 'preview'>('write');
+  const [savingBlog, setSavingBlog] = useState<boolean>(false);
+
+  // Delete Confirmation
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; type: 'inquiry' | 'blog' } | null>(null);
+
+  // Toast
+  const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' | 'info' }>({
+    open: false,
+    message: '',
+    severity: 'success',
+  });
+
+  // Check auth session
+  useEffect(() => {
+    const savedSession = sessionStorage.getItem('code_minerals_admin_auth');
+    if (savedSession === 'true') {
+      setIsAuthenticated(true);
+    }
+  }, []);
+
+  // Fetch inquiries
+  const fetchInquiries = useCallback(async () => {
+    setLoadingInquiries(true);
+    try {
+      const params = new URLSearchParams();
+      if (searchInquiries) params.append('search', searchInquiries);
+      if (statusFilter !== 'All') params.append('status', statusFilter);
+      if (projectFilter !== 'All') params.append('projectType', projectFilter);
+
+      const res = await fetch(`/api/admin/queries?${params.toString()}`);
+      const data = await res.json();
+
+      if (data.success) {
+        setInquiries(data.queries || []);
+        if (data.stats) {
+          setStats(data.stats);
+        }
+      }
+    } catch {
+      setSnackbar({ open: true, message: 'Error loading client queries.', severity: 'error' });
+    } finally {
+      setLoadingInquiries(false);
+    }
+  }, [searchInquiries, statusFilter, projectFilter]);
+
+  // Fetch blogs
+  const fetchBlogs = useCallback(async () => {
+    setLoadingBlogs(true);
+    try {
+      const params = new URLSearchParams();
+      if (searchBlogs) params.append('search', searchBlogs);
+      if (blogCategoryFilter !== 'All') params.append('category', blogCategoryFilter);
+
+      const res = await fetch(`/api/admin/blogs?${params.toString()}`);
+      const data = await res.json();
+
+      if (data.success) {
+        setBlogs(data.blogs || []);
+      }
+    } catch {
+      setSnackbar({ open: true, message: 'Error loading blog posts.', severity: 'error' });
+    } finally {
+      setLoadingBlogs(false);
+    }
+  }, [searchBlogs, blogCategoryFilter]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      if (activeTab === 'inquiries') {
+        fetchInquiries();
+      } else {
+        fetchBlogs();
+      }
+    }
+  }, [isAuthenticated, activeTab, fetchInquiries, fetchBlogs]);
+
+  // PIN Login
+  const handlePinSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (pinInput === '1234' || pinInput === process.env.NEXT_PUBLIC_ADMIN_PIN) {
+      sessionStorage.setItem('code_minerals_admin_auth', 'true');
+      setIsAuthenticated(true);
+      setPinError(false);
+      setSnackbar({ open: true, message: 'Admin Panel Unlocked Successfully!', severity: 'success' });
+    } else {
+      setPinError(true);
+    }
+  };
+
+  const handleLogout = () => {
+    sessionStorage.removeItem('code_minerals_admin_auth');
+    setIsAuthenticated(false);
+    setPinInput('');
+  };
+
+  // Inquiry Status Change
+  const handleStatusChange = async (id: string, newStatus: Inquiry['status']) => {
+    try {
+      const res = await fetch('/api/admin/queries', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, status: newStatus }),
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        setSnackbar({ open: true, message: `Status updated to ${newStatus}`, severity: 'success' });
+        fetchInquiries();
+      }
+    } catch {
+      setSnackbar({ open: true, message: 'Network error updating status.', severity: 'error' });
+    }
+  };
+
+  // Save Notes inside inquiry modal
+  const handleSaveNotes = async () => {
+    if (!selectedInquiry) return;
+    setSavingNotes(true);
+    try {
+      const res = await fetch('/api/admin/queries', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: selectedInquiry.id, notes: adminNotesInput }),
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        setSnackbar({ open: true, message: 'Admin notes saved.', severity: 'success' });
+        setSelectedInquiry({ ...selectedInquiry, notes: adminNotesInput });
+        fetchInquiries();
+      }
+    } catch {
+      setSnackbar({ open: true, message: 'Error saving notes.', severity: 'error' });
+    } finally {
+      setSavingNotes(false);
+    }
+  };
+
+  // Open Blog Editor Modal (New or Edit)
+  const handleOpenBlogEditor = (blogToEdit?: BlogArticle) => {
+    if (blogToEdit) {
+      setEditingBlogId(blogToEdit.id);
+      setBlogFormData({
+        title: blogToEdit.title,
+        slug: blogToEdit.slug,
+        category: blogToEdit.category,
+        coverImage: blogToEdit.coverImage || '',
+        excerpt: blogToEdit.excerpt,
+        content: blogToEdit.content,
+        readTime: blogToEdit.readTime || '5 min read',
+        author: blogToEdit.author || 'Code Minerals Team',
+        status: blogToEdit.status,
+      });
+    } else {
+      setEditingBlogId(null);
+      setBlogFormData({
+        title: '',
+        slug: '',
+        category: blogCategories[0],
+        coverImage: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80',
+        excerpt: '',
+        content: '',
+        readTime: '5 min read',
+        author: 'Code Minerals Team',
+        status: 'Published',
+      });
+    }
+    setEditorTab('write');
+    setEditorOpen(true);
+  };
+
+  // Auto Generate Slug on Title Change
+  const handleBlogTitleChange = (newTitle: string) => {
+    const generatedSlug = newTitle
+      .toLowerCase()
+      .trim()
+      .replace(/[^\w\s-]/g, '')
+      .replace(/[\s_-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+
+    setBlogFormData((prev) => ({
+      ...prev,
+      title: newTitle,
+      slug: editingBlogId ? prev.slug : generatedSlug, // Auto fill slug if creating new
+    }));
+  };
+
+  // Save Blog Post (Create or Update)
+  const handleSaveBlog = async () => {
+    if (!blogFormData.title || !blogFormData.excerpt || !blogFormData.content) {
+      setSnackbar({ open: true, message: 'Please fill in Title, Excerpt, and Content.', severity: 'error' });
+      return;
+    }
+
+    setSavingBlog(true);
+    try {
+      const isEditing = Boolean(editingBlogId);
+      const url = '/api/admin/blogs';
+      const method = isEditing ? 'PATCH' : 'POST';
+      const payload = isEditing ? { id: editingBlogId, ...blogFormData } : blogFormData;
+
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        setSnackbar({
+          open: true,
+          message: isEditing ? 'Blog post updated successfully!' : 'Blog post published successfully!',
+          severity: 'success',
+        });
+        setEditorOpen(false);
+        fetchBlogs();
+      } else {
+        setSnackbar({ open: true, message: data.message || 'Save failed', severity: 'error' });
+      }
+    } catch {
+      setSnackbar({ open: true, message: 'Error saving blog post.', severity: 'error' });
+    } finally {
+      setSavingBlog(false);
+    }
+  };
+
+  // Delete Action
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+
+    try {
+      if (deleteTarget.type === 'inquiry') {
+        const res = await fetch(`/api/admin/queries?id=${deleteTarget.id}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.success) {
+          setSnackbar({ open: true, message: 'Inquiry deleted.', severity: 'info' });
+          if (selectedInquiry?.id === deleteTarget.id) setSelectedInquiry(null);
+          fetchInquiries();
+        }
+      } else {
+        const res = await fetch(`/api/admin/blogs?id=${deleteTarget.id}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.success) {
+          setSnackbar({ open: true, message: 'Blog post deleted.', severity: 'info' });
+          fetchBlogs();
+        }
+      }
+    } catch {
+      setSnackbar({ open: true, message: 'Error executing delete.', severity: 'error' });
+    } finally {
+      setDeleteTarget(null);
+    }
+  };
+
+  // Export Inquiry CSV
+  const handleExportCSV = () => {
+    if (inquiries.length === 0) {
+      setSnackbar({ open: true, message: 'No inquiries to export.', severity: 'info' });
+      return;
+    }
+
+    const headers = ['ID', 'Date', 'Name', 'Email', 'Company', 'Phone', 'Project Type', 'Status', 'Message', 'Notes'];
+    const rows = inquiries.map((item) => [
+      item.id,
+      new Date(item.createdAt).toLocaleString(),
+      `"${item.name.replace(/"/g, '""')}"`,
+      `"${item.email.replace(/"/g, '""')}"`,
+      `"${(item.company || '').replace(/"/g, '""')}"`,
+      `"${(item.phone || '').replace(/"/g, '""')}"`,
+      `"${item.projectType.replace(/"/g, '""')}"`,
+      item.status,
+      `"${item.message.replace(/"/g, '""')}"`,
+      `"${(item.notes || '').replace(/"/g, '""')}"`,
+    ]);
+
+    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `Code_Minerals_Queries_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    setSnackbar({ open: true, message: 'CSV report downloaded.', severity: 'success' });
+  };
+
+  // -------------------------------------------------------------
+  // PIN LOCK SCREEN
+  // -------------------------------------------------------------
+  if (!isAuthenticated) {
+    return (
+      <Box sx={{ backgroundColor: '#121212', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+        <Navbar />
+        <Container maxWidth="sm" sx={{ my: 'auto', py: 10 }}>
+          <Paper
+            elevation={0}
+            sx={{
+              backgroundColor: '#1E1E1E',
+              border: '4px solid #F0C020',
+              boxShadow: '10px 10px 0px #D02020',
+              p: 5,
+              textAlign: 'center',
+            }}
+          >
+            <Box
+              sx={{
+                width: 60,
+                height: 60,
+                backgroundColor: '#D02020',
+                border: '3px solid #ffffff',
+                boxShadow: '4px 4px 0px #F0C020',
+                mx: 'auto',
+                mb: 3,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#ffffff',
+              }}
+            >
+              <LockIcon sx={{ fontSize: 32 }} />
+            </Box>
+
+            <Typography variant="h4" sx={{ fontWeight: 900, color: '#ffffff', mb: 1, letterSpacing: '-0.02em' }}>
+              ADMIN ACCESS LOCK
+            </Typography>
+            <Typography variant="body2" sx={{ color: '#AAAAAA', mb: 4 }}>
+              Enter security PIN to manage queries and publish blogs (Default PIN: <strong>1234</strong>)
+            </Typography>
+
+            <Box component="form" onSubmit={handlePinSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+              <TextField
+                type="password"
+                placeholder="Enter Admin PIN"
+                value={pinInput}
+                onChange={(e) => setPinInput(e.target.value)}
+                error={pinError}
+                helperText={pinError ? 'Incorrect Admin PIN. Try 1234' : ''}
+                autoFocus
+                fullWidth
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    backgroundColor: '#121212 !important',
+                    color: '#ffffff !important',
+                    '& fieldset': { borderColor: '#F0C020 !important' },
+                  },
+                  '& .MuiInputBase-input': {
+                    color: '#ffffff !important',
+                    textAlign: 'center',
+                    fontSize: '1.25rem',
+                    fontWeight: 800,
+                    letterSpacing: '0.2em',
+                  },
+                }}
+              />
+
+              <Button
+                type="submit"
+                variant="contained"
+                size="large"
+                endIcon={<LockOpenIcon />}
+                sx={{
+                  backgroundColor: '#D02020',
+                  color: '#ffffff',
+                  py: 1.8,
+                  fontWeight: 900,
+                  fontSize: '1rem',
+                  border: '3px solid #ffffff',
+                  boxShadow: '4px 4px 0px #F0C020',
+                  '&:hover': {
+                    backgroundColor: '#1040C0',
+                    boxShadow: '6px 6px 0px #ffffff',
+                  },
+                }}
+              >
+                UNLOCK ADMIN DASHBOARD
+              </Button>
+            </Box>
+          </Paper>
+        </Container>
+        <Footer />
+      </Box>
+    );
+  }
+
+  // -------------------------------------------------------------
+  // MAIN ADMIN DASHBOARD UI
+  // -------------------------------------------------------------
+  return (
+    <Box sx={{ backgroundColor: '#121212', minHeight: '100vh', color: '#ffffff', pb: 10 }}>
+      <Navbar />
+
+      <Container maxWidth="xl" sx={{ pt: 6 }}>
+        {/* Header Bar */}
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: { xs: 'column', md: 'row' },
+            justifyContent: 'space-between',
+            alignItems: { xs: 'flex-start', md: 'center' },
+            gap: 2,
+            mb: 4,
+            borderBottom: '4px solid #1E1E1E',
+            pb: 3,
+          }}
+        >
+          <Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
+              <Box
+                sx={{
+                  backgroundColor: '#D02020',
+                  color: '#ffffff',
+                  px: 1.5,
+                  py: 0.4,
+                  fontWeight: 900,
+                  fontSize: '0.75rem',
+                  letterSpacing: '0.1em',
+                  border: '2px solid #ffffff',
+                }}
+              >
+                ADMIN CONSOLE
+              </Box>
+              <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 800 }}>
+                • SYSTEM OPERATIONAL
+              </Typography>
+            </Box>
+            <Typography variant="h3" sx={{ fontWeight: 900, color: '#ffffff', letterSpacing: '-0.03em' }}>
+              STUDIO MANAGEMENT SYSTEM
+            </Typography>
+          </Box>
+
+          <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+            {activeTab === 'blogs' && (
+              <Button
+                onClick={() => handleOpenBlogEditor()}
+                variant="contained"
+                startIcon={<AddIcon />}
+                sx={{
+                  backgroundColor: '#D02020',
+                  color: '#ffffff',
+                  fontWeight: 900,
+                  border: '2px solid #ffffff',
+                  boxShadow: '4px 4px 0px #F0C020',
+                  '&:hover': { backgroundColor: '#1040C0' },
+                }}
+              >
+                NEW BLOG POST
+              </Button>
+            )}
+
+            <Button
+              onClick={activeTab === 'inquiries' ? fetchInquiries : fetchBlogs}
+              variant="contained"
+              startIcon={<RefreshIcon />}
+              sx={{
+                backgroundColor: '#1E1E1E',
+                color: '#F0C020',
+                border: '2px solid #F0C020',
+                boxShadow: '4px 4px 0px #F0C020',
+                fontWeight: 900,
+                '&:hover': { backgroundColor: '#F0C020', color: '#121212' },
+              }}
+            >
+              REFRESH
+            </Button>
+
+            {activeTab === 'inquiries' && (
+              <Button
+                onClick={handleExportCSV}
+                variant="contained"
+                startIcon={<DownloadIcon />}
+                sx={{
+                  backgroundColor: '#F0C020',
+                  color: '#121212',
+                  fontWeight: 900,
+                  border: '2px solid #121212',
+                  boxShadow: '4px 4px 0px #D02020',
+                  '&:hover': { backgroundColor: '#ffffff', color: '#121212' },
+                }}
+              >
+                EXPORT CSV
+              </Button>
+            )}
+
+            <Button
+              onClick={handleLogout}
+              variant="contained"
+              startIcon={<LockIcon />}
+              sx={{
+                backgroundColor: '#D02020',
+                color: '#ffffff',
+                border: '2px solid #ffffff',
+                boxShadow: '4px 4px 0px #D02020',
+                fontWeight: 900,
+                '&:hover': { backgroundColor: '#b51919' },
+              }}
+            >
+              LOCK
+            </Button>
+          </Box>
+        </Box>
+
+        {/* TABS NAVIGATION */}
+        <Box sx={{ display: 'flex', gap: 2, mb: 4, borderBottom: '3px solid #333333', pb: 0 }}>
+          <Button
+            onClick={() => setActiveTab('inquiries')}
+            sx={{
+              py: 1.5,
+              px: 3,
+              fontSize: '1rem',
+              fontWeight: 900,
+              color: activeTab === 'inquiries' ? '#121212' : '#ffffff',
+              backgroundColor: activeTab === 'inquiries' ? '#F0C020' : 'transparent',
+              border: activeTab === 'inquiries' ? '3px solid #ffffff' : '3px solid transparent',
+              boxShadow: activeTab === 'inquiries' ? '4px 4px 0px #D02020' : 'none',
+              '&:hover': { backgroundColor: activeTab === 'inquiries' ? '#F0C020' : '#2A2A2A' },
+            }}
+          >
+            CLIENT INQUIRIES ({stats.total})
+          </Button>
+
+          <Button
+            onClick={() => setActiveTab('blogs')}
+            startIcon={<ArticleIcon />}
+            sx={{
+              py: 1.5,
+              px: 3,
+              fontSize: '1rem',
+              fontWeight: 900,
+              color: activeTab === 'blogs' ? '#121212' : '#ffffff',
+              backgroundColor: activeTab === 'blogs' ? '#F0C020' : 'transparent',
+              border: activeTab === 'blogs' ? '3px solid #ffffff' : '3px solid transparent',
+              boxShadow: activeTab === 'blogs' ? '4px 4px 0px #1040C0' : 'none',
+              '&:hover': { backgroundColor: activeTab === 'blogs' ? '#F0C020' : '#2A2A2A' },
+            }}
+          >
+            BLOG POSTS & EDITOR
+          </Button>
+        </Box>
+
+        {/* TAB 1: CLIENT INQUIRIES */}
+        {activeTab === 'inquiries' && (
+          <>
+            {/* Stats Metrics Cards */}
+            <Grid container spacing={3} sx={{ mb: 5 }}>
+              {[
+                { label: 'TOTAL QUERIES', value: stats.total, color: '#ffffff', border: '#F0C020' },
+                { label: 'NEW / UNREAD', value: stats.newCount, color: '#D02020', border: '#D02020' },
+                { label: 'IN PROGRESS', value: stats.inProgressCount, color: '#F0C020', border: '#F0C020' },
+                { label: 'CONTACTED & CLOSED', value: stats.contactedCount + stats.closedCount, color: '#00E676', border: '#00E676' },
+              ].map((card) => (
+                <Grid key={card.label} size={{ xs: 12, sm: 6, md: 3 }}>
+                  <Box
+                    sx={{
+                      backgroundColor: '#1E1E1E',
+                      border: `3px solid ${card.border}`,
+                      boxShadow: `4px 4px 0px ${card.border}`,
+                      p: 3,
+                    }}
+                  >
+                    <Typography variant="caption" sx={{ fontWeight: 900, color: '#AAAAAA', letterSpacing: '0.1em' }}>
+                      {card.label}
+                    </Typography>
+                    <Typography variant="h2" sx={{ fontWeight: 900, color: card.color, mt: 1 }}>
+                      {card.value}
+                    </Typography>
+                  </Box>
+                </Grid>
+              ))}
+            </Grid>
+
+            {/* Inquiry Filters */}
+            <Paper elevation={0} sx={{ backgroundColor: '#1E1E1E', border: '2px solid #333333', p: 3, mb: 4 }}>
+              <Grid container spacing={2.5} sx={{ alignItems: 'center' }}>
+                <Grid size={{ xs: 12, md: 5 }}>
+                  <TextField
+                    fullWidth
+                    placeholder="Search name, email, company, or message..."
+                    value={searchInquiries}
+                    onChange={(e) => setSearchInquiries(e.target.value)}
+                    sx={{
+                      '& .MuiOutlinedInput-root': {
+                        backgroundColor: '#121212 !important',
+                        color: '#ffffff !important',
+                        '& fieldset': { borderColor: '#444444 !important' },
+                        '&:hover fieldset': { borderColor: '#F0C020 !important' },
+                      },
+                      '& .MuiInputBase-input': { color: '#ffffff !important', fontWeight: 700 },
+                      '& .MuiInputBase-input::placeholder': { color: '#AAAAAA !important', opacity: 1 },
+                    }}
+                    slotProps={{
+                      input: {
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <SearchIcon sx={{ color: '#F0C020' }} />
+                          </InputAdornment>
+                        ),
+                      },
+                    }}
+                  />
+                </Grid>
+
+                <Grid size={{ xs: 12, sm: 6, md: 3.5 }}>
+                  <TextField
+                    select
+                    fullWidth
+                    label="Project Type"
+                    value={projectFilter}
+                    onChange={(e) => setProjectFilter(e.target.value)}
+                    sx={{
+                      '& .MuiInputLabel-root': { color: '#F0C020 !important', fontWeight: 800 },
+                      '& .MuiOutlinedInput-root': {
+                        backgroundColor: '#121212 !important',
+                        color: '#ffffff !important',
+                        '& fieldset': { borderColor: '#444444 !important' },
+                      },
+                      '& .MuiSelect-select': { color: '#ffffff !important', fontWeight: 800 },
+                      '& .MuiSelect-icon': { color: '#F0C020 !important' },
+                    }}
+                  >
+                    {projectTypeOptions.map((opt) => (
+                      <MenuItem key={opt} value={opt} sx={{ color: '#121212', fontWeight: 700 }}>
+                        {opt}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                </Grid>
+
+                <Grid size={{ xs: 12, sm: 6, md: 3.5 }}>
+                  <TextField
+                    select
+                    fullWidth
+                    label="Status Filter"
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                    sx={{
+                      '& .MuiInputLabel-root': { color: '#F0C020 !important', fontWeight: 800 },
+                      '& .MuiOutlinedInput-root': {
+                        backgroundColor: '#121212 !important',
+                        color: '#ffffff !important',
+                        '& fieldset': { borderColor: '#444444 !important' },
+                      },
+                      '& .MuiSelect-select': { color: '#ffffff !important', fontWeight: 800 },
+                      '& .MuiSelect-icon': { color: '#F0C020 !important' },
+                    }}
+                  >
+                    {['All', 'New', 'In Progress', 'Contacted', 'Closed'].map((s) => (
+                      <MenuItem key={s} value={s} sx={{ color: '#121212', fontWeight: 700 }}>
+                        {s}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                </Grid>
+              </Grid>
+            </Paper>
+
+            {/* Inquiries Table */}
+            <TableContainer
+              component={Paper}
+              elevation={0}
+              sx={{ backgroundColor: '#1E1E1E', border: '3px solid #333333', boxShadow: '6px 6px 0px #121212' }}
+            >
+              {loadingInquiries ? (
+                <Box sx={{ p: 8, textAlign: 'center' }}>
+                  <CircularProgress sx={{ color: '#F0C020' }} />
+                  <Typography sx={{ mt: 2, color: '#AAAAAA', fontWeight: 700 }}>Fetching Queries...</Typography>
+                </Box>
+              ) : inquiries.length === 0 ? (
+                <Box sx={{ p: 8, textAlign: 'center' }}>
+                  <Typography variant="h5" sx={{ fontWeight: 800, color: '#ffffff', mb: 1 }}>
+                    No Submitted Queries Found
+                  </Typography>
+                </Box>
+              ) : (
+                <Table sx={{ minWidth: 850 }}>
+                  <TableHead sx={{ backgroundColor: '#121212' }}>
+                    <TableRow>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>DATE</TableCell>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>CLIENT</TableCell>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>PROJECT TYPE</TableCell>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>MESSAGE PREVIEW</TableCell>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>STATUS</TableCell>
+                      <TableCell align="right" sx={{ color: '#F0C020', fontWeight: 900 }}>ACTIONS</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {inquiries.map((row) => {
+                      const sStyle = statusColors[row.status] || statusColors.New;
+                      return (
+                        <TableRow
+                          key={row.id}
+                          hover
+                          sx={{
+                            '&:nth-of-type(odd)': { backgroundColor: '#181818' },
+                            '&:hover': { backgroundColor: '#242424 !important' },
+                            borderBottom: '1px solid #2B2B2B',
+                          }}
+                        >
+                          <TableCell sx={{ color: '#AAAAAA', fontSize: '0.825rem', fontWeight: 700 }}>
+                            {new Date(row.createdAt).toLocaleDateString()}<br />
+                            <Typography variant="caption" sx={{ color: '#666666' }}>
+                              {new Date(row.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            </Typography>
+                          </TableCell>
+
+                          <TableCell>
+                            <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#ffffff' }}>
+                              {row.name}
+                            </Typography>
+                            <Typography variant="caption" sx={{ display: 'block', color: '#F0C020', fontWeight: 600 }}>
+                              {row.email}
+                            </Typography>
+                            {row.company && (
+                              <Typography variant="caption" sx={{ color: '#AAAAAA', display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.25 }}>
+                                <BusinessIcon sx={{ fontSize: 12 }} /> {row.company}
+                              </Typography>
+                            )}
+                            {row.phone && (
+                              <Typography variant="caption" sx={{ color: '#AAAAAA', display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                <PhoneIcon sx={{ fontSize: 12 }} /> {row.phone}
+                              </Typography>
+                            )}
+                          </TableCell>
+
+                          <TableCell>
+                            <Chip
+                              label={row.projectType}
+                              size="small"
+                              sx={{
+                                backgroundColor: '#2A2A2A',
+                                color: '#ffffff',
+                                fontWeight: 800,
+                                fontSize: '0.75rem',
+                                border: '1px solid #444444',
+                              }}
+                            />
+                          </TableCell>
+
+                          <TableCell sx={{ maxWidth: 300 }}>
+                            <Typography
+                              variant="body2"
+                              sx={{
+                                color: '#DDDDDD',
+                                fontSize: '0.85rem',
+                                display: '-webkit-box',
+                                WebkitLineClamp: 2,
+                                WebkitBoxOrient: 'vertical',
+                                overflow: 'hidden',
+                              }}
+                            >
+                              {row.message}
+                            </Typography>
+                          </TableCell>
+
+                          <TableCell>
+                            <TextField
+                              select
+                              size="small"
+                              value={row.status}
+                              onChange={(e) => handleStatusChange(row.id, e.target.value as Inquiry['status'])}
+                              sx={{
+                                minWidth: 130,
+                                '& .MuiOutlinedInput-root': {
+                                  backgroundColor: `${sStyle.bg} !important`,
+                                  borderRadius: 0,
+                                  '& fieldset': { borderColor: `${sStyle.border} !important`, borderWidth: '2px !important' },
+                                },
+                                '& .MuiSelect-select': {
+                                  color: `${sStyle.color} !important`,
+                                  fontWeight: '900 !important',
+                                  fontSize: '0.8rem !important',
+                                  py: '6px !important',
+                                  px: '10px !important',
+                                },
+                                '& .MuiSelect-icon': { color: `${sStyle.color} !important` },
+                              }}
+                            >
+                              {(['New', 'In Progress', 'Contacted', 'Closed'] as const).map((st) => (
+                                <MenuItem key={st} value={st} sx={{ fontWeight: 800, fontSize: '0.8rem', color: '#121212' }}>
+                                  {st}
+                                </MenuItem>
+                              ))}
+                            </TextField>
+                          </TableCell>
+
+                          <TableCell align="right">
+                            <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.8 }}>
+                              <Tooltip title="View Details & Notes">
+                                <IconButton
+                                  size="small"
+                                  onClick={() => {
+                                    setSelectedInquiry(row);
+                                    setAdminNotesInput(row.notes || '');
+                                  }}
+                                  sx={{ color: '#F0C020', border: '1px solid #F0C020', borderRadius: 0 }}
+                                >
+                                  <VisibilityIcon fontSize="small" />
+                                </IconButton>
+                              </Tooltip>
+
+                              <Tooltip title="Email Client">
+                                <IconButton
+                                  size="small"
+                                  component="a"
+                                  href={`mailto:${row.email}?subject=Regarding your ${encodeURIComponent(row.projectType)} Inquiry - Code Minerals`}
+                                  sx={{ color: '#1040C0', border: '1px solid #1040C0', borderRadius: 0 }}
+                                >
+                                  <EmailIcon fontSize="small" />
+                                </IconButton>
+                              </Tooltip>
+
+                              <Tooltip title="Delete Query">
+                                <IconButton
+                                  size="small"
+                                  onClick={() => setDeleteTarget({ id: row.id, type: 'inquiry' })}
+                                  sx={{ color: '#D02020', border: '1px solid #D02020', borderRadius: 0 }}
+                                >
+                                  <DeleteIcon fontSize="small" />
+                                </IconButton>
+                              </Tooltip>
+                            </Box>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              )}
+            </TableContainer>
+          </>
+        )}
+
+        {/* TAB 2: BLOG POSTS & EDITOR */}
+        {activeTab === 'blogs' && (
+          <>
+            {/* Blog Search & Category Filters */}
+            <Paper elevation={0} sx={{ backgroundColor: '#1E1E1E', border: '2px solid #333333', p: 3, mb: 4 }}>
+              <Grid container spacing={2.5} sx={{ alignItems: 'center' }}>
+                <Grid size={{ xs: 12, md: 6 }}>
+                  <TextField
+                    fullWidth
+                    placeholder="Search blog title, content, or excerpt..."
+                    value={searchBlogs}
+                    onChange={(e) => setSearchBlogs(e.target.value)}
+                    sx={{
+                      '& .MuiOutlinedInput-root': {
+                        backgroundColor: '#121212 !important',
+                        color: '#ffffff !important',
+                        '& fieldset': { borderColor: '#444444 !important' },
+                      },
+                      '& .MuiInputBase-input': { color: '#ffffff !important', fontWeight: 700 },
+                      '& .MuiInputBase-input::placeholder': { color: '#AAAAAA !important', opacity: 1 },
+                    }}
+                    slotProps={{
+                      input: {
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <SearchIcon sx={{ color: '#F0C020' }} />
+                          </InputAdornment>
+                        ),
+                      },
+                    }}
+                  />
+                </Grid>
+
+                <Grid size={{ xs: 12, sm: 6, md: 3.5 }}>
+                  <TextField
+                    select
+                    fullWidth
+                    label="Category Filter"
+                    value={blogCategoryFilter}
+                    onChange={(e) => setBlogCategoryFilter(e.target.value)}
+                    sx={{
+                      '& .MuiInputLabel-root': { color: '#F0C020 !important', fontWeight: 800 },
+                      '& .MuiOutlinedInput-root': {
+                        backgroundColor: '#121212 !important',
+                        color: '#ffffff !important',
+                        '& fieldset': { borderColor: '#444444 !important' },
+                      },
+                      '& .MuiSelect-select': { color: '#ffffff !important', fontWeight: 800 },
+                      '& .MuiSelect-icon': { color: '#F0C020 !important' },
+                    }}
+                  >
+                    {['All', ...blogCategories].map((cat) => (
+                      <MenuItem key={cat} value={cat} sx={{ color: '#121212', fontWeight: 700 }}>
+                        {cat}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                </Grid>
+
+                <Grid size={{ xs: 12, sm: 6, md: 2.5 }}>
+                  <Button
+                    onClick={() => handleOpenBlogEditor()}
+                    fullWidth
+                    variant="contained"
+                    startIcon={<AddIcon />}
+                    sx={{
+                      backgroundColor: '#D02020',
+                      color: '#ffffff',
+                      py: 1.8,
+                      fontWeight: 900,
+                      border: '2px solid #ffffff',
+                      boxShadow: '4px 4px 0px #F0C020',
+                      '&:hover': { backgroundColor: '#1040C0' },
+                    }}
+                  >
+                    WRITE ARTICLE
+                  </Button>
+                </Grid>
+              </Grid>
+            </Paper>
+
+            {/* Blog Posts Table */}
+            <TableContainer
+              component={Paper}
+              elevation={0}
+              sx={{ backgroundColor: '#1E1E1E', border: '3px solid #333333', boxShadow: '6px 6px 0px #121212' }}
+            >
+              {loadingBlogs ? (
+                <Box sx={{ p: 8, textAlign: 'center' }}>
+                  <CircularProgress sx={{ color: '#F0C020' }} />
+                  <Typography sx={{ mt: 2, color: '#AAAAAA', fontWeight: 700 }}>Fetching Blog Posts...</Typography>
+                </Box>
+              ) : blogs.length === 0 ? (
+                <Box sx={{ p: 8, textAlign: 'center' }}>
+                  <Typography variant="h5" sx={{ fontWeight: 800, color: '#ffffff', mb: 1 }}>
+                    No Blog Articles Found
+                  </Typography>
+                  <Button
+                    onClick={() => handleOpenBlogEditor()}
+                    variant="contained"
+                    startIcon={<AddIcon />}
+                    sx={{ mt: 2, backgroundColor: '#D02020', color: '#ffffff', fontWeight: 900 }}
+                  >
+                    CREATE YOUR FIRST BLOG POST
+                  </Button>
+                </Box>
+              ) : (
+                <Table sx={{ minWidth: 850 }}>
+                  <TableHead sx={{ backgroundColor: '#121212' }}>
+                    <TableRow>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>ARTICLE TITLE & SLUG</TableCell>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>CATEGORY</TableCell>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>AUTHOR & READ TIME</TableCell>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>STATUS</TableCell>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>DATE</TableCell>
+                      <TableCell align="right" sx={{ color: '#F0C020', fontWeight: 900 }}>ACTIONS</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {blogs.map((b) => (
+                      <TableRow
+                        key={b.id}
+                        hover
+                        sx={{
+                          '&:nth-of-type(odd)': { backgroundColor: '#181818' },
+                          '&:hover': { backgroundColor: '#242424 !important' },
+                          borderBottom: '1px solid #2B2B2B',
+                        }}
+                      >
+                        <TableCell>
+                          <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#ffffff', fontSize: '0.95rem' }}>
+                            {b.title}
+                          </Typography>
+                          <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 600, display: 'block' }}>
+                            /blog/{b.slug}
+                          </Typography>
+                        </TableCell>
+
+                        <TableCell>
+                          <Chip
+                            label={b.category}
+                            size="small"
+                            sx={{
+                              backgroundColor: '#2A2A2A',
+                              color: '#ffffff',
+                              fontWeight: 800,
+                              fontSize: '0.75rem',
+                              border: '1px solid #444444',
+                            }}
+                          />
+                        </TableCell>
+
+                        <TableCell>
+                          <Typography variant="caption" sx={{ color: '#DDDDDD', display: 'block', fontWeight: 700 }}>
+                            {b.author}
+                          </Typography>
+                          <Typography variant="caption" sx={{ color: '#888888' }}>
+                            {b.readTime}
+                          </Typography>
+                        </TableCell>
+
+                        <TableCell>
+                          <Chip
+                            label={b.status}
+                            size="small"
+                            sx={{
+                              backgroundColor: b.status === 'Published' ? '#00E676' : '#F0C020',
+                              color: '#121212',
+                              fontWeight: 900,
+                              fontSize: '0.725rem',
+                            }}
+                          />
+                        </TableCell>
+
+                        <TableCell sx={{ color: '#AAAAAA', fontSize: '0.825rem', fontWeight: 700 }}>
+                          {new Date(b.publishedAt).toLocaleDateString()}
+                        </TableCell>
+
+                        <TableCell align="right">
+                          <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.8 }}>
+                            <Tooltip title="Edit Post">
+                              <IconButton
+                                size="small"
+                                onClick={() => handleOpenBlogEditor(b)}
+                                sx={{ color: '#F0C020', border: '1px solid #F0C020', borderRadius: 0 }}
+                              >
+                                <EditIcon fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+
+                            <Tooltip title="View Article on Site">
+                              <IconButton
+                                size="small"
+                                component={Link}
+                                href={`/blog/${b.slug}`}
+                                target="_blank"
+                                sx={{ color: '#1040C0', border: '1px solid #1040C0', borderRadius: 0 }}
+                              >
+                                <OpenInNewIcon fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+
+                            <Tooltip title="Delete Post">
+                              <IconButton
+                                size="small"
+                                onClick={() => setDeleteTarget({ id: b.id, type: 'blog' })}
+                                sx={{ color: '#D02020', border: '1px solid #D02020', borderRadius: 0 }}
+                              >
+                                <DeleteIcon fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                          </Box>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </TableContainer>
+          </>
+        )}
+      </Container>
+
+      {/* RICH BLOG POST EDITOR MODAL */}
+      <Dialog
+        open={editorOpen}
+        onClose={() => setEditorOpen(false)}
+        maxWidth="lg"
+        fullWidth
+        slotProps={{
+          paper: {
+            sx: {
+              backgroundColor: '#1E1E1E',
+              color: '#ffffff',
+              border: '4px solid #F0C020',
+              boxShadow: '12px 12px 0px #D02020',
+              borderRadius: 0,
+            },
+          },
+        }}
+      >
+        <DialogTitle
+          sx={{
+            fontWeight: 900,
+            fontSize: '1.3rem',
+            color: '#F0C020',
+            backgroundColor: '#121212',
+            borderBottom: '3px solid #F0C020',
+            px: { xs: 2.5, sm: 4 },
+            py: 2.5,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 2,
+          }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Box sx={{ width: 12, height: 12, backgroundColor: '#D02020', border: '2px solid #ffffff' }} />
+            <Typography variant="h6" sx={{ fontWeight: 900, color: '#F0C020', fontSize: '1.25rem', letterSpacing: '-0.01em' }}>
+              {editingBlogId ? 'EDIT BLOG ARTICLE' : 'CREATE NEW BLOG ARTICLE'}
+            </Typography>
+          </Box>
+
+          <Box sx={{ display: 'flex', gap: 1.5 }}>
+            <Button
+              size="small"
+              onClick={() => setEditorTab('write')}
+              variant={editorTab === 'write' ? 'contained' : 'outlined'}
+              sx={{
+                backgroundColor: editorTab === 'write' ? '#F0C020' : 'transparent',
+                color: editorTab === 'write' ? '#121212' : '#ffffff',
+                border: '2px solid #F0C020',
+                fontWeight: 900,
+                fontSize: '0.8rem',
+                px: 2,
+                '&:hover': {
+                  backgroundColor: '#F0C020',
+                  color: '#121212',
+                },
+              }}
+            >
+              WRITE CONTENT
+            </Button>
+            <Button
+              size="small"
+              onClick={() => setEditorTab('preview')}
+              variant={editorTab === 'preview' ? 'contained' : 'outlined'}
+              sx={{
+                backgroundColor: editorTab === 'preview' ? '#1040C0' : 'transparent',
+                color: '#ffffff',
+                border: '2px solid #1040C0',
+                fontWeight: 900,
+                fontSize: '0.8rem',
+                px: 2,
+                '&:hover': {
+                  backgroundColor: '#1040C0',
+                },
+              }}
+            >
+              PREVIEW
+            </Button>
+          </Box>
+        </DialogTitle>
+
+        <DialogContent sx={{ p: { xs: 2.5, sm: 4 }, pt: '36px !important', backgroundColor: '#1E1E1E' }}>
+          {editorTab === 'write' ? (
+            <Grid container spacing={3}>
+              <Grid size={{ xs: 12, md: 8 }}>
+                <TextField
+                  fullWidth
+                  label="Article Title *"
+                  value={blogFormData.title}
+                  onChange={(e) => handleBlogTitleChange(e.target.value)}
+                  placeholder="e.g. Building Scalable Web Apps with Next.js 15"
+                  sx={{
+                    mb: 1,
+                    '& .MuiInputLabel-root': {
+                      color: '#F0C020 !important',
+                      fontWeight: 800,
+                      backgroundColor: '#1E1E1E',
+                      px: 0.8,
+                      py: 0.1,
+                      borderRadius: '2px',
+                    },
+                    '& .MuiOutlinedInput-root': {
+                      backgroundColor: '#121212 !important',
+                      color: '#ffffff !important',
+                      '& fieldset': { borderColor: '#444444 !important', borderWidth: '2px !important' },
+                      '&:hover fieldset': { borderColor: '#F0C020 !important' },
+                      '&.Mui-focused fieldset': { borderColor: '#F0C020 !important' },
+                    },
+                    '& .MuiInputBase-input': { color: '#ffffff !important', fontWeight: 800 },
+                  }}
+                />
+              </Grid>
+
+              <Grid size={{ xs: 12, md: 4 }}>
+                <TextField
+                  fullWidth
+                  label="URL Slug (auto-generated)"
+                  value={blogFormData.slug}
+                  onChange={(e) => setBlogFormData({ ...blogFormData, slug: e.target.value })}
+                  sx={{
+                    mb: 1,
+                    '& .MuiInputLabel-root': {
+                      color: '#F0C020 !important',
+                      fontWeight: 800,
+                      backgroundColor: '#1E1E1E',
+                      px: 0.8,
+                      py: 0.1,
+                      borderRadius: '2px',
+                    },
+                    '& .MuiOutlinedInput-root': {
+                      backgroundColor: '#121212 !important',
+                      color: '#ffffff !important',
+                      '& fieldset': { borderColor: '#444444 !important', borderWidth: '2px !important' },
+                      '&:hover fieldset': { borderColor: '#F0C020 !important' },
+                      '&.Mui-focused fieldset': { borderColor: '#F0C020 !important' },
+                    },
+                    '& .MuiInputBase-input': { color: '#F0C020 !important', fontWeight: 700 },
+                  }}
+                />
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 4 }}>
+                <TextField
+                  select
+                  fullWidth
+                  label="Category *"
+                  value={blogFormData.category}
+                  onChange={(e) => setBlogFormData({ ...blogFormData, category: e.target.value })}
+                  sx={{
+                    mb: 1,
+                    '& .MuiInputLabel-root': {
+                      color: '#F0C020 !important',
+                      fontWeight: 800,
+                      backgroundColor: '#1E1E1E',
+                      px: 0.8,
+                      py: 0.1,
+                      borderRadius: '2px',
+                    },
+                    '& .MuiOutlinedInput-root': {
+                      backgroundColor: '#121212 !important',
+                      color: '#ffffff !important',
+                      '& fieldset': { borderColor: '#444444 !important', borderWidth: '2px !important' },
+                      '&:hover fieldset': { borderColor: '#F0C020 !important' },
+                      '&.Mui-focused fieldset': { borderColor: '#F0C020 !important' },
+                    },
+                    '& .MuiSelect-select': { color: '#ffffff !important', fontWeight: 800 },
+                    '& .MuiSelect-icon': { color: '#F0C020 !important' },
+                  }}
+                >
+                  {blogCategories.map((cat) => (
+                    <MenuItem key={cat} value={cat} sx={{ color: '#121212', fontWeight: 700 }}>
+                      {cat}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 4 }}>
+                <TextField
+                  fullWidth
+                  label="Read Time"
+                  value={blogFormData.readTime}
+                  onChange={(e) => setBlogFormData({ ...blogFormData, readTime: e.target.value })}
+                  placeholder="e.g. 5 min read"
+                  sx={{
+                    mb: 1,
+                    '& .MuiInputLabel-root': {
+                      color: '#F0C020 !important',
+                      fontWeight: 800,
+                      backgroundColor: '#1E1E1E',
+                      px: 0.8,
+                      py: 0.1,
+                      borderRadius: '2px',
+                    },
+                    '& .MuiOutlinedInput-root': {
+                      backgroundColor: '#121212 !important',
+                      color: '#ffffff !important',
+                      '& fieldset': { borderColor: '#444444 !important', borderWidth: '2px !important' },
+                      '&:hover fieldset': { borderColor: '#F0C020 !important' },
+                      '&.Mui-focused fieldset': { borderColor: '#F0C020 !important' },
+                    },
+                    '& .MuiInputBase-input': { color: '#ffffff !important', fontWeight: 700 },
+                  }}
+                />
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 4 }}>
+                <TextField
+                  select
+                  fullWidth
+                  label="Status"
+                  value={blogFormData.status}
+                  onChange={(e) => setBlogFormData({ ...blogFormData, status: e.target.value as 'Draft' | 'Published' })}
+                  sx={{
+                    mb: 1,
+                    '& .MuiInputLabel-root': {
+                      color: '#F0C020 !important',
+                      fontWeight: 800,
+                      backgroundColor: '#1E1E1E',
+                      px: 0.8,
+                      py: 0.1,
+                      borderRadius: '2px',
+                    },
+                    '& .MuiOutlinedInput-root': {
+                      backgroundColor: '#121212 !important',
+                      color: '#ffffff !important',
+                      '& fieldset': { borderColor: '#444444 !important', borderWidth: '2px !important' },
+                      '&:hover fieldset': { borderColor: '#F0C020 !important' },
+                      '&.Mui-focused fieldset': { borderColor: '#F0C020 !important' },
+                    },
+                    '& .MuiSelect-select': { color: '#ffffff !important', fontWeight: 800 },
+                    '& .MuiSelect-icon': { color: '#F0C020 !important' },
+                  }}
+                >
+                  <MenuItem value="Published" sx={{ color: '#121212', fontWeight: 800 }}>Published</MenuItem>
+                  <MenuItem value="Draft" sx={{ color: '#121212', fontWeight: 800 }}>Draft</MenuItem>
+                </TextField>
+              </Grid>
+
+              <Grid size={{ xs: 12 }}>
+                <TextField
+                  fullWidth
+                  label="Cover Image URL"
+                  value={blogFormData.coverImage}
+                  onChange={(e) => setBlogFormData({ ...blogFormData, coverImage: e.target.value })}
+                  placeholder="https://images.unsplash.com/..."
+                  sx={{
+                    mb: 1,
+                    '& .MuiInputLabel-root': {
+                      color: '#F0C020 !important',
+                      fontWeight: 800,
+                      backgroundColor: '#1E1E1E',
+                      px: 0.8,
+                      py: 0.1,
+                      borderRadius: '2px',
+                    },
+                    '& .MuiOutlinedInput-root': {
+                      backgroundColor: '#121212 !important',
+                      color: '#ffffff !important',
+                      '& fieldset': { borderColor: '#444444 !important', borderWidth: '2px !important' },
+                      '&:hover fieldset': { borderColor: '#F0C020 !important' },
+                      '&.Mui-focused fieldset': { borderColor: '#F0C020 !important' },
+                    },
+                    '& .MuiInputBase-input': { color: '#ffffff !important', fontWeight: 700 },
+                  }}
+                />
+              </Grid>
+
+              <Grid size={{ xs: 12 }}>
+                <TextField
+                  fullWidth
+                  multiline
+                  rows={2}
+                  label="Article Excerpt (Summary for Cards) *"
+                  value={blogFormData.excerpt}
+                  onChange={(e) => setBlogFormData({ ...blogFormData, excerpt: e.target.value })}
+                  placeholder="Brief 1-2 sentence summary of the article..."
+                  sx={{
+                    mb: 1,
+                    '& .MuiInputLabel-root': {
+                      color: '#F0C020 !important',
+                      fontWeight: 800,
+                      backgroundColor: '#1E1E1E',
+                      px: 0.8,
+                      py: 0.1,
+                      borderRadius: '2px',
+                    },
+                    '& .MuiOutlinedInput-root': {
+                      backgroundColor: '#121212 !important',
+                      color: '#ffffff !important',
+                      '& fieldset': { borderColor: '#444444 !important', borderWidth: '2px !important' },
+                      '&:hover fieldset': { borderColor: '#F0C020 !important' },
+                      '&.Mui-focused fieldset': { borderColor: '#F0C020 !important' },
+                    },
+                    '& .MuiInputBase-input': { color: '#ffffff !important' },
+                  }}
+                />
+              </Grid>
+
+              <Grid size={{ xs: 12 }}>
+                <TextField
+                  fullWidth
+                  multiline
+                  rows={9}
+                  label="Article Content (Markdown Supported) *"
+                  value={blogFormData.content}
+                  onChange={(e) => setBlogFormData({ ...blogFormData, content: e.target.value })}
+                  placeholder="Write your article here... You can use headings (##), bullet lists (-), code blocks (```), and quotes (>)."
+                  sx={{
+                    '& .MuiInputLabel-root': {
+                      color: '#F0C020 !important',
+                      fontWeight: 800,
+                      backgroundColor: '#1E1E1E',
+                      px: 0.8,
+                      py: 0.1,
+                      borderRadius: '2px',
+                    },
+                    '& .MuiOutlinedInput-root': {
+                      backgroundColor: '#121212 !important',
+                      color: '#ffffff !important',
+                      fontFamily: 'monospace',
+                      fontSize: '0.9rem',
+                      '& fieldset': { borderColor: '#444444 !important', borderWidth: '2px !important' },
+                      '&:hover fieldset': { borderColor: '#F0C020 !important' },
+                      '&.Mui-focused fieldset': { borderColor: '#F0C020 !important' },
+                    },
+                    '& .MuiInputBase-input': { color: '#ffffff !important' },
+                  }}
+                />
+              </Grid>
+            </Grid>
+          ) : (
+            <Paper elevation={0} sx={{ backgroundColor: '#121212', p: 4, border: '2px solid #333333', color: '#ffffff', minHeight: 400 }}>
+              <Chip label={blogFormData.category} sx={{ backgroundColor: '#F0C020', color: '#121212', fontWeight: 900, mb: 2 }} />
+              <Typography variant="h3" sx={{ fontWeight: 900, color: '#ffffff', mb: 2 }}>
+                {blogFormData.title || 'Untitled Article'}
+              </Typography>
+              <Typography variant="body1" sx={{ color: '#AAAAAA', mb: 4, fontStyle: 'italic' }}>
+                {blogFormData.excerpt}
+              </Typography>
+              <Paper elevation={0} sx={{ p: 3, backgroundColor: '#1E1E1E', border: '1px solid #333333', color: '#EEEEEE', whiteSpace: 'pre-wrap', lineHeight: 1.7 }}>
+                {blogFormData.content || 'No content written yet...'}
+              </Paper>
+            </Paper>
+          )}
+        </DialogContent>
+
+        <DialogActions sx={{ p: 3, borderTop: '2px solid #333333', justifyContent: 'space-between' }}>
+          <Button onClick={() => setEditorOpen(false)} variant="outlined" sx={{ color: '#ffffff', borderColor: '#666666' }}>
+            CANCEL
+          </Button>
+
+          <Box sx={{ display: 'flex', gap: 2 }}>
+            <Button
+              onClick={() => {
+                setBlogFormData({ ...blogFormData, status: 'Draft' });
+                handleSaveBlog();
+              }}
+              variant="outlined"
+              sx={{ color: '#F0C020', borderColor: '#F0C020', fontWeight: 800 }}
+            >
+              SAVE AS DRAFT
+            </Button>
+
+            <Button
+              onClick={handleSaveBlog}
+              disabled={savingBlog}
+              variant="contained"
+              startIcon={<SaveIcon />}
+              sx={{
+                backgroundColor: '#D02020',
+                color: '#ffffff',
+                fontWeight: 900,
+                border: '2px solid #ffffff',
+                boxShadow: '4px 4px 0px #F0C020',
+                '&:hover': { backgroundColor: '#1040C0' },
+              }}
+            >
+              {savingBlog ? 'SAVING...' : 'PUBLISH ARTICLE →'}
+            </Button>
+          </Box>
+        </DialogActions>
+      </Dialog>
+
+      {/* Inquiry Detail Modal */}
+      {selectedInquiry && (
+        <Dialog
+          open={Boolean(selectedInquiry)}
+          onClose={() => setSelectedInquiry(null)}
+          maxWidth="md"
+          fullWidth
+          slotProps={{
+            paper: {
+              sx: {
+                backgroundColor: '#1E1E1E',
+                color: '#ffffff',
+                border: '4px solid #F0C020',
+                boxShadow: '10px 10px 0px #D02020',
+                borderRadius: 0,
+              },
+            },
+          }}
+        >
+          <DialogTitle sx={{ fontWeight: 900, fontSize: '1.4rem', color: '#F0C020', borderBottom: '2px solid #333333' }}>
+            INQUIRY DETAILS — {selectedInquiry.name.toUpperCase()}
+          </DialogTitle>
+          <DialogContent sx={{ pt: 3 }}>
+            <Grid container spacing={3} sx={{ mb: 3 }}>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <Typography variant="caption" sx={{ color: '#888888', fontWeight: 800 }}>
+                  CLIENT EMAIL
+                </Typography>
+                <Typography variant="body1" sx={{ fontWeight: 800, color: '#ffffff' }}>
+                  {selectedInquiry.email}
+                </Typography>
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <Typography variant="caption" sx={{ color: '#888888', fontWeight: 800 }}>
+                  PHONE NUMBER
+                </Typography>
+                <Typography variant="body1" sx={{ fontWeight: 800, color: '#ffffff' }}>
+                  {selectedInquiry.phone || 'N/A'}
+                </Typography>
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <Typography variant="caption" sx={{ color: '#888888', fontWeight: 800 }}>
+                  COMPANY
+                </Typography>
+                <Typography variant="body1" sx={{ fontWeight: 800, color: '#ffffff' }}>
+                  {selectedInquiry.company || 'Individual / N/A'}
+                </Typography>
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <Typography variant="caption" sx={{ color: '#888888', fontWeight: 800 }}>
+                  PROJECT TYPE
+                </Typography>
+                <Typography variant="body1" sx={{ fontWeight: 800, color: '#00E676' }}>
+                  {selectedInquiry.projectType}
+                </Typography>
+              </Grid>
+            </Grid>
+
+            <Box sx={{ mb: 4 }}>
+              <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 900, mb: 1, display: 'block' }}>
+                FULL PROJECT DESCRIPTION & GOALS:
+              </Typography>
+              <Paper
+                elevation={0}
+                sx={{
+                  backgroundColor: '#121212',
+                  border: '2px solid #333333',
+                  p: 2.5,
+                  color: '#EEEEEE',
+                  fontSize: '0.95rem',
+                  lineHeight: 1.7,
+                  whiteSpace: 'pre-wrap',
+                }}
+              >
+                {selectedInquiry.message}
+              </Paper>
+            </Box>
+
+            <Box>
+              <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 900, mb: 1, display: 'block' }}>
+                INTERNAL ADMIN NOTES:
+              </Typography>
+              <TextField
+                fullWidth
+                multiline
+                rows={3}
+                placeholder="Add internal notes..."
+                value={adminNotesInput}
+                onChange={(e) => setAdminNotesInput(e.target.value)}
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    backgroundColor: '#121212 !important',
+                    color: '#ffffff !important',
+                    '& fieldset': { borderColor: '#444444 !important' },
+                  },
+                  '& .MuiInputBase-input': { color: '#ffffff !important' },
+                }}
+              />
+            </Box>
+          </DialogContent>
+
+          <DialogActions sx={{ p: 3, borderTop: '2px solid #333333', justifyContent: 'space-between' }}>
+            <Button
+              component="a"
+              href={`mailto:${selectedInquiry.email}?subject=Re: ${encodeURIComponent(selectedInquiry.projectType)} - Code Minerals`}
+              variant="outlined"
+              startIcon={<EmailIcon />}
+              sx={{ color: '#F0C020', borderColor: '#F0C020', fontWeight: 800 }}
+            >
+              REPLY VIA EMAIL
+            </Button>
+
+            <Box sx={{ display: 'flex', gap: 2 }}>
+              <Button onClick={() => setSelectedInquiry(null)} variant="outlined" sx={{ color: '#ffffff', borderColor: '#666666' }}>
+                CLOSE
+              </Button>
+              <Button
+                onClick={handleSaveNotes}
+                disabled={savingNotes}
+                variant="contained"
+                startIcon={<SaveIcon />}
+                sx={{
+                  backgroundColor: '#D02020',
+                  color: '#ffffff',
+                  fontWeight: 900,
+                  border: '2px solid #ffffff',
+                  boxShadow: '3px 3px 0px #F0C020',
+                  '&:hover': { backgroundColor: '#1040C0' },
+                }}
+              >
+                {savingNotes ? 'SAVING...' : 'SAVE NOTES'}
+              </Button>
+            </Box>
+          </DialogActions>
+        </Dialog>
+      )}
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        slotProps={{
+          paper: {
+            sx: { backgroundColor: '#1E1E1E', color: '#ffffff', border: '3px solid #D02020', p: 1 },
+          },
+        }}
+      >
+        <DialogTitle sx={{ fontWeight: 900, color: '#D02020' }}>CONFIRM DELETION</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" sx={{ color: '#DDDDDD' }}>
+            Are you sure you want to permanently delete this {deleteTarget?.type === 'blog' ? 'blog post' : 'client query'}? This action cannot be undone.
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ p: 2 }}>
+          <Button onClick={() => setDeleteTarget(null)} sx={{ color: '#ffffff' }}>
+            CANCEL
+          </Button>
+          <Button onClick={handleConfirmDelete} variant="contained" color="error" sx={{ fontWeight: 900 }}>
+            DELETE PERMANENTLY
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Toast Alert */}
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={4000}
+        onClose={() => setSnackbar({ ...snackbar, open: false })}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert
+          severity={snackbar.severity}
+          variant="filled"
+          onClose={() => setSnackbar({ ...snackbar, open: false })}
+          icon={<CheckCircleIcon />}
+          sx={{ border: '3px solid #121212', borderRadius: 0, fontWeight: 700 }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
+    </Box>
+  );
+}
