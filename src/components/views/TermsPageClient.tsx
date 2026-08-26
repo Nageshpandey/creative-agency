@@ -120,7 +120,7 @@ B. Termination for Cause: Either party may terminate immediately if the other pa
 B. Entire Agreement: These Terms, together with executed SOWs and privacy policies, constitute the entire agreement between Code Minerals and Client, superseding all prior oral or written negotiations.
 
 C. Contact & Inquiries:
-• Legal Desk: Code Minerals Engineering Guild
+• Legal Desk: Code Minerals
 • Email: hello@codeminerals.com
 • Domain: https://www.codeminerals.com`,
     },

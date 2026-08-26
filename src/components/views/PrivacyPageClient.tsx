@@ -124,7 +124,7 @@ To exercise any of these rights, submit a written request to hello@codeminerals.
 
 For privacy enquiries, statutory rights requests, or data protection questions:
 
-• Data Privacy Desk: Code Minerals Engineering Guild
+• Data Privacy Desk: Code Minerals
 • Direct Email: hello@codeminerals.com
 • Official Domain: https://www.codeminerals.com`,
     },

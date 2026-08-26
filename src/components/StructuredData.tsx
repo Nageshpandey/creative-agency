@@ -24,7 +24,7 @@ export default function StructuredData({ type, data }: StructuredDataProps) {
       url: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80',
       width: '1200',
       height: '630',
-      caption: 'Code Minerals Guild - Custom Software Development & Design Agency',
+      caption: 'Code Minerals - Custom Software Development & Design Agency',
     },
     description:
       'Code Minerals is a premier software development, SaaS engineering, AI integration, and graphic design agency. We engineer scalable web applications, mobile apps, and business automation systems.',
