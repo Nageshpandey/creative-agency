@@ -183,7 +183,7 @@ export default function BlogDetailClient() {
           }}
           className="bauhaus-grid-pattern"
         >
-          <Container maxWidth="lg">
+          <Container maxWidth="xl" sx={{ px: { xs: 2, sm: 4, md: 6 } }}>
             <Link href="/blogs" style={{ textDecoration: 'none' }}>
               <Button
                 variant="outlined"
@@ -272,9 +272,9 @@ export default function BlogDetailClient() {
         </Box>
 
         {/* ARTICLE COVER & CONTENT BODY */}
-        <Container maxWidth="lg" sx={{ py: { xs: 6, md: 10 } }}>
-          <Grid container spacing={6}>
-            <Grid size={{ xs: 12, md: 8 }}>
+        <Container maxWidth="xl" sx={{ px: { xs: 2, sm: 4, md: 6 }, py: { xs: 6, md: 10 } }}>
+          <Grid container spacing={5}>
+            <Grid size={{ xs: 12, lg: 8.5 }}>
               {blog.coverImage && (
                 <Paper
                   elevation={0}
@@ -448,31 +448,52 @@ export default function BlogDetailClient() {
                   },
                 }}
               >
-                {/* Article Header Badge */}
+                {/* Article Header Badge Bar */}
                 <Box
                   sx={{
                     display: 'flex',
                     alignItems: 'center',
                     justify: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: 2.5,
                     mb: 4,
-                    pb: 2,
+                    pb: 2.5,
                     borderBottom: '3px solid #121212',
                   }}
                 >
-                  <Chip
-                    label={blog.category}
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
+                    <Chip
+                      label={blog.category}
+                      sx={{
+                        backgroundColor: '#F0C020',
+                        color: '#121212',
+                        fontWeight: 900,
+                        border: '2.5px solid #121212',
+                        boxShadow: '3px 3px 0px #121212',
+                        borderRadius: 0,
+                        px: 1,
+                        py: 0.5,
+                        mr: 1,
+                      }}
+                    />
+                  </Box>
+                  <Box
                     sx={{
-                      backgroundColor: '#F0C020',
-                      color: '#121212',
-                      fontWeight: 900,
+                      backgroundColor: '#F5F5F5',
                       border: '2px solid #121212',
-                      boxShadow: '3px 3px 0px #121212',
-                      borderRadius: 0,
+                      px: 2,
+                      py: 0.6,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1,
+                      boxShadow: '2px 2px 0px #121212',
                     }}
-                  />
-                  <Typography variant="caption" sx={{ fontWeight: 800, color: '#666666' }}>
-                    READ TIME: {blog.readTime.toUpperCase()}
-                  </Typography>
+                  >
+                    <AccessTimeIcon sx={{ fontSize: 16, color: '#D02020' }} />
+                    <Typography variant="caption" sx={{ fontWeight: 800, color: '#121212', letterSpacing: '0.05em' }}>
+                      READ TIME: {blog.readTime.toUpperCase()}
+                    </Typography>
+                  </Box>
                 </Box>
 
                 <div dangerouslySetInnerHTML={{ __html: blog.content }} />
@@ -480,7 +501,7 @@ export default function BlogDetailClient() {
             </Grid>
 
             {/* SIDEBAR CTA & METADATA */}
-            <Grid size={{ xs: 12, md: 4 }}>
+            <Grid size={{ xs: 12, lg: 3.5 }}>
               <Box sx={{ position: 'sticky', top: 100, display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <Box
                   sx={{
