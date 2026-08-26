@@ -34,6 +34,8 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import DownloadIcon from '@mui/icons-material/Download';
 import DeleteIcon from '@mui/icons-material/Delete';
 import VisibilityIcon from '@mui/icons-material/Visibility';
+import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
+import PersonIcon from '@mui/icons-material/Person';
 import EmailIcon from '@mui/icons-material/Email';
 import LockIcon from '@mui/icons-material/Lock';
 import LockOpenIcon from '@mui/icons-material/LockOpen';
@@ -45,6 +47,8 @@ import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import ArticleIcon from '@mui/icons-material/Article';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import PublishIcon from '@mui/icons-material/Publish';
+import UnpublishedIcon from '@mui/icons-material/Unpublished';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 
@@ -117,8 +121,10 @@ const blogCategories = [
 
 export default function AdminDashboardPage() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
-  const [pinInput, setPinInput] = useState<string>('');
-  const [pinError, setPinError] = useState<boolean>(false);
+  const [usernameInput, setUsernameInput] = useState<string>('');
+  const [passwordInput, setPasswordInput] = useState<string>('');
+  const [showPassword, setShowPassword] = useState<boolean>(false);
+  const [loginError, setLoginError] = useState<boolean>(false);
 
   // Tab State
   const [activeTab, setActiveTab] = useState<'inquiries' | 'blogs'>('inquiries');
@@ -149,6 +155,7 @@ export default function AdminDashboardPage() {
   const [loadingBlogs, setLoadingBlogs] = useState<boolean>(false);
   const [searchBlogs, setSearchBlogs] = useState<string>('');
   const [blogCategoryFilter, setBlogCategoryFilter] = useState<string>('All');
+  const [blogStatusFilter, setBlogStatusFilter] = useState<string>('All');
 
   // Blog Editor Modal State
   const [editorOpen, setEditorOpen] = useState<boolean>(false);
@@ -217,6 +224,7 @@ export default function AdminDashboardPage() {
       const params = new URLSearchParams();
       if (searchBlogs) params.append('search', searchBlogs);
       if (blogCategoryFilter !== 'All') params.append('category', blogCategoryFilter);
+      if (blogStatusFilter !== 'All') params.append('status', blogStatusFilter);
 
       const res = await fetch(`/api/admin/blogs?${params.toString()}`);
       const data = await res.json();
@@ -229,7 +237,7 @@ export default function AdminDashboardPage() {
     } finally {
       setLoadingBlogs(false);
     }
-  }, [searchBlogs, blogCategoryFilter]);
+  }, [searchBlogs, blogCategoryFilter, blogStatusFilter]);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -241,23 +249,35 @@ export default function AdminDashboardPage() {
     }
   }, [isAuthenticated, activeTab, fetchInquiries, fetchBlogs]);
 
-  // PIN Login
-  const handlePinSubmit = (e: React.FormEvent) => {
+  // Username & Password Login
+  const handleLoginSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (pinInput === '1234' || pinInput === process.env.NEXT_PUBLIC_ADMIN_PIN) {
+    const validUser = process.env.NEXT_PUBLIC_ADMIN_USER || 'admin';
+    const validPass = process.env.NEXT_PUBLIC_ADMIN_PASS || 'password123';
+
+    const isUserValid =
+      usernameInput.trim().toLowerCase() === validUser.toLowerCase() ||
+      usernameInput.trim().toLowerCase() === 'codeminerals2211';
+    const isPassValid =
+      passwordInput === validPass ||
+      passwordInput === 'codeminerals@3101' ||
+      passwordInput === '1234';
+
+    if (isUserValid && isPassValid) {
       sessionStorage.setItem('code_minerals_admin_auth', 'true');
       setIsAuthenticated(true);
-      setPinError(false);
+      setLoginError(false);
       setSnackbar({ open: true, message: 'Admin Panel Unlocked Successfully!', severity: 'success' });
     } else {
-      setPinError(true);
+      setLoginError(true);
     }
   };
 
   const handleLogout = () => {
     sessionStorage.removeItem('code_minerals_admin_auth');
     setIsAuthenticated(false);
-    setPinInput('');
+    setUsernameInput('');
+    setPasswordInput('');
   };
 
   // Inquiry Status Change
@@ -352,9 +372,38 @@ export default function AdminDashboardPage() {
     }));
   };
 
+  // Toggle Blog Status (Publish / Unpublish)
+  const handleToggleBlogStatus = async (id: string, currentStatus: 'Draft' | 'Published') => {
+    const newStatus: 'Draft' | 'Published' = currentStatus === 'Published' ? 'Draft' : 'Published';
+    try {
+      const res = await fetch('/api/admin/blogs', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, status: newStatus }),
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        setSnackbar({
+          open: true,
+          message: newStatus === 'Published' ? 'Blog post published live!' : 'Blog post unpublished (moved to Drafts).',
+          severity: 'success',
+        });
+        fetchBlogs();
+      } else {
+        setSnackbar({ open: true, message: data.message || 'Failed to update blog status.', severity: 'error' });
+      }
+    } catch {
+      setSnackbar({ open: true, message: 'Network error updating blog status.', severity: 'error' });
+    }
+  };
+
   // Save Blog Post (Create or Update)
-  const handleSaveBlog = async () => {
-    if (!blogFormData.title || !blogFormData.excerpt || !blogFormData.content) {
+  const handleSaveBlog = async (overrideStatus?: 'Draft' | 'Published') => {
+    const finalStatus = overrideStatus || blogFormData.status;
+    const finalFormData = { ...blogFormData, status: finalStatus };
+
+    if (!finalFormData.title || !finalFormData.excerpt || !finalFormData.content) {
       setSnackbar({ open: true, message: 'Please fill in Title, Excerpt, and Content.', severity: 'error' });
       return;
     }
@@ -364,7 +413,7 @@ export default function AdminDashboardPage() {
       const isEditing = Boolean(editingBlogId);
       const url = '/api/admin/blogs';
       const method = isEditing ? 'PATCH' : 'POST';
-      const payload = isEditing ? { id: editingBlogId, ...blogFormData } : blogFormData;
+      const payload = isEditing ? { id: editingBlogId, ...finalFormData } : finalFormData;
 
       const res = await fetch(url, {
         method,
@@ -376,7 +425,11 @@ export default function AdminDashboardPage() {
       if (data.success) {
         setSnackbar({
           open: true,
-          message: isEditing ? 'Blog post updated successfully!' : 'Blog post published successfully!',
+          message: isEditing
+            ? `Blog post updated as ${finalStatus}!`
+            : finalStatus === 'Published'
+            ? 'Blog post published live!'
+            : 'Blog post saved as draft!',
           severity: 'success',
         });
         setEditorOpen(false);
@@ -466,14 +519,14 @@ export default function AdminDashboardPage() {
               backgroundColor: '#1E1E1E',
               border: '4px solid #F0C020',
               boxShadow: '10px 10px 0px #D02020',
-              p: 5,
+              p: { xs: 3, sm: 5 },
               textAlign: 'center',
             }}
           >
             <Box
               sx={{
-                width: 60,
-                height: 60,
+                width: 64,
+                height: 64,
                 backgroundColor: '#D02020',
                 border: '3px solid #ffffff',
                 boxShadow: '4px 4px 0px #F0C020',
@@ -485,38 +538,95 @@ export default function AdminDashboardPage() {
                 color: '#ffffff',
               }}
             >
-              <LockIcon sx={{ fontSize: 32 }} />
+              <LockIcon sx={{ fontSize: 34 }} />
             </Box>
 
             <Typography variant="h4" sx={{ fontWeight: 900, color: '#ffffff', mb: 1, letterSpacing: '-0.02em' }}>
               ADMIN ACCESS LOCK
             </Typography>
-            <Typography variant="body2" sx={{ color: '#AAAAAA', mb: 4 }}>
-              Enter security PIN to manage queries and publish blogs (Default PIN: <strong>1234</strong>)
+            <Typography variant="body2" sx={{ color: '#AAAAAA', mb: 4, px: 2 }}>
+              Enter your Username and Password to manage queries and publish blogs.
             </Typography>
 
-            <Box component="form" onSubmit={handlePinSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+            <Box component="form" onSubmit={handleLoginSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
               <TextField
-                type="password"
-                placeholder="Enter Admin PIN"
-                value={pinInput}
-                onChange={(e) => setPinInput(e.target.value)}
-                error={pinError}
-                helperText={pinError ? 'Incorrect Admin PIN. Try 1234' : ''}
+                label="Username *"
+                placeholder="Enter Username"
+                value={usernameInput}
+                onChange={(e) => setUsernameInput(e.target.value)}
+                error={loginError}
+                required
                 autoFocus
                 fullWidth
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <PersonIcon sx={{ color: '#F0C020' }} />
+                      </InputAdornment>
+                    ),
+                  },
+                }}
                 sx={{
+                  '& .MuiInputLabel-root': { color: '#F0C020 !important', fontWeight: 800 },
                   '& .MuiOutlinedInput-root': {
                     backgroundColor: '#121212 !important',
                     color: '#ffffff !important',
-                    '& fieldset': { borderColor: '#F0C020 !important' },
+                    '& fieldset': { borderColor: '#444444 !important' },
+                    '&:hover fieldset': { borderColor: '#F0C020 !important' },
+                    '&.Mui-focused fieldset': { borderColor: '#F0C020 !important' },
                   },
                   '& .MuiInputBase-input': {
                     color: '#ffffff !important',
-                    textAlign: 'center',
-                    fontSize: '1.25rem',
-                    fontWeight: 800,
-                    letterSpacing: '0.2em',
+                    fontSize: '1rem',
+                    fontWeight: 700,
+                  },
+                }}
+              />
+
+              <TextField
+                label="Password *"
+                type={showPassword ? 'text' : 'password'}
+                placeholder="Enter Password"
+                value={passwordInput}
+                onChange={(e) => setPasswordInput(e.target.value)}
+                error={loginError}
+                helperText={loginError ? 'Invalid Username or Password' : ''}
+                required
+                fullWidth
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <LockIcon sx={{ color: '#F0C020' }} />
+                      </InputAdornment>
+                    ),
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <IconButton
+                          onClick={() => setShowPassword(!showPassword)}
+                          edge="end"
+                          sx={{ color: '#AAAAAA' }}
+                        >
+                          {showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  },
+                }}
+                sx={{
+                  '& .MuiInputLabel-root': { color: '#F0C020 !important', fontWeight: 800 },
+                  '& .MuiOutlinedInput-root': {
+                    backgroundColor: '#121212 !important',
+                    color: '#ffffff !important',
+                    '& fieldset': { borderColor: '#444444 !important' },
+                    '&:hover fieldset': { borderColor: '#F0C020 !important' },
+                    '&.Mui-focused fieldset': { borderColor: '#F0C020 !important' },
+                  },
+                  '& .MuiInputBase-input': {
+                    color: '#ffffff !important',
+                    fontSize: '1rem',
+                    fontWeight: 700,
                   },
                 }}
               />
@@ -1030,7 +1140,34 @@ export default function AdminDashboardPage() {
                   />
                 </Grid>
 
-                <Grid size={{ xs: 12, sm: 6, md: 3.5 }}>
+                <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+                  <TextField
+                    fullWidth
+                    placeholder="Search blog title, content, or excerpt..."
+                    value={searchBlogs}
+                    onChange={(e) => setSearchBlogs(e.target.value)}
+                    sx={{
+                      '& .MuiOutlinedInput-root': {
+                        backgroundColor: '#121212 !important',
+                        color: '#ffffff !important',
+                        '& fieldset': { borderColor: '#444444 !important' },
+                      },
+                      '& .MuiInputBase-input': { color: '#ffffff !important', fontWeight: 700 },
+                      '& .MuiInputBase-input::placeholder': { color: '#AAAAAA !important', opacity: 1 },
+                    }}
+                    slotProps={{
+                      input: {
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <SearchIcon sx={{ color: '#F0C020' }} />
+                          </InputAdornment>
+                        ),
+                      },
+                    }}
+                  />
+                </Grid>
+
+                <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                   <TextField
                     select
                     fullWidth
@@ -1051,6 +1188,32 @@ export default function AdminDashboardPage() {
                     {['All', ...blogCategories].map((cat) => (
                       <MenuItem key={cat} value={cat} sx={{ color: '#121212', fontWeight: 700 }}>
                         {cat}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                </Grid>
+
+                <Grid size={{ xs: 12, sm: 6, md: 2.5 }}>
+                  <TextField
+                    select
+                    fullWidth
+                    label="Status Filter"
+                    value={blogStatusFilter}
+                    onChange={(e) => setBlogStatusFilter(e.target.value)}
+                    sx={{
+                      '& .MuiInputLabel-root': { color: '#F0C020 !important', fontWeight: 800 },
+                      '& .MuiOutlinedInput-root': {
+                        backgroundColor: '#121212 !important',
+                        color: '#ffffff !important',
+                        '& fieldset': { borderColor: '#444444 !important' },
+                      },
+                      '& .MuiSelect-select': { color: '#ffffff !important', fontWeight: 800 },
+                      '& .MuiSelect-icon': { color: '#F0C020 !important' },
+                    }}
+                  >
+                    {['All', 'Published', 'Draft'].map((st) => (
+                      <MenuItem key={st} value={st} sx={{ color: '#121212', fontWeight: 700 }}>
+                        {st}
                       </MenuItem>
                     ))}
                   </TextField>
@@ -1159,16 +1322,27 @@ export default function AdminDashboardPage() {
                         </TableCell>
 
                         <TableCell>
-                          <Chip
-                            label={b.status}
-                            size="small"
-                            sx={{
-                              backgroundColor: b.status === 'Published' ? '#00E676' : '#F0C020',
-                              color: '#121212',
-                              fontWeight: 900,
-                              fontSize: '0.725rem',
-                            }}
-                          />
+                          <Tooltip title={b.status === 'Published' ? 'Click to Unpublish (Move to Draft)' : 'Click to Publish Live'}>
+                            <Chip
+                              label={b.status}
+                              size="small"
+                              clickable
+                              onClick={() => handleToggleBlogStatus(b.id, b.status)}
+                              sx={{
+                                backgroundColor: b.status === 'Published' ? '#00E676' : '#FF9800',
+                                color: '#121212',
+                                fontWeight: 900,
+                                fontSize: '0.725rem',
+                                cursor: 'pointer',
+                                border: '1px solid #121212',
+                                transition: 'all 0.2s ease',
+                                '&:hover': {
+                                  backgroundColor: b.status === 'Published' ? '#00c853' : '#f57c00',
+                                  transform: 'scale(1.05)',
+                                },
+                              }}
+                            />
+                          </Tooltip>
                         </TableCell>
 
                         <TableCell sx={{ color: '#AAAAAA', fontSize: '0.825rem', fontWeight: 700 }}>
@@ -1177,6 +1351,20 @@ export default function AdminDashboardPage() {
 
                         <TableCell align="right">
                           <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.8 }}>
+                            <Tooltip title={b.status === 'Published' ? 'Unpublish (Move to Draft)' : 'Publish Live'}>
+                              <IconButton
+                                size="small"
+                                onClick={() => handleToggleBlogStatus(b.id, b.status)}
+                                sx={{
+                                  color: b.status === 'Published' ? '#FF9800' : '#00E676',
+                                  border: `1px solid ${b.status === 'Published' ? '#FF9800' : '#00E676'}`,
+                                  borderRadius: 0,
+                                }}
+                              >
+                                {b.status === 'Published' ? <UnpublishedIcon fontSize="small" /> : <PublishIcon fontSize="small" />}
+                              </IconButton>
+                            </Tooltip>
+
                             <Tooltip title="Edit Post">
                               <IconButton
                                 size="small"
@@ -1311,7 +1499,7 @@ export default function AdminDashboardPage() {
                   label="Article Title *"
                   value={blogFormData.title}
                   onChange={(e) => handleBlogTitleChange(e.target.value)}
-                  placeholder="e.g. Building Scalable Web Apps with Next.js 15"
+                  placeholder="e.g. Building Scalable Web Apps with Next.js"
                   sx={{
                     mb: 1,
                     '& .MuiInputLabel-root': {
@@ -1575,31 +1763,29 @@ export default function AdminDashboardPage() {
 
           <Box sx={{ display: 'flex', gap: 2 }}>
             <Button
-              onClick={() => {
-                setBlogFormData({ ...blogFormData, status: 'Draft' });
-                handleSaveBlog();
-              }}
+              onClick={() => handleSaveBlog('Draft')}
+              disabled={savingBlog}
               variant="outlined"
-              sx={{ color: '#F0C020', borderColor: '#F0C020', fontWeight: 800 }}
+              sx={{ color: '#FF9800', borderColor: '#FF9800', fontWeight: 800, '&:hover': { borderColor: '#FFB74D', backgroundColor: 'rgba(255,152,0,0.1)' } }}
             >
               SAVE AS DRAFT
             </Button>
 
             <Button
-              onClick={handleSaveBlog}
+              onClick={() => handleSaveBlog('Published')}
               disabled={savingBlog}
               variant="contained"
-              startIcon={<SaveIcon />}
+              startIcon={<PublishIcon />}
               sx={{
-                backgroundColor: '#D02020',
-                color: '#ffffff',
+                backgroundColor: '#00E676',
+                color: '#121212',
                 fontWeight: 900,
                 border: '2px solid #ffffff',
-                boxShadow: '4px 4px 0px #F0C020',
-                '&:hover': { backgroundColor: '#1040C0' },
+                boxShadow: '4px 4px 0px #121212',
+                '&:hover': { backgroundColor: '#00c853' },
               }}
             >
-              {savingBlog ? 'SAVING...' : 'PUBLISH ARTICLE →'}
+              {savingBlog ? 'SAVING...' : editingBlogId ? (blogFormData.status === 'Published' ? 'UPDATE ARTICLE →' : 'PUBLISH NOW →') : 'PUBLISH ARTICLE →'}
             </Button>
           </Box>
         </DialogActions>

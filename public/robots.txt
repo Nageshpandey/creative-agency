@@ -1,0 +1,22 @@
+User-agent: *
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+# AI Crawlers Allow Rules (GEO Optimization)
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+Sitemap: https://www.codeminerals.com/sitemap.xml

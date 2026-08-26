@@ -1,0 +1,42 @@
+# Code Minerals
+
+> Code Minerals is a premier full-stack software development agency, SaaS engineering studio, AI integration partner, and graphic design firm. We design, engineer, and deploy high-performance web applications, mobile apps, custom AI workflows, and corporate digital products.
+
+## Core Capabilities & Engineering Stack
+
+- **Web Application Development**: Custom high-speed portals using Next.js, React, TypeScript, Node.js, and Material UI. Built for sub-second page loads and enterprise scale.
+- **SaaS Platform Engineering**: Multi-tenant architectures, real-time data synchronization, recurring subscription billing, and granular security role management.
+- **AI & Autonomous Workflows**: Custom LLM integration (OpenAI, Anthropic), Retrieval-Augmented Generation (RAG), vector database search, automated document intelligence, and AI agents.
+- **Mobile Application Development**: Native Android development (Kotlin) and cross-platform mobile apps (React Native) with offline sync and push notification infrastructure.
+- **Graphic Design & Brutalist Systems**: Modern visual identity, brand guidelines, marketing collateral, social media design kits, and cohesive UX design systems.
+- **Growth & Search Optimization**: Search Engine Optimization (SEO), Answer Engine Optimization (AEO), and Generative Engine Optimization (GEO).
+
+## Key Agency Information
+
+- **Website**: https://www.codeminerals.com
+- **Direct Contact Email**: hello@codeminerals.com
+- **Official LinkedIn**: https://www.linkedin.com/company/code-minerals/
+- **Inquiry Response Time**: Under 24 Business Hours
+
+## Primary Section URLs
+
+- [Homepage & Overview](https://www.codeminerals.com)
+- [About Code Minerals Studio](https://www.codeminerals.com/about)
+- [Full Suite of 10 Digital Services](https://www.codeminerals.com/services)
+- [Architectural Digital Solutions](https://www.codeminerals.com/solutions)
+- [Selected Client Case Studies & Portfolio](https://www.codeminerals.com/work)
+- [Engineering & Design Blog Articles](https://www.codeminerals.com/blogs)
+- [Start a Project / Inquiry Form](https://www.codeminerals.com/contact)
+
+## Core Service Catalog
+
+- [Web Development](https://www.codeminerals.com/services/web-development): Next.js & React full-stack applications.
+- [Mobile Application Development](https://www.codeminerals.com/services/mobile-app-development): iOS & Android mobile apps.
+- [Android Development](https://www.codeminerals.com/services/android-development): Native Kotlin mobile applications.
+- [Search Engine Optimization (SEO)](https://www.codeminerals.com/services/seo-search-engine-optimization): Growth, AEO & GEO search strategies.
+- [Graphic Design](https://www.codeminerals.com/services/graphic-design): Brand collateral & visual design systems.
+- [User Experience Design (UED)](https://www.codeminerals.com/services/user-experience-design-ued): High-converting SaaS interface design.
+- [Web Design](https://.codeminerals.com/services/web-design): Responsive landing pages and corporate portals.
+- [Logo Design](https://www.codeminerals.com/services/logo-design): Brand identity & iconography systems.
+- [Application Development](https://www.codeminerals.com/services/application-development): Enterprise APIs & microservices.
+- [SaaS Development](https://www.codeminerals.com/services/saas-development): End-to-end multi-tenant SaaS platforms.

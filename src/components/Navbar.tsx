@@ -26,9 +26,9 @@ const navItems = [
   { label: 'SERVICES', href: '/services' },
   { label: 'SOLUTIONS', href: '/solutions' },
   { label: 'WORK', href: '/work' },
-  { label: 'BLOG', href: '/blog' },
+  { label: 'BLOGS', href: '/blogs' },
   { label: 'CONTACT', href: '/contact' },
-  { label: 'ADMIN', href: '/admin' },
+  { label: 'ADMIN', href: '/codemineralbase' },
 ];
 
 export default function Navbar() {

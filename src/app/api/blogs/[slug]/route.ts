@@ -14,7 +14,7 @@ export async function GET(
 
     const blog = await getBlogBySlugFromStore(slug);
 
-    if (!blog) {
+    if (!blog || blog.status !== 'Published') {
       return NextResponse.json({ success: false, message: 'Blog article not found' }, { status: 404 });
     }
 

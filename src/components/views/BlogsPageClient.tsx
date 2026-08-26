@@ -432,7 +432,7 @@ export default function BlogListingPage() {
                             </Typography>
                           </Box>
 
-                          <Link href={`/blog/${featuredArticle.slug}`} style={{ textDecoration: 'none' }}>
+                          <Link href={`/blogs/${featuredArticle.slug}`} style={{ textDecoration: 'none' }}>
                             <Button
                               variant="contained"
                               size="large"
@@ -571,7 +571,7 @@ export default function BlogListingPage() {
                               <CalendarTodayIcon sx={{ fontSize: 13 }} /> {new Date(article.publishedAt).toLocaleDateString()}
                             </Typography>
 
-                            <Link href={`/blog/${article.slug}`} style={{ textDecoration: 'none' }}>
+                            <Link href={`/blogs/${article.slug}`} style={{ textDecoration: 'none' }}>
                               <Button
                                 size="small"
                                 endIcon={<ArrowForwardIcon />}

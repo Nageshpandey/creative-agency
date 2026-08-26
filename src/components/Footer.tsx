@@ -11,7 +11,7 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import EmailIcon from '@mui/icons-material/Email';
 
 const techStackItems = [
-  { name: 'Next.js 15', tag: 'DEV', tagColor: '#F0C020' },
+  { name: 'Next.js', tag: 'DEV', tagColor: '#F0C020' },
   { name: 'React.js', tag: 'UI', tagColor: '#4080FF' },
   { name: 'Graphic Design', tag: 'ART', tagColor: '#FF4D4D' },
   { name: 'Kotlin (Android)', tag: 'APP', tagColor: '#00E676' },
@@ -165,7 +165,7 @@ export default function Footer() {
             {/* Social Channels */}
             <Box sx={{ display: 'flex', gap: 1.5 }}>
               {[
-                { icon: <LinkedInIcon />, href: 'https://linkedin.com', label: 'LinkedIn', color: '#1040C0' },
+                { icon: <LinkedInIcon />, href: 'https://www.linkedin.com/company/code-minerals/', label: 'LinkedIn', color: '#1040C0' },
                 { icon: <InstagramIcon />, href: 'https://instagram.com', label: 'Instagram', color: '#D02020' },
                 { icon: <GitHubIcon />, href: 'https://github.com', label: 'GitHub', color: '#F0C020' },
               ].map((s) => (
@@ -219,7 +219,7 @@ export default function Footer() {
                 { label: 'Our 10 Services', href: '/services' },
                 { label: 'Digital Solutions', href: '/solutions' },
                 { label: 'Selected Work', href: '/work' },
-                { label: 'Blog & Insights', href: '/blog' },
+                { label: 'Blog & Insights', href: '/blogs' },
                 { label: 'Start a Project', href: '/contact' },
               ].map((link) => (
                 <Box key={link.label} component="li">

@@ -1,0 +1,411 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import {
+  Container,
+  Box,
+  Typography,
+  Grid,
+  Button,
+  Chip,
+  Paper,
+  Divider,
+  CircularProgress,
+  IconButton,
+  Card,
+  CardContent,
+  CardMedia,
+} from '@mui/material';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
+import PersonIcon from '@mui/icons-material/Person';
+import ShareIcon from '@mui/icons-material/Share';
+import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
+import StructuredData from '@/components/StructuredData';
+
+interface BlogArticle {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  category: string;
+  coverImage?: string;
+  readTime: string;
+  author: string;
+  publishedAt: string;
+}
+
+export default function BlogDetailClient() {
+  const params = useParams();
+  const slug = params?.slug as string;
+
+  const [blog, setBlog] = useState<BlogArticle | null>(null);
+  const [relatedBlogs, setRelatedBlogs] = useState<BlogArticle[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [copied, setCopied] = useState<boolean>(false);
+
+  useEffect(() => {
+    async function loadArticle() {
+      if (!slug) return;
+      setLoading(true);
+      try {
+        const res = await fetch(`/api/blogs/${slug}`);
+        const data = await res.json();
+
+        if (data.success && data.blog) {
+          setBlog(data.blog);
+
+          // Fetch related articles
+          const relRes = await fetch(`/api/blogs?category=${encodeURIComponent(data.blog.category)}`);
+          const relData = await relRes.json();
+          if (relData.success && relData.blogs) {
+            setRelatedBlogs(relData.blogs.filter((b: BlogArticle) => b.slug !== slug).slice(0, 3));
+          }
+        }
+      } catch (err) {
+        console.error('Error fetching blog article:', err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadArticle();
+  }, [slug]);
+
+  const handleShare = () => {
+    if (typeof window !== 'undefined') {
+      navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 3000);
+    }
+  };
+
+  if (loading) {
+    return (
+      <Box sx={{ backgroundColor: '#F0F0F0', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+        <Navbar />
+        <Container maxWidth="md" sx={{ py: 16, textAlign: 'center', flexGrow: 1 }}>
+          <CircularProgress size={60} sx={{ color: '#D02020', mb: 3 }} />
+          <Typography variant="h5" sx={{ fontWeight: 800, color: '#121212' }}>
+            LOADING ARTICLE...
+          </Typography>
+        </Container>
+        <Footer />
+      </Box>
+    );
+  }
+
+  if (!blog) {
+    return (
+      <Box sx={{ backgroundColor: '#F0F0F0', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+        <Navbar />
+        <Container maxWidth="md" sx={{ py: 12, flexGrow: 1 }}>
+          <Paper
+            elevation={0}
+            sx={{
+              p: 6,
+              backgroundColor: '#ffffff',
+              border: '4px solid #121212',
+              boxShadow: '8px 8px 0px #121212',
+              textAlign: 'center',
+            }}
+          >
+            <Typography variant="h3" sx={{ fontWeight: 900, mb: 2, color: '#D02020' }}>
+              ARTICLE NOT FOUND
+            </Typography>
+            <Typography variant="body1" sx={{ color: '#555555', mb: 4 }}>
+              The requested blog article could not be found or has been moved.
+            </Typography>
+            <Link href="/blogs" style={{ textDecoration: 'none' }}>
+              <Button variant="contained" color="primary" startIcon={<ArrowBackIcon />}>
+                BACK TO BLOGS
+              </Button>
+            </Link>
+          </Paper>
+        </Container>
+        <Footer />
+      </Box>
+    );
+  }
+
+  const blogPostingSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: blog.title,
+    description: blog.excerpt,
+    image: blog.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80',
+    datePublished: blog.publishedAt,
+    author: {
+      '@type': 'Organization',
+      name: blog.author || 'Code Minerals Team',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Code Minerals',
+      url: 'https://www.codeminerals.com',
+    },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': `https://www.codeminerals.com/blogs/${blog.slug}`,
+    },
+  };
+
+  return (
+    <Box sx={{ backgroundColor: '#F0F0F0', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <StructuredData data={blogPostingSchema} />
+      <Navbar />
+
+      <Box component="main" sx={{ flexGrow: 1 }}>
+        {/* ARTICLE HERO HEADER */}
+        <Box
+          component="section"
+          sx={{
+            py: { xs: 6, md: 9 },
+            backgroundColor: '#ffffff',
+            borderBottom: '6px solid #121212',
+          }}
+          className="bauhaus-grid-pattern"
+        >
+          <Container maxWidth="lg">
+            <Link href="/blogs" style={{ textDecoration: 'none' }}>
+              <Button
+                variant="outlined"
+                size="small"
+                startIcon={<ArrowBackIcon />}
+                sx={{ mb: 4, borderColor: '#121212', color: '#121212', fontWeight: 800 }}
+              >
+                BACK TO BLOGS
+              </Button>
+            </Link>
+
+            <Box sx={{ mb: 3 }}>
+              <Chip
+                label={blog.category}
+                sx={{
+                  backgroundColor: '#D02020',
+                  color: '#ffffff',
+                  fontWeight: 900,
+                  fontSize: '0.85rem',
+                  border: '2px solid #121212',
+                  boxShadow: '3px 3px 0px #121212',
+                  px: 1,
+                  py: 0.5,
+                  mb: 2,
+                }}
+              />
+              <Typography
+                variant="h1"
+                sx={{
+                  fontSize: { xs: '2.2rem', sm: '3.2rem', md: '3.8rem' },
+                  lineHeight: 1.1,
+                  mb: 3,
+                  color: '#121212',
+                }}
+              >
+                {blog.title}
+              </Typography>
+
+              <Typography variant="body1" sx={{ fontSize: '1.25rem', color: '#444444', mb: 4, lineHeight: 1.6, fontWeight: 500 }}>
+                {blog.excerpt}
+              </Typography>
+            </Box>
+
+            <Grid container spacing={3} sx={{ alignItems: 'center', pt: 2, borderTop: '3px solid #121212' }}>
+              <Grid size={{ xs: 12, sm: 8 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, flexWrap: 'wrap' }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <PersonIcon sx={{ color: '#D02020' }} />
+                    <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#121212' }}>
+                      {blog.author}
+                    </Typography>
+                  </Box>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <CalendarTodayIcon sx={{ color: '#1040C0', fontSize: 18 }} />
+                    <Typography variant="caption" sx={{ fontWeight: 700, color: '#555555' }}>
+                      {new Date(blog.publishedAt).toLocaleDateString()}
+                    </Typography>
+                  </Box>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <AccessTimeIcon sx={{ color: '#F0C020', fontSize: 18 }} />
+                    <Typography variant="caption" sx={{ fontWeight: 700, color: '#555555' }}>
+                      {blog.readTime}
+                    </Typography>
+                  </Box>
+                </Box>
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 4 }} sx={{ display: 'flex', justifyContent: { xs: 'flex-start', sm: 'flex-end' }, gap: 1.5 }}>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  onClick={handleShare}
+                  startIcon={copied ? <CheckCircleIcon sx={{ color: '#00E676' }} /> : <ShareIcon />}
+                  sx={{
+                    borderColor: '#121212',
+                    color: '#121212',
+                    fontWeight: 800,
+                    backgroundColor: copied ? '#E8F5E9' : '#ffffff',
+                  }}
+                >
+                  {copied ? 'LINK COPIED!' : 'SHARE'}
+                </Button>
+              </Grid>
+            </Grid>
+          </Container>
+        </Box>
+
+        {/* ARTICLE COVER & CONTENT BODY */}
+        <Container maxWidth="lg" sx={{ py: { xs: 6, md: 10 } }}>
+          <Grid container spacing={6}>
+            <Grid size={{ xs: 12, md: 8 }}>
+              {blog.coverImage && (
+                <Paper
+                  elevation={0}
+                  sx={{
+                    border: '5px solid #121212',
+                    boxShadow: '10px 10px 0px #121212',
+                    mb: 6,
+                    overflow: 'hidden',
+                  }}
+                >
+                  <CardMedia component="img" image={blog.coverImage} alt={blog.title} sx={{ maxHeight: 480, objectFit: 'cover' }} />
+                </Paper>
+              )}
+
+              <Paper
+                elevation={0}
+                sx={{
+                  backgroundColor: '#ffffff',
+                  border: '5px solid #121212',
+                  boxShadow: '10px 10px 0px #121212',
+                  p: { xs: 3.5, sm: 6 },
+                  lineHeight: 1.8,
+                  fontSize: '1.1rem',
+                  color: '#222222',
+                  '& h2': {
+                    fontSize: '1.8rem',
+                    fontWeight: 900,
+                    mt: 4,
+                    mb: 2,
+                    color: '#121212',
+                    borderBottom: '3px solid #F0C020',
+                    pb: 1,
+                  },
+                  '& h3': {
+                    fontSize: '1.4rem',
+                    fontWeight: 800,
+                    mt: 3,
+                    mb: 1.5,
+                    color: '#1040C0',
+                  },
+                  '& p': {
+                    mb: 2.5,
+                  },
+                  '& ul, & ol': {
+                    mb: 3,
+                    pl: 4,
+                  },
+                  '& li': {
+                    mb: 1,
+                    fontWeight: 600,
+                  },
+                  '& blockquote': {
+                    borderLeft: '6px solid #D02020',
+                    backgroundColor: '#F9F9F9',
+                    p: 2.5,
+                    my: 3,
+                    fontStyle: 'italic',
+                    fontWeight: 700,
+                  },
+                  '& code': {
+                    backgroundColor: '#121212',
+                    color: '#F0C020',
+                    px: 1,
+                    py: 0.3,
+                    borderRadius: '3px',
+                    fontFamily: 'monospace',
+                  },
+                  '& pre': {
+                    backgroundColor: '#121212',
+                    color: '#00E5FF',
+                    p: 3,
+                    borderRadius: 0,
+                    overflowX: 'auto',
+                    my: 3,
+                    border: '3px solid #121212',
+                  },
+                }}
+              >
+                <div style={{ whiteSpace: 'pre-line' }}>{blog.content}</div>
+              </Paper>
+            </Grid>
+
+            {/* SIDEBAR CTA & METADATA */}
+            <Grid size={{ xs: 12, md: 4 }}>
+              <Box sx={{ position: 'sticky', top: 100, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <Box
+                  sx={{
+                    backgroundColor: '#F0C020',
+                    border: '5px solid #121212',
+                    boxShadow: '8px 8px 0px #121212',
+                    p: 4,
+                  }}
+                >
+                  <Typography variant="h5" sx={{ fontWeight: 900, color: '#121212', mb: 2 }}>
+                    WANT TO BUILD A SIMILAR SOLUTION?
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: '#222222', mb: 3, fontWeight: 600 }}>
+                    Our software guild engineers custom web applications, SaaS platforms, and AI automation engines tailored to your business goals.
+                  </Typography>
+                  <Link href="/contact" style={{ textDecoration: 'none' }}>
+                    <Button variant="contained" color="primary" fullWidth size="large" endIcon={<ArrowForwardIcon />}>
+                      START A PROJECT →
+                    </Button>
+                  </Link>
+                </Box>
+              </Box>
+            </Grid>
+          </Grid>
+
+          {/* RELATED ARTICLES */}
+          {relatedBlogs.length > 0 && (
+            <Box sx={{ mt: 12 }}>
+              <Typography variant="h3" sx={{ fontWeight: 900, color: '#121212', mb: 4 }}>
+                RELATED ARTICLES
+              </Typography>
+              <Grid container spacing={4}>
+                {relatedBlogs.map((rel) => (
+                  <Grid size={{ xs: 12, sm: 6, md: 4 }} key={rel.id}>
+                    <Card sx={{ border: '4px solid #121212', boxShadow: '6px 6px 0px #121212', height: '100%', display: 'flex', flexDirection: 'column' }}>
+                      <CardMedia component="img" height="180" image={rel.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80'} alt={rel.title} />
+                      <CardContent sx={{ flexGrow: 1, p: 3 }}>
+                        <Chip label={rel.category} size="small" sx={{ backgroundColor: '#F0C020', color: '#121212', fontWeight: 900, mb: 1.5 }} />
+                        <Typography variant="h6" sx={{ fontWeight: 900, color: '#121212', mb: 1.5, lineHeight: 1.25 }}>
+                          {rel.title}
+                        </Typography>
+                        <Link href={`/blogs/${rel.slug}`} style={{ textDecoration: 'none' }}>
+                          <Button size="small" endIcon={<ArrowForwardIcon />} sx={{ color: '#D02020', fontWeight: 900, p: 0 }}>
+                            READ ARTICLE →
+                          </Button>
+                        </Link>
+                      </CardContent>
+                    </Card>
+                  </Grid>
+                ))}
+              </Grid>
+            </Box>
+          )}
+        </Container>
+      </Box>
+
+      <Footer />
+    </Box>
+  );
+}
