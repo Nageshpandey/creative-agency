@@ -32,6 +32,14 @@ export const metadata: Metadata = {
       'Engineered for performance: Full-stack web apps, SaaS portals, custom AI engines, and brutalist design systems.',
     images: ['https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&h=630&q=80'],
   },
+  other: {
+    'article:published_time': '2026-08-01T00:00:00.000Z',
+    'article:modified_time': '2026-08-26T23:00:00.000Z',
+    'og:updated_time': '2026-08-26T23:00:00.000Z',
+    'date': '2026-08-26',
+    'dcterms.created': '2026-08-01',
+    'dcterms.modified': '2026-08-26',
+  },
 };
 
 export default function HomePage() {

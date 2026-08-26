@@ -341,25 +341,26 @@ export default function Home() {
               </Typography>
             </Box>
 
-            <Grid container spacing={3}>
-              {[
-                { title: 'Graphic Design', tag: 'DESIGN', desc: 'Brand Visuals • Marketing Collateral • Vector Art', bg: '#D02020', color: '#ffffff' },
-                { title: 'Web Development', tag: 'DEV', desc: 'Next.js • React • High-Performance Web Apps', bg: '#1040C0', color: '#ffffff' },
-                { title: 'Mobile App Development', tag: 'MOBILE', desc: 'Cross-Platform iOS & Android Native Solutions', bg: '#F0C020', color: '#121212' },
-                { title: 'Android Development', tag: 'ANDROID', desc: 'Kotlin • Google Play Publishing • Native APIs', bg: '#ffffff', color: '#121212' },
-                { title: 'SEO & Search Growth', tag: 'SEO', desc: 'Technical SEO • Core Web Vitals • Rankings', bg: '#121212', color: '#ffffff' },
-                { title: 'User Experience (UED)', tag: 'UX/UI', desc: 'User Research • Wireframes • Interactive Flows', bg: '#D02020', color: '#ffffff' },
-                { title: 'Web Design', tag: 'DESIGN', desc: 'Custom Layouts • Design Tokens • Atomic Systems', bg: '#ffffff', color: '#121212' },
-                { title: 'Logo & Identity', tag: 'BRAND', desc: 'Vector Logos • Typography • Brand Guidelines', bg: '#1040C0', color: '#ffffff' },
-                { title: 'Enterprise Apps', tag: 'ENTERPRISE', desc: 'Custom Software • Admin Panels • Databases', bg: '#F0C020', color: '#121212' },
-                { title: 'SaaS Platforms', tag: 'SAAS', desc: 'Multi-Tenant Architecture • Stripe Billing', bg: '#ffffff', color: '#121212' },
-                { title: 'Artificial Intelligence', tag: 'AI', desc: 'LLM Integrations • AI Agents • Automation', bg: '#D02020', color: '#ffffff' },
-                { title: 'Cloud & DevOps', tag: 'CLOUD', desc: 'AWS • Docker Containers • CI/CD Pipelines', bg: '#1040C0', color: '#ffffff' },
-                { title: 'Business Automation', tag: 'WORKFLOW', desc: 'Process Automation • Webhooks • Internal Tools', bg: '#F0C020', color: '#121212' },
-                { title: 'API & Integrations', tag: 'INTEGRATION', desc: 'REST Gateways • Payment Systems • CRMs', bg: '#121212', color: '#ffffff' },
-                { title: 'Digital Product Studio', tag: 'STUDIO', desc: '0 to 1 Product Strategy • Engineering • Scale', bg: '#D02020', color: '#ffffff' },
-              ].map((exp) => (
-                <Grid size={{ xs: 12, sm: 6, md: 4 }} key={exp.title} data-gsap-block>
+            <Box component="ul" sx={{ p: 0, m: 0, listStyle: 'none' }}>
+              <Grid container spacing={3}>
+                {[
+                  { title: 'Graphic Design', tag: 'DESIGN', desc: 'Brand Visuals • Marketing Collateral • Vector Art', bg: '#D02020', color: '#ffffff' },
+                  { title: 'Web Development', tag: 'DEV', desc: 'Next.js • React • High-Performance Web Apps', bg: '#1040C0', color: '#ffffff' },
+                  { title: 'Mobile App Development', tag: 'MOBILE', desc: 'Cross-Platform iOS & Android Native Solutions', bg: '#F0C020', color: '#121212' },
+                  { title: 'Android Development', tag: 'ANDROID', desc: 'Kotlin • Google Play Publishing • Native APIs', bg: '#ffffff', color: '#121212' },
+                  { title: 'SEO & Search Growth', tag: 'SEO', desc: 'Technical SEO • Core Web Vitals • Rankings', bg: '#121212', color: '#ffffff' },
+                  { title: 'User Experience (UED)', tag: 'UX/UI', desc: 'User Research • Wireframes • Interactive Flows', bg: '#D02020', color: '#ffffff' },
+                  { title: 'Web Design', tag: 'DESIGN', desc: 'Custom Layouts • Design Tokens • Atomic Systems', bg: '#ffffff', color: '#121212' },
+                  { title: 'Logo & Identity', tag: 'BRAND', desc: 'Vector Logos • Typography • Brand Guidelines', bg: '#1040C0', color: '#ffffff' },
+                  { title: 'Enterprise Apps', tag: 'ENTERPRISE', desc: 'Custom Software • Admin Panels • Databases', bg: '#F0C020', color: '#121212' },
+                  { title: 'SaaS Platforms', tag: 'SAAS', desc: 'Multi-Tenant Architecture • Stripe Billing', bg: '#ffffff', color: '#121212' },
+                  { title: 'Artificial Intelligence', tag: 'AI', desc: 'LLM Integrations • AI Agents • Automation', bg: '#D02020', color: '#ffffff' },
+                  { title: 'Cloud & DevOps', tag: 'CLOUD', desc: 'AWS • Docker Containers • CI/CD Pipelines', bg: '#1040C0', color: '#ffffff' },
+                  { title: 'Business Automation', tag: 'WORKFLOW', desc: 'Process Automation • Webhooks • Internal Tools', bg: '#F0C020', color: '#121212' },
+                  { title: 'API & Integrations', tag: 'INTEGRATION', desc: 'REST Gateways • Payment Systems • CRMs', bg: '#121212', color: '#ffffff' },
+                  { title: 'Digital Product Studio', tag: 'STUDIO', desc: '0 to 1 Product Strategy • Engineering • Scale', bg: '#D02020', color: '#ffffff' },
+                ].map((exp) => (
+                  <Grid size={{ xs: 12, sm: 6, md: 4 }} key={exp.title} data-gsap-block component="li">
                   <Box
                     className="bauhaus-press"
                     sx={{
@@ -406,6 +407,7 @@ export default function Home() {
                 </Grid>
               ))}
             </Grid>
+          </Box>
           </Container>
         </Box>
 
@@ -442,20 +444,22 @@ export default function Home() {
                     <Typography variant="h6" sx={{ color: tech.color, mb: 2, borderBottom: '3px solid #121212', pb: 1 }}>
                       {tech.cat}
                     </Typography>
-                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                    <Box component="ul" sx={{ p: 0, m: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 1 }}>
                       {tech.items.map((item) => (
-                        <Chip
-                          key={item}
-                          label={item}
-                          sx={{
-                            backgroundColor: '#ffffff',
-                            color: '#121212',
-                            border: '2px solid #121212',
-                            fontWeight: 700,
-                            boxShadow: '2px 2px 0px #121212',
-                            justifyContent: 'flex-start',
-                          }}
-                        />
+                        <Box component="li" key={item}>
+                          <Chip
+                            label={item}
+                            sx={{
+                              backgroundColor: '#ffffff',
+                              color: '#121212',
+                              border: '2px solid #121212',
+                              fontWeight: 700,
+                              boxShadow: '2px 2px 0px #121212',
+                              justifyContent: 'flex-start',
+                              width: '100%',
+                            }}
+                          />
+                        </Box>
                       ))}
                     </Box>
                   </Box>
@@ -491,11 +495,13 @@ export default function Home() {
                       <Typography variant="body2" sx={{ color: '#444444', mb: 3 }}>
                         {sol.description}
                       </Typography>
-                      <Box>
+                      <Box component="ul" sx={{ p: 0, m: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 0.5 }}>
                         {sol.features.map((f) => (
-                          <Typography key={f} variant="caption" sx={{ display: 'block', fontWeight: 600, color: '#121212' }}>
-                            ✓ {f}
-                          </Typography>
+                          <Box component="li" key={f}>
+                            <Typography variant="caption" sx={{ display: 'block', fontWeight: 600, color: '#121212' }}>
+                              ✓ {f}
+                            </Typography>
+                          </Box>
                         ))}
                       </Box>
                     </CardContent>
