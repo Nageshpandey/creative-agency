@@ -34,6 +34,7 @@ import SuperscriptIcon from '@mui/icons-material/Superscript';
 import LinkIcon from '@mui/icons-material/Link';
 import ImageIcon from '@mui/icons-material/Image';
 import CodeIcon from '@mui/icons-material/Code';
+import TableChartIcon from '@mui/icons-material/TableChart';
 import FormatClearIcon from '@mui/icons-material/FormatClear';
 
 interface RichTextEditorProps {
@@ -41,6 +42,74 @@ interface RichTextEditorProps {
   onChange: (value: string) => void;
   placeholder?: string;
   minHeight?: string | number;
+}
+
+// Helper to convert Markdown tables, tab-separated text, or multi-space tabular text to HTML table
+function parseMarkdownOrTextTable(text: string): string | null {
+  if (!text) return null;
+  const lines = text.trim().split(/\r?\n/).filter(line => line.trim().length > 0);
+  if (lines.length < 2) return null;
+
+  const hasPipes = lines.some(l => l.includes('|'));
+  const hasTabs = lines.some(l => l.includes('\t'));
+  const hasMultiSpaces = lines.some(l => /\s{2,}/.test(l.trim()));
+
+  if (!hasPipes && !hasTabs && !hasMultiSpaces) return null;
+
+  let rows: string[][] = [];
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    // Skip Markdown delimiter lines like |---|---|
+    if (/^\|?\s*:?-+:?\s*(\|?\s*:?-+:?\s*)*\|?$/.test(trimmed)) {
+      continue;
+    }
+
+    let cells: string[] = [];
+    if (hasPipes && trimmed.includes('|')) {
+      cells = trimmed
+        .split('|')
+        .map(c => c.trim())
+        .filter((c, idx, arr) => !(idx === 0 || idx === arr.length - 1) || c !== '');
+    } else if (hasTabs && trimmed.includes('\t')) {
+      cells = trimmed.split('\t').map(c => c.trim());
+    } else if (hasMultiSpaces) {
+      cells = trimmed.split(/\s{2,}/).map(c => c.trim());
+    }
+
+    if (cells.length >= 2) {
+      rows.push(cells);
+    }
+  }
+
+  if (rows.length < 2) return null;
+
+  const maxCols = Math.max(...rows.map(r => r.length));
+
+  let html = '<table style="width: 100%; border-collapse: collapse; margin: 20px 0; border: 3px solid #121212; box-shadow: 4px 4px 0px #121212;">';
+  
+  // Header row
+  html += '<thead><tr style="background-color: #F0C020;">';
+  for (let c = 0; c < maxCols; c++) {
+    const headerText = rows[0][c] || `Column ${c + 1}`;
+    html += `<th style="border: 2px solid #121212; padding: 12px 16px; font-weight: 800; text-align: left; color: #121212;">${headerText}</th>`;
+  }
+  html += '</tr></thead>';
+
+  // Body rows
+  html += '<tbody>';
+  for (let i = 1; i < rows.length; i++) {
+    const bg = i % 2 === 0 ? 'background-color: #F9F9F9;' : 'background-color: #FFFFFF;';
+    html += `<tr style="${bg}">`;
+    for (let c = 0; c < maxCols; c++) {
+      const cellText = rows[i][c] || '';
+      html += `<td style="border: 1px solid #CCCCCC; border-bottom: 2px solid #121212; padding: 10px 16px; font-size: 0.95rem; color: #121212;">${cellText}</td>`;
+    }
+    html += '</tr>';
+  }
+  html += '</tbody></table><p><br></p>';
+
+  return html;
 }
 
 export default function RichTextEditor({
@@ -62,6 +131,10 @@ export default function RichTextEditor({
 
   const [imageModalOpen, setImageModalOpen] = useState(false);
   const [imageUrl, setImageUrl] = useState('');
+
+  const [tableModalOpen, setTableModalOpen] = useState(false);
+  const [tableRows, setTableRows] = useState(3);
+  const [tableCols, setTableCols] = useState(3);
 
   // Calculate Plain Text, Word Count, Character Count
   const getPlainText = (html: string) => {
@@ -98,21 +171,39 @@ export default function RichTextEditor({
     }
   }, [onChange]);
 
-  const handlePaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
-    const text = e.clipboardData.getData('text/plain');
-    // If pasted text contains HTML tags, render them as rich HTML elements
-    if (text && /<[a-z][\s\S]*>/i.test(text)) {
-      e.preventDefault();
-      document.execCommand('insertHTML', false, text);
-      handleInput();
-    }
-  };
-
   const execCmd = (command: string, arg: string | undefined = undefined) => {
     document.execCommand(command, false, arg);
     if (editorRef.current) {
       editorRef.current.focus();
       handleInput();
+    }
+  };
+
+  const handlePaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    const text = e.clipboardData.getData('text/plain');
+    const htmlText = e.clipboardData.getData('text/html');
+
+    // 1. If pasting HTML that contains table elements
+    if (htmlText && /<table[\s\S]*?>/i.test(htmlText)) {
+      e.preventDefault();
+      execCmd('insertHTML', htmlText);
+      return;
+    }
+
+    // 2. If pasting markdown table or tab/multi-space text
+    if (text) {
+      const parsedTable = parseMarkdownOrTextTable(text);
+      if (parsedTable) {
+        e.preventDefault();
+        execCmd('insertHTML', parsedTable);
+        return;
+      }
+
+      if (/<[a-z][\s\S]*>/i.test(text)) {
+        e.preventDefault();
+        execCmd('insertHTML', text);
+        return;
+      }
     }
   };
 
@@ -155,6 +246,31 @@ export default function RichTextEditor({
     execCmd('formatBlock', '<pre>');
   };
 
+  const handleInsertTable = () => {
+    const rows = Math.max(1, Math.min(20, tableRows));
+    const cols = Math.max(1, Math.min(10, tableCols));
+
+    let html = '<table style="width: 100%; border-collapse: collapse; margin: 20px 0; border: 3px solid #121212; box-shadow: 4px 4px 0px #121212;"><thead><tr style="background-color: #F0C020;">';
+    
+    for (let c = 1; c <= cols; c++) {
+      html += `<th style="border: 2px solid #121212; padding: 12px 16px; font-weight: 800; text-align: left; color: #121212;">Header ${c}</th>`;
+    }
+    html += '</tr></thead><tbody>';
+
+    for (let r = 1; r <= rows; r++) {
+      const bg = r % 2 === 0 ? 'background-color: #F9F9F9;' : 'background-color: #FFFFFF;';
+      html += `<tr style="${bg}">`;
+      for (let c = 1; c <= cols; c++) {
+        html += `<td style="border: 1px solid #CCCCCC; border-bottom: 2px solid #121212; padding: 10px 16px; font-size: 0.95rem; color: #121212;">Cell ${r}-${c}</td>`;
+      }
+      html += '</tr>';
+    }
+    html += '</tbody></table><p><br></p>';
+
+    execCmd('insertHTML', html);
+    setTableModalOpen(false);
+  };
+
   return (
     <Box
       sx={{
@@ -165,7 +281,7 @@ export default function RichTextEditor({
         boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
       }}
     >
-      {/* TOOLBAR MATCHING SCREENSHOT */}
+      {/* TOOLBAR */}
       <Box
         sx={{
           display: 'flex',
@@ -204,7 +320,7 @@ export default function RichTextEditor({
           <MenuItem value="Inter">Inter</MenuItem>
         </Select>
 
-        {/* Format Selector (Heading / Paragraph) */}
+        {/* Format Selector */}
         <Select
           size="small"
           value={formatBlock}
@@ -349,6 +465,12 @@ export default function RichTextEditor({
           </IconButton>
         </Tooltip>
 
+        <Tooltip title="Insert Table">
+          <IconButton size="small" onClick={() => setTableModalOpen(true)}>
+            <TableChartIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+
         <Tooltip title="Insert Code Block">
           <IconButton size="small" onClick={handleInsertCode}>
             <CodeIcon fontSize="small" />
@@ -408,13 +530,42 @@ export default function RichTextEditor({
             overflowX: 'auto',
             my: 2,
           },
+          '& table': {
+            width: '100%',
+            borderCollapse: 'collapse',
+            my: 2.5,
+            border: '3px solid #121212',
+            boxShadow: '4px 4px 0px #121212',
+            backgroundColor: '#ffffff',
+            display: 'table',
+          },
+          '& th': {
+            backgroundColor: '#F0C020',
+            color: '#121212',
+            fontWeight: 800,
+            fontSize: '0.95rem',
+            padding: '12px 16px',
+            border: '2px solid #121212',
+            textAlign: 'left',
+          },
+          '& td': {
+            padding: '10px 16px',
+            border: '1px solid #CCCCCC',
+            borderBottom: '2px solid #121212',
+            fontSize: '0.95rem',
+            color: '#121212',
+            fontWeight: 500,
+          },
+          '& tr:nth-of-type(even)': {
+            backgroundColor: '#F9F9F9',
+          },
           '& a': { color: '#1040C0', textDecoration: 'underline' },
           '& img': { maxWidth: '100%', borderRadius: '4px', my: 2 },
           '& ul, & ol': { pl: 3, my: 1.5 },
         }}
       />
 
-      {/* FOOTER COUNTER BAR MATCHING SCREENSHOT */}
+      {/* FOOTER COUNTER BAR */}
       <Box
         sx={{
           display: 'flex',
@@ -480,6 +631,35 @@ export default function RichTextEditor({
           <Button onClick={() => setImageModalOpen(false)}>Cancel</Button>
           <Button onClick={handleInsertImage} variant="contained">
             Insert Image
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Table Dialog */}
+      <Dialog open={tableModalOpen} onClose={() => setTableModalOpen(false)} maxWidth="xs" fullWidth>
+        <DialogTitle sx={{ fontWeight: 800 }}>Insert Custom Table</DialogTitle>
+        <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+          <TextField
+            type="number"
+            fullWidth
+            label="Rows Count"
+            value={tableRows}
+            onChange={(e) => setTableRows(parseInt(e.target.value) || 1)}
+            inputProps={{ min: 1, max: 20 }}
+          />
+          <TextField
+            type="number"
+            fullWidth
+            label="Columns Count"
+            value={tableCols}
+            onChange={(e) => setTableCols(parseInt(e.target.value) || 1)}
+            inputProps={{ min: 1, max: 10 }}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setTableModalOpen(false)}>Cancel</Button>
+          <Button onClick={handleInsertTable} variant="contained">
+            Insert Table
           </Button>
         </DialogActions>
       </Dialog>
