@@ -421,7 +421,8 @@ export default function BlogDetailClient() {
                     },
                   },
                   '& table': {
-                    width: '100%',
+                    width: 'max-content !important',
+                    maxWidth: '100% !important',
                     my: 3.5,
                     borderCollapse: 'collapse',
                     border: '3px solid #121212',

@@ -86,7 +86,7 @@ function parseMarkdownOrTextTable(text: string): string | null {
 
   const maxCols = Math.max(...rows.map(r => r.length));
 
-  let html = '<table style="width: 100%; border-collapse: collapse; margin: 20px 0; border: 3px solid #121212; box-shadow: 4px 4px 0px #121212;">';
+  let html = '<table style="width: max-content; max-width: 100%; border-collapse: collapse; margin: 20px 0; border: 3px solid #121212; box-shadow: 4px 4px 0px #121212;">';
   
   // Header row
   html += '<thead><tr style="background-color: #F0C020;">';
@@ -250,7 +250,7 @@ export default function RichTextEditor({
     const rows = Math.max(1, Math.min(20, tableRows));
     const cols = Math.max(1, Math.min(10, tableCols));
 
-    let html = '<table style="width: 100%; border-collapse: collapse; margin: 20px 0; border: 3px solid #121212; box-shadow: 4px 4px 0px #121212;"><thead><tr style="background-color: #F0C020;">';
+    let html = '<table style="width: max-content; max-width: 100%; border-collapse: collapse; margin: 20px 0; border: 3px solid #121212; box-shadow: 4px 4px 0px #121212;"><thead><tr style="background-color: #F0C020;">';
     
     for (let c = 1; c <= cols; c++) {
       html += `<th style="border: 2px solid #121212; padding: 12px 16px; font-weight: 800; text-align: left; color: #121212;">Header ${c}</th>`;
@@ -531,7 +531,8 @@ export default function RichTextEditor({
             my: 2,
           },
           '& table': {
-            width: '100%',
+            width: 'max-content !important',
+            maxWidth: '100% !important',
             borderCollapse: 'collapse',
             my: 2.5,
             border: '3px solid #121212',
