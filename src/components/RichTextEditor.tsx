@@ -98,6 +98,16 @@ export default function RichTextEditor({
     }
   }, [onChange]);
 
+  const handlePaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    const text = e.clipboardData.getData('text/plain');
+    // If pasted text contains HTML tags, render them as rich HTML elements
+    if (text && /<[a-z][\s\S]*>/i.test(text)) {
+      e.preventDefault();
+      document.execCommand('insertHTML', false, text);
+      handleInput();
+    }
+  };
+
   const execCmd = (command: string, arg: string | undefined = undefined) => {
     document.execCommand(command, false, arg);
     if (editorRef.current) {
@@ -357,6 +367,7 @@ export default function RichTextEditor({
         ref={editorRef}
         contentEditable
         onInput={handleInput}
+        onPaste={handlePaste}
         suppressContentEditableWarning
         sx={{
           minHeight: minHeight,
