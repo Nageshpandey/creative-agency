@@ -505,10 +505,17 @@ export default function AdminDashboardPage() {
           fetchInquiries();
         }
       } else {
-        const res = await fetch(`/api/admin/blogs?id=${deleteTarget.id}`, { method: 'DELETE' });
+        // Optimistically remove blog from local UI state
+        const targetId = deleteTarget.id;
+        setBlogs((prev) => prev.filter((b) => b.id !== targetId));
+
+        const res = await fetch(`/api/admin/blogs?id=${targetId}`, { method: 'DELETE' });
         const data = await res.json();
         if (data.success) {
           setSnackbar({ open: true, message: 'Blog post deleted.', severity: 'info' });
+          fetchBlogs();
+        } else {
+          setSnackbar({ open: true, message: data.message || 'Failed to delete blog post.', severity: 'error' });
           fetchBlogs();
         }
       }

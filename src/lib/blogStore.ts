@@ -83,12 +83,12 @@ export async function addBlogToStore(data: {
     createdAt: now,
   };
 
-  // Always save to local JSON file for instant offline / local dev support
+  // Save to local JSON
   const localList = getLocalBlogs();
   localList.unshift(newItem);
   saveLocalBlogs(localList);
 
-  // Also save to MongoDB if connected
+  // Save to MongoDB if connected
   try {
     const db = await connectToDatabase();
     if (db) {
@@ -117,7 +117,8 @@ export async function getBlogsFromStore(filters?: {
   status?: string;
   includeDrafts?: boolean;
 }): Promise<BlogItem[]> {
-  let list: BlogItem[] = [];
+  const localList = getLocalBlogs();
+  let dbList: BlogItem[] = [];
 
   try {
     const db = await connectToDatabase();
@@ -128,7 +129,7 @@ export async function getBlogsFromStore(filters?: {
       }
       const dbDocs = await BlogPost.find(query).sort({ publishedAt: -1 }).lean();
       if (dbDocs && dbDocs.length > 0) {
-        list = dbDocs.map((doc: Record<string, unknown>) => ({
+        dbList = dbDocs.map((doc: Record<string, unknown>) => ({
           id: String(doc._id),
           title: String(doc.title || ''),
           slug: String(doc.slug || ''),
@@ -148,14 +149,31 @@ export async function getBlogsFromStore(filters?: {
     console.warn('[BlogStore] MongoDB fetch fallback to local store:', err);
   }
 
-  if (list.length === 0) {
-    list = getLocalBlogs();
-    if (!filters?.includeDrafts) {
-      list = list.filter((b) => b.status === 'Published');
+  // Merge dbList and localList (avoiding duplicates by slug/id)
+  const combinedMap = new Map<string, BlogItem>();
+
+  // Add DB items first
+  for (const item of dbList) {
+    combinedMap.set(item.slug || item.id, item);
+  }
+
+  // Add Local items (if not already present or if local has updated status)
+  for (const item of localList) {
+    if (!combinedMap.has(item.slug) && !combinedMap.has(item.id)) {
+      if (filters?.includeDrafts || item.status === 'Published') {
+        combinedMap.set(item.slug || item.id, item);
+      }
     }
   }
 
-  // Apply filters
+  let list = Array.from(combinedMap.values());
+
+  // Draft filter
+  if (!filters?.includeDrafts) {
+    list = list.filter((b) => b.status === 'Published');
+  }
+
+  // Apply search
   if (filters?.search) {
     const s = filters.search.toLowerCase();
     list = list.filter(
@@ -191,7 +209,7 @@ export async function updateBlogInStore(
 
   // Local JSON update
   const localList = getLocalBlogs();
-  const idx = localList.findIndex((item) => item.id === id);
+  const idx = localList.findIndex((item) => item.id === id || item.slug === id);
   if (idx !== -1) {
     localList[idx] = {
       ...localList[idx],
@@ -202,12 +220,21 @@ export async function updateBlogInStore(
     updated = true;
   }
 
-  // MongoDB update if valid ObjectId
+  // MongoDB update
   try {
     const db = await connectToDatabase();
-    if (db && id.match(/^[0-9a-fA-F]{24}$/)) {
-      await BlogPost.findByIdAndUpdate(id, updates);
-      updated = true;
+    if (db) {
+      const isObjectId = id.match(/^[0-9a-fA-F]{24}$/);
+      if (isObjectId) {
+        await BlogPost.findByIdAndUpdate(id, updates);
+        updated = true;
+      } else {
+        const targetSlug = updates.slug || (idx !== -1 ? localList[idx].slug : null);
+        if (targetSlug) {
+          await BlogPost.findOneAndUpdate({ slug: targetSlug }, updates);
+          updated = true;
+        }
+      }
     }
   } catch (err) {
     console.warn('[BlogStore] MongoDB update fallback error:', err);
@@ -219,20 +246,40 @@ export async function updateBlogInStore(
 export async function deleteBlogFromStore(id: string): Promise<boolean> {
   let deleted = false;
 
-  // Local JSON delete
+  // 1. Local JSON delete
   const localList = getLocalBlogs();
-  const filtered = localList.filter((item) => item.id !== id);
+  const targetItem = localList.find((item) => item.id === id || item.slug === id);
+  const targetSlug = targetItem?.slug;
+
+  const filtered = localList.filter(
+    (item) => item.id !== id && item.slug !== id && (targetSlug ? item.slug !== targetSlug : true)
+  );
+
   if (filtered.length !== localList.length) {
     saveLocalBlogs(filtered);
     deleted = true;
   }
 
-  // MongoDB delete
+  // 2. MongoDB delete
   try {
     const db = await connectToDatabase();
-    if (db && id.match(/^[0-9a-fA-F]{24}$/)) {
-      await BlogPost.findByIdAndDelete(id);
-      deleted = true;
+    if (db) {
+      const isObjectId = Boolean(id.match(/^[0-9a-fA-F]{24}$/));
+
+      // Attempt delete by _id
+      if (isObjectId) {
+        const res1 = await BlogPost.findByIdAndDelete(id);
+        if (res1) deleted = true;
+      }
+
+      // Also delete by slug or title match if present
+      const queryOr: Record<string, unknown>[] = [{ id: id }, { slug: id }];
+      if (targetSlug) queryOr.push({ slug: targetSlug });
+
+      const res2 = await BlogPost.deleteMany({ $or: queryOr });
+      if (res2 && res2.deletedCount > 0) {
+        deleted = true;
+      }
     }
   } catch (err) {
     console.warn('[BlogStore] MongoDB delete fallback error:', err);
