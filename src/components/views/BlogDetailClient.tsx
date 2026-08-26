@@ -353,7 +353,7 @@ export default function BlogDetailClient() {
                   },
                 }}
               >
-                <div style={{ whiteSpace: 'pre-line' }}>{blog.content}</div>
+                <div dangerouslySetInnerHTML={{ __html: blog.content }} />
               </Paper>
             </Grid>
 

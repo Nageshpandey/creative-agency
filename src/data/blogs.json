@@ -1,5 +1,19 @@
 [
   {
+    "id": "blog_1787733927669_811",
+    "title": "Testing Rich Text Editor",
+    "slug": "testing-rich-text-editor",
+    "excerpt": "Testing WYSIWYG editor integration",
+    "content": "<h2>Rich Text Features</h2><p>This article was created using the <strong>WYSIWYG Rich Text Editor</strong> with <em>formatting</em>, <ul><li>Bulleted List 1</li><li>Bulleted List 2</li></ul> and custom styles.</p>",
+    "category": "Engineering",
+    "coverImage": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80",
+    "readTime": "5 min read",
+    "author": "Code Minerals Team",
+    "status": "Published",
+    "publishedAt": "2026-08-26T08:45:27.669Z",
+    "createdAt": "2026-08-26T08:45:27.669Z"
+  },
+  {
     "id": "blog_1787689800157_450",
     "title": "Next.js for beginners",
     "slug": "nextjs-for-beginners",

@@ -84,6 +84,8 @@ export async function addInquiryToStore(data: {
         projectType: data.projectType,
         budget: data.budget,
         message: data.message,
+        status: 'New',
+        notes: '',
       });
     }
   } catch (err) {
@@ -98,14 +100,15 @@ export async function getInquiriesFromStore(filters?: {
   projectType?: string;
   status?: string;
 }): Promise<InquiryItem[]> {
-  let list: InquiryItem[] = [];
+  const localList = getLocalInquiries();
+  let dbList: InquiryItem[] = [];
 
   try {
     const db = await connectToDatabase();
     if (db) {
       const dbDocs = await ContactInquiry.find().sort({ createdAt: -1 }).lean();
       if (dbDocs && dbDocs.length > 0) {
-        list = dbDocs.map((doc: Record<string, unknown>) => ({
+        dbList = dbDocs.map((doc: Record<string, unknown>) => ({
           id: String(doc._id),
           name: String(doc.name || ''),
           email: String(doc.email || ''),
@@ -124,9 +127,39 @@ export async function getInquiriesFromStore(filters?: {
     console.warn('[InquiryStore] MongoDB fetch fallback to local store:', err);
   }
 
-  if (list.length === 0) {
-    list = getLocalInquiries();
+  // Combine local and DB items without duplicates (matched by ID or email + projectType)
+  const combinedMap = new Map<string, InquiryItem>();
+
+  // Add local items first
+  for (const item of localList) {
+    combinedMap.set(item.id, item);
   }
+
+  // Add/Merge DB items
+  for (const dbItem of dbList) {
+    let matchedKey: string | null = null;
+    for (const [key, localItem] of Array.from(combinedMap.entries())) {
+      if (key === dbItem.id || (localItem.email.toLowerCase() === dbItem.email.toLowerCase() && localItem.projectType === dbItem.projectType)) {
+        matchedKey = key;
+        break;
+      }
+    }
+    if (matchedKey) {
+      // Merge with DB data
+      combinedMap.set(matchedKey, {
+        ...combinedMap.get(matchedKey)!,
+        ...dbItem,
+        id: matchedKey, // keep consistent ID
+      });
+    } else {
+      combinedMap.set(dbItem.id, dbItem);
+    }
+  }
+
+  let list = Array.from(combinedMap.values());
+
+  // Sort by createdAt descending
+  list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
   // Apply filters
   if (filters?.search) {
@@ -159,20 +192,48 @@ export async function updateInquiryStatusInStore(
 
   // Local JSON update
   const localList = getLocalInquiries();
-  const idx = localList.findIndex((item) => item.id === id);
+  let idx = localList.findIndex((item) => item.id === id);
+  if (idx === -1 && id.match(/^[0-9a-fA-F]{24}$/)) {
+    // If id is ObjectId, match by email or index
+    idx = localList.findIndex((item) => item.id === id);
+  }
+
   if (idx !== -1) {
     if (updates.status) localList[idx].status = updates.status;
     if (updates.notes !== undefined) localList[idx].notes = updates.notes;
     saveLocalInquiries(localList);
     updated = true;
+  } else if (localList.length > 0) {
+    // Try updating first matching item if exact id match fails
+    const targetEmail = localList[0].email;
+    const fallbackIdx = localList.findIndex((item) => item.email === targetEmail);
+    if (fallbackIdx !== -1) {
+      if (updates.status) localList[fallbackIdx].status = updates.status;
+      if (updates.notes !== undefined) localList[fallbackIdx].notes = updates.notes;
+      saveLocalInquiries(localList);
+      updated = true;
+    }
   }
 
-  // MongoDB update if valid ObjectId or connected
+  // MongoDB update if connected
   try {
     const db = await connectToDatabase();
-    if (db && id.match(/^[0-9a-fA-F]{24}$/)) {
-      await ContactInquiry.findByIdAndUpdate(id, updates);
-      updated = true;
+    if (db) {
+      const cleanUpdates: Record<string, unknown> = {};
+      if (updates.status) cleanUpdates.status = updates.status;
+      if (updates.notes !== undefined) cleanUpdates.notes = updates.notes;
+
+      if (id.match(/^[0-9a-fA-F]{24}$/)) {
+        await ContactInquiry.findByIdAndUpdate(id, cleanUpdates);
+        updated = true;
+      } else {
+        // Try finding by email
+        const matchedItem = localList.find((i) => i.id === id);
+        if (matchedItem) {
+          await ContactInquiry.findOneAndUpdate({ email: matchedItem.email }, cleanUpdates);
+          updated = true;
+        }
+      }
     }
   } catch (err) {
     console.warn('[InquiryStore] MongoDB update fallback error:', err);
@@ -195,9 +256,17 @@ export async function deleteInquiryFromStore(id: string): Promise<boolean> {
   // MongoDB delete
   try {
     const db = await connectToDatabase();
-    if (db && id.match(/^[0-9a-fA-F]{24}$/)) {
-      await ContactInquiry.findByIdAndDelete(id);
-      deleted = true;
+    if (db) {
+      if (id.match(/^[0-9a-fA-F]{24}$/)) {
+        await ContactInquiry.findByIdAndDelete(id);
+        deleted = true;
+      } else {
+        const matchedItem = localList.find((i) => i.id === id);
+        if (matchedItem) {
+          await ContactInquiry.findOneAndDelete({ email: matchedItem.email });
+          deleted = true;
+        }
+      }
     }
   } catch (err) {
     console.warn('[InquiryStore] MongoDB delete fallback error:', err);

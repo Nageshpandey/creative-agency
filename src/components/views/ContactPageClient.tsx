@@ -11,6 +11,9 @@ import {
   Button,
   Snackbar,
   Alert,
+  Checkbox,
+  ListItemText,
+  Chip,
 } from '@mui/material';
 import SendIcon from '@mui/icons-material/Send';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
@@ -40,7 +43,7 @@ export default function ContactPage() {
     email: '',
     company: '',
     phone: '',
-    projectType: projectTypeOptions[0],
+    projectType: [projectTypeOptions[0]] as string[],
     message: '',
   });
 
@@ -63,7 +66,12 @@ export default function ContactPage() {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          projectType: Array.isArray(formData.projectType)
+            ? formData.projectType.join(', ')
+            : formData.projectType,
+        }),
       });
 
       const data = await res.json();
@@ -75,7 +83,7 @@ export default function ContactPage() {
           email: '',
           company: '',
           phone: '',
-          projectType: projectTypeOptions[0],
+          projectType: [projectTypeOptions[0]],
           message: '',
         });
       } else {
@@ -172,12 +180,36 @@ export default function ContactPage() {
                     <TextField
                       select
                       fullWidth
-                      label="Project Type *"
+                      label="Project Type (Select one or more) *"
                       name="projectType"
                       value={formData.projectType}
-                      onChange={handleFormChange}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setFormData({
+                          ...formData,
+                          projectType: typeof val === 'string' ? val.split(',') : val,
+                        });
+                      }}
                       slotProps={{
                         select: {
+                          multiple: true,
+                          renderValue: (selected) => (
+                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                              {(selected as string[]).map((value) => (
+                                <Chip
+                                  key={value}
+                                  label={value}
+                                  size="small"
+                                  sx={{
+                                    backgroundColor: '#D02020',
+                                    color: '#ffffff',
+                                    fontWeight: 800,
+                                    fontSize: '0.75rem',
+                                  }}
+                                />
+                              ))}
+                            </Box>
+                          ),
                           MenuProps: {
                             anchorOrigin: { vertical: 'bottom', horizontal: 'left' },
                             transformOrigin: { vertical: 'top', horizontal: 'left' },
@@ -187,7 +219,8 @@ export default function ContactPage() {
                     >
                       {projectTypeOptions.map((opt) => (
                         <MenuItem key={opt} value={opt}>
-                          {opt}
+                          <Checkbox checked={formData.projectType.indexOf(opt) > -1} />
+                          <ListItemText primary={opt} />
                         </MenuItem>
                       ))}
                     </TextField>

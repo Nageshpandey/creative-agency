@@ -1,5 +1,31 @@
 [
   {
+    "id": "inq_1787733555114_577",
+    "name": "Nagesh Kumar Pandey",
+    "email": "nagesh3712701@gmail.com",
+    "company": "Krypton Consultant and Services",
+    "phone": "7985076060",
+    "projectType": "Graphic Design, Web Development, Mobile Application Development, Android Development",
+    "budget": "To be discussed",
+    "message": "Whether you are launching a new digital product, building a SaaS platform, integrating AI, modernizing an existing system, requesting graphic design collateral, or automating your business, Code Minerals can help turn the idea into a scalable solution.",
+    "status": "New",
+    "notes": "",
+    "createdAt": "2026-08-26T08:39:15.114Z"
+  },
+  {
+    "id": "inq_1787733492136_507",
+    "name": "Test Client Multi",
+    "email": "multi@test.com",
+    "company": "Multi Corp",
+    "phone": "9999999999",
+    "projectType": "Graphic Design, Web Development, Android Development",
+    "budget": "To be discussed",
+    "message": "Need a complete design, web app, and mobile app package.",
+    "status": "New",
+    "notes": "",
+    "createdAt": "2026-08-26T08:38:12.136Z"
+  },
+  {
     "id": "inq_1787689284102_894",
     "name": "Nagesh Kumar Pandey",
     "email": "nagesh3712701@gmail.com",
@@ -9,7 +35,7 @@
     "budget": "To be discussed",
     "message": "Whether you are launching a new digital product, building a SaaS platform, integrating AI, modernizing an existing system, requesting graphic design collateral, or automating your business, Code Minerals can help turn the idea into a scalable solution.",
     "status": "New",
-    "notes": "",
+    "notes": "Testing note save and close dialog  wwwww",
     "createdAt": "2026-08-25T20:21:24.102Z"
   },
   {
@@ -20,7 +46,7 @@
     "phone": "+91 98765 43210",
     "projectType": "SaaS Development",
     "message": "We need a custom SaaS platform built with Next.js, Node.js API, and AI integrations for automated content analysis. Looking for rapid MVP development within 6 weeks.",
-    "status": "New",
+    "status": "In Progress",
     "notes": "High priority client. Follow up regarding API scale requirements.",
     "createdAt": "2026-08-25T14:30:00.000Z"
   },
@@ -32,7 +58,7 @@
     "phone": "+1 415 555 0198",
     "projectType": "Graphic Design",
     "message": "Looking for complete brand identity, logo design system, marketing collateral, and UI style guides in a modern Bauhaus brutalist aesthetic.",
-    "status": "In Progress",
+    "status": "Closed",
     "notes": "Sent design portfolio link. Meeting scheduled for Thursday.",
     "createdAt": "2026-08-24T11:15:00.000Z"
   },

@@ -6,8 +6,16 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { name, email, company, phone, projectType, budget, message } = body;
 
+    // Format projectType if array or string
+    let formattedProjectType = '';
+    if (Array.isArray(projectType)) {
+      formattedProjectType = projectType.filter(Boolean).join(', ');
+    } else if (typeof projectType === 'string') {
+      formattedProjectType = projectType.trim();
+    }
+
     // Server-side validation
-    if (!name || !email || !projectType || !message) {
+    if (!name || !email || !formattedProjectType || !message) {
       return NextResponse.json(
         { success: false, message: 'Please fill out all required fields.' },
         { status: 400 }
@@ -29,7 +37,7 @@ export async function POST(request: Request) {
       email: String(email).trim().toLowerCase(),
       company: company ? String(company).trim() : '',
       phone: phone ? String(phone).trim() : '',
-      projectType: String(projectType).trim(),
+      projectType: formattedProjectType,
       budget: budget ? String(budget).trim() : 'To be discussed',
       message: String(message).trim(),
     };

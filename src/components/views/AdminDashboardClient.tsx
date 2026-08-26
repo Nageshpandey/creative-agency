@@ -51,6 +51,7 @@ import PublishIcon from '@mui/icons-material/Publish';
 import UnpublishedIcon from '@mui/icons-material/Unpublished';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import RichTextEditor from '@/components/RichTextEditor';
 
 interface Inquiry {
   id: string;
@@ -148,6 +149,7 @@ export default function AdminDashboardPage() {
   // Inquiry Detail View
   const [selectedInquiry, setSelectedInquiry] = useState<Inquiry | null>(null);
   const [adminNotesInput, setAdminNotesInput] = useState<string>('');
+  const [modalStatusInput, setModalStatusInput] = useState<Inquiry['status']>('New');
   const [savingNotes, setSavingNotes] = useState<boolean>(false);
 
   // Blogs State
@@ -200,12 +202,17 @@ export default function AdminDashboardPage() {
       if (searchInquiries) params.append('search', searchInquiries);
       if (statusFilter !== 'All') params.append('status', statusFilter);
       if (projectFilter !== 'All') params.append('projectType', projectFilter);
+      params.append('_t', Date.now().toString());
 
-      const res = await fetch(`/api/admin/queries?${params.toString()}`);
+      const res = await fetch(`/api/admin/queries?${params.toString()}`, {
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache' },
+      });
       const data = await res.json();
 
       if (data.success) {
-        setInquiries(data.queries || []);
+        const queryList: Inquiry[] = data.queries || [];
+        setInquiries(queryList);
         if (data.stats) {
           setStats(data.stats);
         }
@@ -225,8 +232,12 @@ export default function AdminDashboardPage() {
       if (searchBlogs) params.append('search', searchBlogs);
       if (blogCategoryFilter !== 'All') params.append('category', blogCategoryFilter);
       if (blogStatusFilter !== 'All') params.append('status', blogStatusFilter);
+      params.append('_t', Date.now().toString());
 
-      const res = await fetch(`/api/admin/blogs?${params.toString()}`);
+      const res = await fetch(`/api/admin/blogs?${params.toString()}`, {
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache' },
+      });
       const data = await res.json();
 
       if (data.success) {
@@ -282,6 +293,25 @@ export default function AdminDashboardPage() {
 
   // Inquiry Status Change
   const handleStatusChange = async (id: string, newStatus: Inquiry['status']) => {
+    // Optimistic UI update
+    setInquiries((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, status: newStatus } : item))
+    );
+    setStats((prev) => {
+      const updatedList = inquiries.map((item) => (item.id === id ? { ...item, status: newStatus } : item));
+      return {
+        ...prev,
+        newCount: updatedList.filter((i) => i.status === 'New').length,
+        inProgressCount: updatedList.filter((i) => i.status === 'In Progress').length,
+        contactedCount: updatedList.filter((i) => i.status === 'Contacted').length,
+        closedCount: updatedList.filter((i) => i.status === 'Closed').length,
+      };
+    });
+    if (selectedInquiry && selectedInquiry.id === id) {
+      setSelectedInquiry((prev) => (prev ? { ...prev, status: newStatus } : null));
+      setModalStatusInput(newStatus);
+    }
+
     try {
       const res = await fetch('/api/admin/queries', {
         method: 'PATCH',
@@ -293,31 +323,48 @@ export default function AdminDashboardPage() {
       if (data.success) {
         setSnackbar({ open: true, message: `Status updated to ${newStatus}`, severity: 'success' });
         fetchInquiries();
+      } else {
+        setSnackbar({ open: true, message: data.message || 'Failed to update status.', severity: 'error' });
+        fetchInquiries();
       }
     } catch {
       setSnackbar({ open: true, message: 'Network error updating status.', severity: 'error' });
+      fetchInquiries();
     }
   };
 
-  // Save Notes inside inquiry modal
+  // Save Notes & Status inside inquiry modal
   const handleSaveNotes = async () => {
     if (!selectedInquiry) return;
     setSavingNotes(true);
+    const targetId = selectedInquiry.id;
+    const newNotes = adminNotesInput;
+    const newStatus = modalStatusInput;
+
+    // Optimistic UI update
+    setInquiries((prev) =>
+      prev.map((item) => (item.id === targetId ? { ...item, status: newStatus, notes: newNotes } : item))
+    );
+
     try {
       const res = await fetch('/api/admin/queries', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: selectedInquiry.id, notes: adminNotesInput }),
+        body: JSON.stringify({ id: targetId, status: newStatus, notes: newNotes }),
       });
       const data = await res.json();
 
       if (data.success) {
-        setSnackbar({ open: true, message: 'Admin notes saved.', severity: 'success' });
-        setSelectedInquiry({ ...selectedInquiry, notes: adminNotesInput });
+        setSnackbar({ open: true, message: 'Admin notes and status saved successfully.', severity: 'success' });
+        setSelectedInquiry(null); // Close modal on save success
+        fetchInquiries();
+      } else {
+        setSnackbar({ open: true, message: data.message || 'Failed to save notes.', severity: 'error' });
         fetchInquiries();
       }
     } catch {
       setSnackbar({ open: true, message: 'Error saving notes.', severity: 'error' });
+      fetchInquiries();
     } finally {
       setSavingNotes(false);
     }
@@ -1068,6 +1115,7 @@ export default function AdminDashboardPage() {
                                   onClick={() => {
                                     setSelectedInquiry(row);
                                     setAdminNotesInput(row.notes || '');
+                                    setModalStatusInput(row.status);
                                   }}
                                   sx={{ color: '#F0C020', border: '1px solid #F0C020', borderRadius: 0 }}
                                 >
@@ -1709,34 +1757,14 @@ export default function AdminDashboardPage() {
               </Grid>
 
               <Grid size={{ xs: 12 }}>
-                <TextField
-                  fullWidth
-                  multiline
-                  rows={9}
-                  label="Article Content (Markdown Supported) *"
+                <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 900, mb: 1, display: 'block' }}>
+                  ARTICLE CONTENT (WYSIWYG RICH TEXT EDITOR) *
+                </Typography>
+                <RichTextEditor
                   value={blogFormData.content}
-                  onChange={(e) => setBlogFormData({ ...blogFormData, content: e.target.value })}
-                  placeholder="Write your article here... You can use headings (##), bullet lists (-), code blocks (```), and quotes (>)."
-                  sx={{
-                    '& .MuiInputLabel-root': {
-                      color: '#F0C020 !important',
-                      fontWeight: 800,
-                      backgroundColor: '#1E1E1E',
-                      px: 0.8,
-                      py: 0.1,
-                      borderRadius: '2px',
-                    },
-                    '& .MuiOutlinedInput-root': {
-                      backgroundColor: '#121212 !important',
-                      color: '#ffffff !important',
-                      fontFamily: 'monospace',
-                      fontSize: '0.9rem',
-                      '& fieldset': { borderColor: '#444444 !important', borderWidth: '2px !important' },
-                      '&:hover fieldset': { borderColor: '#F0C020 !important' },
-                      '&.Mui-focused fieldset': { borderColor: '#F0C020 !important' },
-                    },
-                    '& .MuiInputBase-input': { color: '#ffffff !important' },
-                  }}
+                  onChange={(contentHtml) => setBlogFormData({ ...blogFormData, content: contentHtml })}
+                  placeholder="Compose your epic..."
+                  minHeight={360}
                 />
               </Grid>
             </Grid>
@@ -1749,8 +1777,8 @@ export default function AdminDashboardPage() {
               <Typography variant="body1" sx={{ color: '#AAAAAA', mb: 4, fontStyle: 'italic' }}>
                 {blogFormData.excerpt}
               </Typography>
-              <Paper elevation={0} sx={{ p: 3, backgroundColor: '#1E1E1E', border: '1px solid #333333', color: '#EEEEEE', whiteSpace: 'pre-wrap', lineHeight: 1.7 }}>
-                {blogFormData.content || 'No content written yet...'}
+              <Paper elevation={0} sx={{ p: 3, backgroundColor: '#1E1E1E', border: '1px solid #333333', color: '#EEEEEE', lineHeight: 1.7 }}>
+                <div dangerouslySetInnerHTML={{ __html: blogFormData.content || 'No content written yet...' }} />
               </Paper>
             </Paper>
           )}
@@ -1849,6 +1877,34 @@ export default function AdminDashboardPage() {
                 <Typography variant="body1" sx={{ fontWeight: 800, color: '#00E676' }}>
                   {selectedInquiry.projectType}
                 </Typography>
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 800, mb: 0.5, display: 'block' }}>
+                  INQUIRY STATUS
+                </Typography>
+                <TextField
+                  select
+                  size="small"
+                  fullWidth
+                  value={modalStatusInput}
+                  onChange={(e) => setModalStatusInput(e.target.value as Inquiry['status'])}
+                  sx={{
+                    '& .MuiOutlinedInput-root': {
+                      backgroundColor: '#121212 !important',
+                      color: '#ffffff !important',
+                      '& fieldset': { borderColor: '#444444 !important' },
+                    },
+                    '& .MuiSelect-select': { color: '#ffffff !important', fontWeight: 800 },
+                    '& .MuiSelect-icon': { color: '#F0C020 !important' },
+                  }}
+                >
+                  {(['New', 'In Progress', 'Contacted', 'Closed'] as const).map((st) => (
+                    <MenuItem key={st} value={st} sx={{ fontWeight: 800, fontSize: '0.85rem', color: '#121212' }}>
+                      {st}
+                    </MenuItem>
+                  ))}
+                </TextField>
               </Grid>
             </Grid>
 
