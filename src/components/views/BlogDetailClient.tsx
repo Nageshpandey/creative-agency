@@ -292,67 +292,189 @@ export default function BlogDetailClient() {
               <Paper
                 elevation={0}
                 sx={{
-                  backgroundColor: '#ffffff',
+                  backgroundColor: '#FFFFFF',
                   border: '5px solid #121212',
-                  boxShadow: '10px 10px 0px #121212',
+                  boxShadow: '12px 12px 0px #F0C020',
                   p: { xs: 3.5, sm: 6 },
-                  lineHeight: 1.8,
-                  fontSize: '1.1rem',
+                  lineHeight: 1.85,
+                  fontSize: '1.125rem',
                   color: '#222222',
-                  '& h2': {
-                    fontSize: '1.8rem',
+                  position: 'relative',
+                  '& h1': {
+                    fontSize: '2.25rem',
                     fontWeight: 900,
                     mt: 4,
-                    mb: 2,
+                    mb: 2.5,
                     color: '#121212',
-                    borderBottom: '3px solid #F0C020',
+                    letterSpacing: '-0.02em',
+                    lineHeight: 1.2,
+                  },
+                  '& h2': {
+                    fontSize: '1.75rem',
+                    fontWeight: 900,
+                    mt: 5,
+                    mb: 2.5,
+                    color: '#121212',
+                    borderLeft: '6px solid #D02020',
+                    borderBottom: '2px solid #E0E0E0',
+                    pl: 2,
                     pb: 1,
+                    letterSpacing: '-0.01em',
                   },
                   '& h3': {
                     fontSize: '1.4rem',
                     fontWeight: 800,
-                    mt: 3,
-                    mb: 1.5,
+                    mt: 4,
+                    mb: 2,
                     color: '#1040C0',
+                    letterSpacing: '-0.01em',
                   },
                   '& p': {
-                    mb: 2.5,
+                    mb: 3,
+                    color: '#2C2C2C',
+                    fontSize: '1.125rem',
+                    lineHeight: 1.85,
+                  },
+                  '& p:first-of-type': {
+                    fontSize: '1.2rem',
+                    fontWeight: 500,
+                    color: '#121212',
+                    lineHeight: 1.8,
                   },
                   '& ul, & ol': {
-                    mb: 3,
+                    mb: 3.5,
                     pl: 4,
+                    backgroundColor: '#FAFAFA',
+                    p: 3,
+                    border: '2px solid #E5E5E5',
+                    borderLeft: '5px solid #F0C020',
+                    borderRadius: '4px',
                   },
                   '& li': {
-                    mb: 1,
+                    mb: 1.5,
                     fontWeight: 600,
+                    color: '#222222',
+                    lineHeight: 1.6,
                   },
                   '& blockquote': {
-                    borderLeft: '6px solid #D02020',
-                    backgroundColor: '#F9F9F9',
-                    p: 2.5,
-                    my: 3,
+                    borderLeft: '8px solid #D02020',
+                    backgroundColor: '#FFFDE7',
+                    p: 3.5,
+                    my: 4,
                     fontStyle: 'italic',
                     fontWeight: 700,
+                    color: '#121212',
+                    boxShadow: '4px 4px 0px #121212',
+                    border: '2px solid #121212',
+                    borderLeftWidth: '8px',
+                    borderRadius: 0,
+                    fontSize: '1.15rem',
+                    lineHeight: 1.7,
                   },
                   '& code': {
-                    backgroundColor: '#121212',
+                    backgroundColor: '#1E1E1E',
                     color: '#F0C020',
-                    px: 1,
-                    py: 0.3,
-                    borderRadius: '3px',
+                    px: 1.2,
+                    py: 0.4,
+                    borderRadius: '4px',
                     fontFamily: 'monospace',
+                    fontSize: '0.9em',
+                    fontWeight: 700,
+                    border: '1px solid #333333',
                   },
                   '& pre': {
                     backgroundColor: '#121212',
                     color: '#00E5FF',
-                    p: 3,
-                    borderRadius: 0,
+                    p: 3.5,
+                    borderRadius: '6px',
                     overflowX: 'auto',
-                    my: 3,
+                    my: 4,
+                    border: '4px solid #121212',
+                    boxShadow: '6px 6px 0px #121212',
+                    fontFamily: 'monospace',
+                    fontSize: '0.95rem',
+                    lineHeight: 1.6,
+                    '& code': {
+                      backgroundColor: 'transparent',
+                      color: 'inherit',
+                      p: 0,
+                      border: 'none',
+                      fontSize: 'inherit',
+                    },
+                  },
+                  '& a': {
+                    color: '#1040C0',
+                    fontWeight: 800,
+                    textDecoration: 'none',
+                    borderBottom: '2px solid #D02020',
+                    transition: 'all 0.15s ease',
+                    '&:hover': {
+                      backgroundColor: '#FFF59D',
+                      color: '#D02020',
+                    },
+                  },
+                  '& table': {
+                    width: '100%',
+                    my: 4,
+                    borderCollapse: 'collapse',
                     border: '3px solid #121212',
+                    boxShadow: '4px 4px 0px #121212',
+                  },
+                  '& th': {
+                    backgroundColor: '#F0C020',
+                    color: '#121212',
+                    fontWeight: 900,
+                    p: 1.5,
+                    border: '2px solid #121212',
+                    textAlign: 'left',
+                  },
+                  '& td': {
+                    p: 1.5,
+                    border: '2px solid #121212',
+                    fontWeight: 600,
+                  },
+                  '& hr': {
+                    border: 'none',
+                    height: '4px',
+                    backgroundColor: '#121212',
+                    my: 5,
+                  },
+                  '& img': {
+                    maxWidth: '100%',
+                    height: 'auto',
+                    border: '4px solid #121212',
+                    boxShadow: '8px 8px 0px #121212',
+                    my: 4,
                   },
                 }}
               >
+                {/* Article Header Badge */}
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justify: 'space-between',
+                    mb: 4,
+                    pb: 2,
+                    borderBottom: '3px solid #121212',
+                  }}
+                >
+                  <Chip
+                    label={blog.category}
+                    sx={{
+                      backgroundColor: '#F0C020',
+                      color: '#121212',
+                      fontWeight: 900,
+                      border: '2px solid #121212',
+                      boxShadow: '3px 3px 0px #121212',
+                      borderRadius: 0,
+                    }}
+                  />
+                  <Typography variant="caption" sx={{ fontWeight: 800, color: '#666666' }}>
+                    READ TIME: {blog.readTime.toUpperCase()}
+                  </Typography>
+                </Box>
+
                 <div dangerouslySetInnerHTML={{ __html: blog.content }} />
               </Paper>
             </Grid>
