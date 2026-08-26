@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: '%s | Code Minerals',
   },
   description:
-    'Code Minerals is a premier full-stack software development agency. We design and build scalable web applications, SaaS platforms, custom AI integrations, mobile apps (Android), graphic design systems, and automated digital products.',
+    'Code Minerals is a full-stack software development agency building scalable web applications, SaaS platforms, custom AI systems, and mobile apps.',
   applicationName: 'Code Minerals',
   authors: [{ name: 'Code Minerals', url: 'https://www.codeminerals.com' }],
   generator: 'Next.js',

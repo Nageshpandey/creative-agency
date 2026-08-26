@@ -150,34 +150,36 @@ export default function ServiceDetailClient() {
               <Typography variant="h4" sx={{ mb: 3, color: '#121212', fontWeight: 900 }}>
                 CAPABILITIES INCLUDED
               </Typography>
-              <Grid container spacing={3}>
-                {service.servicesIncluded.map((item, idx) => (
-                  <Grid size={{ xs: 12, sm: 6 }} key={idx}>
-                    <Card
-                      sx={{
-                        height: '100%',
-                        backgroundColor: '#ffffff',
-                        border: '3px solid #121212',
-                        boxShadow: '4px 4px 0px #121212',
-                        transition: 'transform 0.15s ease, box-shadow 0.15s ease',
-                        '&:hover': {
-                          transform: 'translate(-2px, -2px)',
-                          boxShadow: '6px 6px 0px #121212',
-                        },
-                      }}
-                    >
-                      <CardContent sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                        <Typography variant="h6" sx={{ color: '#D02020', fontWeight: 900 }}>
-                          ✓
-                        </Typography>
-                        <Typography variant="h6" sx={{ color: '#121212', fontWeight: 800, fontSize: '1.05rem' }}>
-                          {item}
-                        </Typography>
-                      </CardContent>
-                    </Card>
-                  </Grid>
-                ))}
-              </Grid>
+              <Box component="ul" sx={{ p: 0, m: 0, listStyle: 'none' }}>
+                <Grid container spacing={3}>
+                  {service.servicesIncluded.map((item, idx) => (
+                    <Grid size={{ xs: 12, sm: 6 }} key={idx} component="li">
+                      <Card
+                        sx={{
+                          height: '100%',
+                          backgroundColor: '#ffffff',
+                          border: '3px solid #121212',
+                          boxShadow: '4px 4px 0px #121212',
+                          transition: 'transform 0.15s ease, box-shadow 0.15s ease',
+                          '&:hover': {
+                            transform: 'translate(-2px, -2px)',
+                            boxShadow: '6px 6px 0px #121212',
+                          },
+                        }}
+                      >
+                        <CardContent sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                          <Typography variant="h6" sx={{ color: '#D02020', fontWeight: 900 }}>
+                            ✓
+                          </Typography>
+                          <Typography variant="h6" sx={{ color: '#121212', fontWeight: 800, fontSize: '1.05rem' }}>
+                            {item}
+                          </Typography>
+                        </CardContent>
+                      </Card>
+                    </Grid>
+                  ))}
+                </Grid>
+              </Box>
             </Grid>
 
             {/* Sidebar CTA Card */}

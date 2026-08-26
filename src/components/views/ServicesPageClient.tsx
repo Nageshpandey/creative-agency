@@ -105,11 +105,15 @@ export default function ServicesPage() {
                       <Typography variant="caption" sx={{ fontWeight: 900, display: 'block', mb: 1, color: '#121212' }}>
                         WHAT IS INCLUDED:
                       </Typography>
-                      {service.servicesIncluded.slice(0, 4).map((inc) => (
-                        <Typography key={inc} variant="caption" sx={{ display: 'block', fontWeight: 600, color: '#555555' }}>
-                          ✓ {inc}
-                        </Typography>
-                      ))}
+                      <Box component="ul" sx={{ p: 0, m: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+                        {service.servicesIncluded.slice(0, 4).map((inc) => (
+                          <Box component="li" key={inc}>
+                            <Typography variant="caption" sx={{ display: 'block', fontWeight: 600, color: '#555555' }}>
+                              ✓ {inc}
+                            </Typography>
+                          </Box>
+                        ))}
+                      </Box>
                     </Box>
 
                     <Link href={`/services/${service.slug}`} style={{ textDecoration: 'none', marginTop: 'auto' }}>

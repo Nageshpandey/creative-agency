@@ -4,7 +4,7 @@ import HomePageClient from '@/components/views/HomePageClient';
 export const metadata: Metadata = {
   title: 'Code Minerals | Software Engineering, SaaS & AI Development Agency',
   description:
-    'Code Minerals is a premier full-stack software agency building scalable web applications, SaaS platforms, AI automation systems, mobile apps, and graphic design systems.',
+    'Code Minerals is a full-stack software development agency building scalable web applications, SaaS platforms, custom AI systems, and mobile apps.',
   alternates: {
     canonical: 'https://www.codeminerals.com',
   },

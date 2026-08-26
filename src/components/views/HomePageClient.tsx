@@ -258,6 +258,14 @@ export default function Home() {
                   >
                     STRATEGY + GRAPHIC DESIGN + ENGINEERING + TECHNOLOGY
                   </Typography>
+
+                  <Box component="ul" sx={{ pl: 2.5, m: 0, mt: 3, display: 'flex', flexDirection: 'column', gap: 1, color: '#121212', fontWeight: 800, fontSize: '0.95rem' }}>
+                    <Box component="li">Full-stack web application engineering (Next.js, React & Node)</Box>
+                    <Box component="li">Multi-tenant SaaS platform architecture & cloud databases</Box>
+                    <Box component="li">Custom AI models, RAG pipelines & workflow automation</Box>
+                    <Box component="li">Native Android app development & Google Play ecosystem</Box>
+                    <Box component="li">Graphic design systems, brand identity & technical SEO/AEO</Box>
+                  </Box>
                 </Box>
               </Grid>
             </Grid>
