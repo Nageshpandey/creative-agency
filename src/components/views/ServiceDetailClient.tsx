@@ -77,14 +77,29 @@ export default function ServiceDetailClient() {
       <Box component="main" sx={{ flexGrow: 1, py: { xs: 8, md: 12 } }}>
         <Container maxWidth="lg">
           <Link href="/services" style={{ textDecoration: 'none' }}>
-            <Button variant="outlined" startIcon={<ArrowBackIcon />} sx={{ mb: 4 }}>
+            <Button
+              variant="outlined"
+              startIcon={<ArrowBackIcon />}
+              sx={{
+                mb: 4,
+                borderColor: '#121212',
+                color: '#121212',
+                backgroundColor: '#ffffff',
+                '&:hover': {
+                  backgroundColor: '#121212',
+                  color: '#ffffff',
+                  borderColor: '#121212',
+                },
+              }}
+            >
               BACK TO ALL SERVICES
             </Button>
           </Link>
 
+          {/* Hero Banner Header */}
           <Box
             sx={{
-              backgroundColor: '#1040C0',
+              backgroundColor: '#1040C0', // Bauhaus Blue
               color: '#ffffff',
               border: '5px solid #121212',
               boxShadow: '8px 8px 0px #121212',
@@ -92,38 +107,71 @@ export default function ServiceDetailClient() {
               mb: 8,
             }}
           >
-            <Typography variant="h6" sx={{ color: '#F0C020', fontWeight: 900, mb: 1 }}>
+            <Box
+              sx={{
+                display: 'inline-block',
+                backgroundColor: '#F0C020',
+                color: '#121212',
+                border: '2px solid #121212',
+                px: 2,
+                py: 0.5,
+                fontWeight: 900,
+                fontSize: '0.85rem',
+                letterSpacing: '0.05em',
+                mb: 2,
+              }}
+            >
               SERVICE {service.number} // {service.category.toUpperCase()}
-            </Typography>
-            <Typography variant="h2" sx={{ mb: 2 }}>
+            </Box>
+            <Typography variant="h2" sx={{ color: '#ffffff', fontWeight: 900, mb: 2, textShadow: '2px 2px 0px #121212' }}>
               {service.title}
             </Typography>
-            <Typography variant="h5" sx={{ opacity: 0.9, fontWeight: 500, maxW: '800px' }}>
+            <Typography variant="h5" sx={{ color: '#ffffff', opacity: 0.95, fontWeight: 500, maxWidth: '800px', lineHeight: 1.5 }}>
               {service.subtitle}
             </Typography>
           </Box>
 
           <Grid container spacing={6}>
             <Grid size={{ xs: 12, md: 8 }}>
-              <Box sx={{ backgroundColor: '#ffffff', border: '4px solid #121212', boxShadow: '6px 6px 0px #121212', p: 5, mb: 6 }}>
-                <Typography variant="h4" sx={{ mb: 3, color: '#D02020' }}>
-                  OVERVIEW
-                </Typography>
-                <Typography variant="body1" sx={{ fontSize: '1.2rem', lineHeight: 1.7, color: '#333333' }}>
+              {/* Overview Box */}
+              <Box sx={{ backgroundColor: '#ffffff', border: '4px solid #121212', boxShadow: '6px 6px 0px #121212', p: { xs: 4, md: 5 }, mb: 6 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
+                  <Box sx={{ width: 10, height: 32, backgroundColor: '#D02020' }} />
+                  <Typography variant="h4" sx={{ color: '#121212', fontWeight: 900 }}>
+                    OVERVIEW
+                  </Typography>
+                </Box>
+                <Typography variant="body1" sx={{ fontSize: '1.2rem', lineHeight: 1.75, color: '#222222', fontWeight: 500 }}>
                   {service.fullDescription}
                 </Typography>
               </Box>
 
-              <Typography variant="h4" sx={{ mb: 3 }}>
+              {/* Capabilities Included */}
+              <Typography variant="h4" sx={{ mb: 3, color: '#121212', fontWeight: 900 }}>
                 CAPABILITIES INCLUDED
               </Typography>
               <Grid container spacing={3}>
                 {service.servicesIncluded.map((item, idx) => (
                   <Grid size={{ xs: 12, sm: 6 }} key={idx}>
-                    <Card sx={{ height: '100%', backgroundColor: '#ffffff', border: '3px solid #121212', boxShadow: '4px 4px 0px #121212' }}>
-                      <CardContent>
-                        <Typography variant="h6" sx={{ fontWeight: 800 }}>
-                          ✓ {item}
+                    <Card
+                      sx={{
+                        height: '100%',
+                        backgroundColor: '#ffffff',
+                        border: '3px solid #121212',
+                        boxShadow: '4px 4px 0px #121212',
+                        transition: 'transform 0.15s ease, box-shadow 0.15s ease',
+                        '&:hover': {
+                          transform: 'translate(-2px, -2px)',
+                          boxShadow: '6px 6px 0px #121212',
+                        },
+                      }}
+                    >
+                      <CardContent sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                        <Typography variant="h6" sx={{ color: '#D02020', fontWeight: 900 }}>
+                          ✓
+                        </Typography>
+                        <Typography variant="h6" sx={{ color: '#121212', fontWeight: 800, fontSize: '1.05rem' }}>
+                          {item}
                         </Typography>
                       </CardContent>
                     </Card>
@@ -132,10 +180,11 @@ export default function ServiceDetailClient() {
               </Grid>
             </Grid>
 
+            {/* Sidebar CTA Card */}
             <Grid size={{ xs: 12, md: 4 }}>
               <Box
                 sx={{
-                  backgroundColor: '#F0C020',
+                  backgroundColor: '#F0C020', // Bauhaus Yellow
                   border: '5px solid #121212',
                   boxShadow: '8px 8px 0px #121212',
                   p: 4,
@@ -143,14 +192,30 @@ export default function ServiceDetailClient() {
                   top: 100,
                 }}
               >
-                <Typography variant="h4" sx={{ color: '#121212', mb: 2 }}>
+                <Typography variant="h4" sx={{ color: '#121212', mb: 2, fontWeight: 900 }}>
                   READY TO BUILD?
                 </Typography>
-                <Typography variant="body1" sx={{ color: '#121212', mb: 4, fontWeight: 600 }}>
+                <Typography variant="body1" sx={{ color: '#121212', mb: 4, fontWeight: 600, lineHeight: 1.6 }}>
                   Let&apos;s discuss your engineering requirements and turn your vision into a production-ready application.
                 </Typography>
                 <Link href="/contact" style={{ textDecoration: 'none' }}>
-                  <Button variant="contained" color="primary" fullWidth size="large" endIcon={<ArrowForwardIcon />}>
+                  <Button
+                    variant="contained"
+                    fullWidth
+                    size="large"
+                    endIcon={<ArrowForwardIcon />}
+                    sx={{
+                      backgroundColor: '#D02020',
+                      color: '#ffffff',
+                      fontWeight: 800,
+                      border: '3px solid #121212',
+                      boxShadow: '4px 4px 0px #121212',
+                      '&:hover': {
+                        backgroundColor: '#121212',
+                        color: '#ffffff',
+                      },
+                    }}
+                  >
                     START A PROJECT
                   </Button>
                 </Link>
