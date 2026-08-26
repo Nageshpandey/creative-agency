@@ -646,7 +646,7 @@ export default function RichTextEditor({
             label="Rows Count"
             value={tableRows}
             onChange={(e) => setTableRows(parseInt(e.target.value) || 1)}
-            inputProps={{ min: 1, max: 20 }}
+            slotProps={{ htmlInput: { min: 1, max: 20 } }}
           />
           <TextField
             type="number"
@@ -654,7 +654,7 @@ export default function RichTextEditor({
             label="Columns Count"
             value={tableCols}
             onChange={(e) => setTableCols(parseInt(e.target.value) || 1)}
-            inputProps={{ min: 1, max: 10 }}
+            slotProps={{ htmlInput: { min: 1, max: 10 } }}
           />
         </DialogContent>
         <DialogActions>
