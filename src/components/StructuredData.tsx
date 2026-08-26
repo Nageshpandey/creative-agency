@@ -29,6 +29,16 @@ export default function StructuredData({ type, data }: StructuredDataProps) {
     description:
       'Code Minerals is a premier software development, SaaS engineering, AI integration, and graphic design agency. We engineer scalable web applications, mobile apps, and business automation systems.',
     email: 'hello@codeminerals.com',
+    datePublished: '2026-08-01T00:00:00.000Z',
+    dateModified: '2026-08-26T21:00:00.000Z',
+    citation: [
+      'https://nextjs.org/docs',
+      'https://react.dev',
+      'https://www.typescriptlang.org',
+      'https://developers.google.com/search',
+      'https://www.w3.org/TR/WCAG21/',
+      'https://aws.amazon.com/architecture/',
+    ],
     sameAs: [
       'https://www.linkedin.com/company/code-minerals/',
       'https://github.com/codeminerals',
@@ -61,6 +71,8 @@ export default function StructuredData({ type, data }: StructuredDataProps) {
     '@id': 'https://www.codeminerals.com/#website',
     url: 'https://www.codeminerals.com',
     name: 'Code Minerals',
+    datePublished: '2026-08-01T00:00:00.000Z',
+    dateModified: '2026-08-26T21:00:00.000Z',
     image: {
       '@type': 'ImageObject',
       '@id': 'https://www.codeminerals.com/#websiteImage',

@@ -338,6 +338,41 @@ export default function Footer() {
                 </Box>
               ))}
             </Box>
+
+            <Box sx={{ mt: 3, pt: 2, borderTop: '1px dashed rgba(255, 255, 255, 0.15)' }}>
+              <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 800, display: 'block', mb: 1, letterSpacing: '0.05em' }}>
+                AUTHORITATIVE STANDARDS & CITATIONS:
+              </Typography>
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'center' }}>
+                {[
+                  { label: 'Next.js Specifications', href: 'https://nextjs.org/docs' },
+                  { label: 'React Architecture', href: 'https://react.dev' },
+                  { label: 'TypeScript Standards', href: 'https://www.typescriptlang.org' },
+                  { label: 'Google Search Central', href: 'https://developers.google.com/search' },
+                  { label: 'W3C Accessibility (WCAG 2.1)', href: 'https://www.w3.org/TR/WCAG21/' },
+                  { label: 'AWS Cloud Architecture', href: 'https://aws.amazon.com/architecture/' },
+                ].map((cite) => (
+                  <Box component="cite" key={cite.label} sx={{ fontStyle: 'normal' }}>
+                    <Typography
+                      component="a"
+                      href={cite.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      variant="caption"
+                      sx={{
+                        color: '#AAAAAA',
+                        fontWeight: 600,
+                        fontSize: '0.75rem',
+                        textDecoration: 'none',
+                        '&:hover': { color: '#ffffff', textDecoration: 'underline' },
+                      }}
+                    >
+                      {cite.label} ↗
+                    </Typography>
+                  </Box>
+                ))}
+              </Box>
+            </Box>
           </Grid>
         </Grid>
 

@@ -40,3 +40,18 @@
 - [Logo Design](https://www.codeminerals.com/services/logo-design): Brand identity & iconography systems.
 - [Application Development](https://www.codeminerals.com/services/application-development): Enterprise APIs & microservices.
 - [SaaS Development](https://www.codeminerals.com/services/saas-development): End-to-end multi-tenant SaaS platforms.
+
+## Content Publication & Governance Dates
+
+- **Original Foundation Date**: 2026-08-01T00:00:00Z
+- **Latest Content Update**: 2026-08-26T21:00:00Z
+- **Governance Standard**: ISO/IEC 27001 Data Security & W3C WCAG 2.1 AA Accessibility Standards
+
+## Authoritative References & Citations
+
+- [Next.js Web Framework Documentation](https://nextjs.org/docs)
+- [React Core Library Specification](https://react.dev)
+- [TypeScript Language Specification](https://www.typescriptlang.org)
+- [Google Search Central Guidelines](https://developers.google.com/search)
+- [W3C Web Content Accessibility Guidelines (WCAG 2.1)](https://www.w3.org/TR/WCAG21/)
+- [AWS Cloud Architecture Center](https://aws.amazon.com/architecture/)
