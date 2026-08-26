@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import ServicesPageClient from '@/components/views/ServicesPageClient';
 
 export const metadata: Metadata = {
-  title: 'Our 10 Core Services | Code Minerals',
+  title: 'Our 10 Core Engineering Services',
   description:
     'Explore Code Minerals 10 core digital capabilities: Web Apps, SaaS Engineering, AI Integrations, Android Apps, Graphic Design, and Growth SEO.',
   alternates: {

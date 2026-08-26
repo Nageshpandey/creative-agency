@@ -17,7 +17,7 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${blog.title} | Code Minerals Journal`,
+    title: `${blog.title} - Journal`,
     description: blog.excerpt,
     alternates: {
       canonical: `https://www.codeminerals.com/blogs/${slug}`,

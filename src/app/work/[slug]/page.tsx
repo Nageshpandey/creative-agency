@@ -17,7 +17,7 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${project.title} | Code Minerals Case Study`,
+    title: `${project.title} - Case Study`,
     description: project.shortDescription,
     alternates: {
       canonical: `https://www.codeminerals.com/work/${slug}`,

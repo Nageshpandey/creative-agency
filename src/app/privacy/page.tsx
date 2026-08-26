@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import PrivacyPageClient from '@/components/views/PrivacyPageClient';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | Code Minerals',
+  title: 'Privacy Policy & Data Security',
   description: 'Code Minerals Privacy Policy regarding global data protection, security, and confidentiality.',
   alternates: {
     canonical: 'https://www.codeminerals.com/privacy',

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import AboutPageClient from '@/components/views/AboutPageClient';
 
 export const metadata: Metadata = {
-  title: 'About Code Minerals | Software Development & Design Studio',
+  title: 'About Our Software & Design Studio',
   description:
     'Learn about Code Minerals - a full-stack software development team bridging bold design aesthetics with ultra-scalable engineering.',
   alternates: {

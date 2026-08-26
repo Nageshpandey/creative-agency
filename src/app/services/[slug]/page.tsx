@@ -17,7 +17,7 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${service.title} | Code Minerals Services`,
+    title: `${service.title} - Services`,
     description: service.shortDescription,
     alternates: {
       canonical: `https://www.codeminerals.com/services/${slug}`,
