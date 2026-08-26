@@ -101,7 +101,7 @@ We disclose necessary data strictly to vetted sub-processors essential for servi
 • Right to Data Portability: Request transfer of your personal data in a structured, machine-readable JSON format.
 • Right to Object & Restrict Processing: Object to data processing based on legitimate interests or revoke marketing consent.
 
-To exercise any of these rights, submit a written request to privacy@codeminerals.com. We respond to all verified privacy requests within 30 business calendar days.`,
+To exercise any of these rights, submit a written request to hello@codeminerals.com. We respond to all verified privacy requests within 30 business calendar days.`,
     },
     {
       id: 'section-10',
@@ -125,7 +125,7 @@ To exercise any of these rights, submit a written request to privacy@codemineral
 For privacy enquiries, statutory rights requests, or data protection questions:
 
 • Data Privacy Desk: Code Minerals Engineering Guild
-• Direct Email: privacy@codeminerals.com / hello@codeminerals.com
+• Direct Email: hello@codeminerals.com
 • Official Domain: https://www.codeminerals.com`,
     },
   ];

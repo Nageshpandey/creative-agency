@@ -121,7 +121,7 @@ B. Entire Agreement: These Terms, together with executed SOWs and privacy polici
 
 C. Contact & Inquiries:
 • Legal Desk: Code Minerals Engineering Guild
-• Email: legal@codeminerals.com / hello@codeminerals.com
+• Email: hello@codeminerals.com
 • Domain: https://www.codeminerals.com`,
     },
   ];
