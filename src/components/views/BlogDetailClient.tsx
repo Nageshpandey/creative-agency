@@ -23,6 +23,7 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import PersonIcon from '@mui/icons-material/Person';
+import VisibilityIcon from '@mui/icons-material/Visibility';
 import ShareIcon from '@mui/icons-material/Share';
 import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
@@ -40,6 +41,7 @@ interface BlogArticle {
   coverImage?: string;
   readTime: string;
   author: string;
+  views?: number;
   publishedAt: string;
 }
 
@@ -249,6 +251,12 @@ export default function BlogDetailClient() {
                     <AccessTimeIcon sx={{ color: '#F0C020', fontSize: 18 }} />
                     <Typography variant="caption" sx={{ fontWeight: 700, color: '#555555' }}>
                       {blog.readTime}
+                    </Typography>
+                  </Box>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <VisibilityIcon sx={{ color: '#1040C0', fontSize: 18 }} />
+                    <Typography variant="caption" sx={{ fontWeight: 800, color: '#121212' }}>
+                      {blog.views ? blog.views.toLocaleString() : 1} views
                     </Typography>
                   </Box>
                 </Box>

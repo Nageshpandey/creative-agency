@@ -10,6 +10,7 @@ export interface IBlogPost extends Document {
   readTime: string;
   author: string;
   status: 'Draft' | 'Published';
+  views: number;
   publishedAt: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -26,6 +27,7 @@ const BlogPostSchema = new Schema<IBlogPost>(
     readTime: { type: String, default: '5 min read' },
     author: { type: String, default: 'Code Minerals Team' },
     status: { type: String, default: 'Published' },
+    views: { type: Number, default: 0 },
     publishedAt: { type: Date, default: Date.now },
   },
   {

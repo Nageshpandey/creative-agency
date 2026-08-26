@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getBlogBySlugFromStore } from '@/lib/blogStore';
+import { getBlogBySlugFromStore, incrementBlogViewsInStore } from '@/lib/blogStore';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -20,6 +20,10 @@ export async function GET(
     if (!blog || blog.status !== 'Published') {
       return NextResponse.json({ success: false, message: 'Blog article not found' }, { status: 404 });
     }
+
+    // Increment view count
+    const updatedViews = await incrementBlogViewsInStore(slug);
+    blog.views = updatedViews;
 
     return NextResponse.json({
       success: true,

@@ -14,6 +14,7 @@ export interface BlogItem {
   readTime: string;
   author: string;
   status: 'Draft' | 'Published';
+  views?: number;
   publishedAt: string;
   createdAt: string;
 }
@@ -142,6 +143,7 @@ export async function getBlogsFromStore(filters?: {
           readTime: String(doc.readTime || '5 min read'),
           author: String(doc.author || 'Code Minerals Team'),
           status: (doc.status as BlogItem['status']) || 'Published',
+          views: Number(doc.views || 0),
           publishedAt: doc.publishedAt ? new Date(doc.publishedAt as string | Date).toISOString() : new Date().toISOString(),
           createdAt: doc.createdAt ? new Date(doc.createdAt as string | Date).toISOString() : new Date().toISOString(),
         }));
@@ -312,4 +314,45 @@ export async function deleteBlogFromStore(id: string): Promise<boolean> {
   }
 
   return true;
+}
+
+export async function incrementBlogViewsInStore(slugOrId: string): Promise<number> {
+  if (!slugOrId) return 0;
+
+  const cleanKey = slugOrId.toLowerCase().trim();
+  let updatedViews = 1;
+
+  // Local JSON view count update
+  const localList = getLocalBlogs();
+  const idx = localList.findIndex((item) => item.id === slugOrId || item.slug === cleanKey);
+  if (idx !== -1) {
+    const current = localList[idx].views || 0;
+    localList[idx].views = current + 1;
+    updatedViews = localList[idx].views!;
+    saveLocalBlogs(localList);
+  }
+
+  // MongoDB view count increment
+  try {
+    const db = await connectToDatabase();
+    if (db) {
+      const isObjectId = Boolean(slugOrId.match(/^[0-9a-fA-F]{24}$/));
+      const queryOr: Record<string, unknown>[] = [{ slug: cleanKey }, { id: slugOrId }];
+      if (isObjectId) queryOr.push({ _id: slugOrId });
+
+      const doc = await BlogPost.findOneAndUpdate(
+        { $or: queryOr },
+        { $inc: { views: 1 } },
+        { new: true }
+      ).lean();
+
+      if (doc && typeof doc.views === 'number') {
+        updatedViews = doc.views;
+      }
+    }
+  } catch (err) {
+    console.warn('[BlogStore] MongoDB view increment error:', err);
+  }
+
+  return updatedViews;
 }

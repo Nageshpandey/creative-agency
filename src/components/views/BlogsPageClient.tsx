@@ -21,6 +21,7 @@ import SearchIcon from '@mui/icons-material/Search';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
+import VisibilityIcon from '@mui/icons-material/Visibility';
 import ArticleIcon from '@mui/icons-material/Article';
 import SparklesIcon from '@mui/icons-material/AutoAwesome';
 import Navbar from '@/components/Navbar';
@@ -37,7 +38,10 @@ interface BlogArticle {
   coverImage?: string;
   readTime: string;
   author: string;
+  status: 'Draft' | 'Published';
+  views?: number;
   publishedAt: string;
+  createdAt: string;
 }
 
 const categories = [
@@ -567,9 +571,14 @@ export default function BlogListingPage() {
                               justifyContent: 'space-between',
                             }}
                           >
-                            <Typography variant="caption" sx={{ fontWeight: 800, color: '#777777', display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                              <CalendarTodayIcon sx={{ fontSize: 13 }} /> {new Date(article.publishedAt).toLocaleDateString()}
-                            </Typography>
+                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.3 }}>
+                              <Typography variant="caption" sx={{ fontWeight: 800, color: '#777777', display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                <CalendarTodayIcon sx={{ fontSize: 13 }} /> {new Date(article.publishedAt).toLocaleDateString()}
+                              </Typography>
+                              <Typography variant="caption" sx={{ fontWeight: 800, color: '#1040C0', display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                <VisibilityIcon sx={{ fontSize: 13 }} /> {article.views || 0} views
+                              </Typography>
+                            </Box>
 
                             <Link href={`/blogs/${article.slug}`} style={{ textDecoration: 'none' }}>
                               <Button

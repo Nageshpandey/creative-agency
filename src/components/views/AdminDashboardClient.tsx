@@ -85,6 +85,7 @@ interface BlogArticle {
   readTime: string;
   author: string;
   status: 'Draft' | 'Published';
+  views?: number;
   publishedAt: string;
   createdAt: string;
 }
@@ -1328,6 +1329,7 @@ export default function AdminDashboardPage() {
                       <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>ARTICLE TITLE & SLUG</TableCell>
                       <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>CATEGORY</TableCell>
                       <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>AUTHOR & READ TIME</TableCell>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>VIEWS</TableCell>
                       <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>STATUS</TableCell>
                       <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>DATE</TableCell>
                       <TableCell align="right" sx={{ color: '#F0C020', fontWeight: 900 }}>ACTIONS</TableCell>
@@ -1373,6 +1375,12 @@ export default function AdminDashboardPage() {
                           </Typography>
                           <Typography variant="caption" sx={{ color: '#888888' }}>
                             {b.readTime}
+                          </Typography>
+                        </TableCell>
+
+                        <TableCell>
+                          <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#00E676', display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                            👁️ {b.views || 0}
                           </Typography>
                         </TableCell>
 
