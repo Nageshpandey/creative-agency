@@ -520,7 +520,14 @@ export default function BlogDetailClient() {
                   </Box>
                 </Box>
 
-                <div dangerouslySetInnerHTML={{ __html: blog.content }} />
+                <div
+                  dangerouslySetInnerHTML={{
+                    __html: blog.content.replace(
+                      /<img\s+(?![^>]*\balt=)([^>]*)\/?>/gi,
+                      `<img alt="Illustration for ${blog.title.replace(/"/g, '&quot;')}" $1 />`
+                    ),
+                  }}
+                />
               </Paper>
             </Grid>
 

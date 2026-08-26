@@ -131,6 +131,7 @@ export default function RichTextEditor({
 
   const [imageModalOpen, setImageModalOpen] = useState(false);
   const [imageUrl, setImageUrl] = useState('');
+  const [imageAlt, setImageAlt] = useState('');
 
   const [tableModalOpen, setTableModalOpen] = useState(false);
   const [tableRows, setTableRows] = useState(3);
@@ -237,8 +238,11 @@ export default function RichTextEditor({
 
   const handleInsertImage = () => {
     if (!imageUrl) return;
-    execCmd('insertImage', imageUrl);
+    const cleanAlt = imageAlt.trim() || 'Blog illustration & visual asset';
+    const html = `<img src="${imageUrl}" alt="${cleanAlt.replace(/"/g, '&quot;')}" />`;
+    execCmd('insertHTML', html);
     setImageUrl('');
+    setImageAlt('');
     setImageModalOpen(false);
   };
 
@@ -618,14 +622,20 @@ export default function RichTextEditor({
       {/* Image Dialog */}
       <Dialog open={imageModalOpen} onClose={() => setImageModalOpen(false)} maxWidth="xs" fullWidth>
         <DialogTitle sx={{ fontWeight: 800 }}>Insert Image URL</DialogTitle>
-        <DialogContent>
+        <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
           <TextField
             autoFocus
             fullWidth
             label="Image URL (e.g. https://images.unsplash.com/...)"
             value={imageUrl}
             onChange={(e) => setImageUrl(e.target.value)}
-            sx={{ mt: 1 }}
+          />
+          <TextField
+            fullWidth
+            label="Alt Text / Image Description (SEO & Accessibility)"
+            placeholder="e.g. AI Workflow Automation Architecture Diagram"
+            value={imageAlt}
+            onChange={(e) => setImageAlt(e.target.value)}
           />
         </DialogContent>
         <DialogActions>
