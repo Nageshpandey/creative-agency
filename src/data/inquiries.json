@@ -1,18 +1,5 @@
 [
   {
-    "id": "inq_1787737856128_858",
-    "name": "MongoDB Test Client",
-    "email": "mongodb_client@test.com",
-    "company": "MongoDB Enterprise",
-    "phone": "9876543210",
-    "projectType": "Web Development, SaaS Development",
-    "budget": "To be discussed",
-    "message": "Testing MongoDB Atlas inquiry storage.",
-    "status": "New",
-    "notes": "",
-    "createdAt": "2026-08-26T09:50:56.129Z"
-  },
-  {
     "id": "inq_1787733555114_577",
     "name": "Nagesh Kumar Pandey",
     "email": "nagesh3712701@gmail.com",
@@ -74,17 +61,5 @@
     "status": "Closed",
     "notes": "Sent design portfolio link. Meeting scheduled for Thursday.",
     "createdAt": "2026-08-24T11:15:00.000Z"
-  },
-  {
-    "id": "inq_1740441000000_3",
-    "name": "Rohan Mehta",
-    "email": "rohan@fintechverse.in",
-    "company": "FinTechVerse Labs",
-    "phone": "+91 98200 11223",
-    "projectType": "Android Development",
-    "message": "Need a native Android application built in Kotlin with high security compliance, biometrics, and real-time transaction dashboards.",
-    "status": "Contacted",
-    "notes": "Initial technical call done. Proposal document sent.",
-    "createdAt": "2026-08-23T09:45:00.000Z"
   }
 ]

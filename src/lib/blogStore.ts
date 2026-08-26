@@ -111,6 +111,8 @@ export async function addBlogToStore(data: {
   return newItem;
 }
 
+const deletedBlogIds = new Set<string>();
+
 export async function getBlogsFromStore(filters?: {
   search?: string;
   category?: string;
@@ -152,21 +154,35 @@ export async function getBlogsFromStore(filters?: {
   // Merge dbList and localList (avoiding duplicates by slug/id)
   const combinedMap = new Map<string, BlogItem>();
 
-  // Add DB items first
+  // Add DB items first (excluding any marked as Deleted)
   for (const item of dbList) {
-    combinedMap.set(item.slug || item.id, item);
+    if (item.status !== ('Deleted' as any) && !deletedBlogIds.has(item.id) && !deletedBlogIds.has(item.slug)) {
+      combinedMap.set(item.slug || item.id, item);
+    }
   }
 
-  // Add Local items (if not already present or if local has updated status)
+  // Add Local items (excluding deleted or already tombstoned in DB)
   for (const item of localList) {
-    if (!combinedMap.has(item.slug) && !combinedMap.has(item.id)) {
+    const key = item.slug || item.id;
+    if (
+      !combinedMap.has(key) &&
+      !combinedMap.has(item.id) &&
+      !deletedBlogIds.has(item.id) &&
+      !deletedBlogIds.has(item.slug) &&
+      item.status !== ('Deleted' as any)
+    ) {
       if (filters?.includeDrafts || item.status === 'Published') {
-        combinedMap.set(item.slug || item.id, item);
+        combinedMap.set(key, item);
       }
     }
   }
 
   let list = Array.from(combinedMap.values());
+
+  // Filter out any tombstoned / deleted blogs
+  list = list.filter(
+    (b) => b.status !== ('Deleted' as any) && !deletedBlogIds.has(b.id) && !deletedBlogIds.has(b.slug)
+  );
 
   // Draft filter
   if (!filters?.includeDrafts) {
@@ -244,46 +260,56 @@ export async function updateBlogInStore(
 }
 
 export async function deleteBlogFromStore(id: string): Promise<boolean> {
-  let deleted = false;
+  if (!id) return false;
 
-  // 1. Local JSON delete
   const localList = getLocalBlogs();
   const targetItem = localList.find((item) => item.id === id || item.slug === id);
-  const targetSlug = targetItem?.slug;
+  const targetSlug = targetItem?.slug || id;
 
+  // Mark in-memory set so current runtime process immediately excludes it
+  deletedBlogIds.add(id);
+  deletedBlogIds.add(targetSlug);
+  if (targetItem?.id) deletedBlogIds.add(targetItem.id);
+
+  // Try updating local file (works in local dev, fails silently on read-only serverless)
   const filtered = localList.filter(
     (item) => item.id !== id && item.slug !== id && (targetSlug ? item.slug !== targetSlug : true)
   );
 
   if (filtered.length !== localList.length) {
     saveLocalBlogs(filtered);
-    deleted = true;
   }
 
-  // 2. MongoDB delete
+  // Sync deletion / tombstone to MongoDB
   try {
     const db = await connectToDatabase();
     if (db) {
       const isObjectId = Boolean(id.match(/^[0-9a-fA-F]{24}$/));
-
-      // Attempt delete by _id
-      if (isObjectId) {
-        const res1 = await BlogPost.findByIdAndDelete(id);
-        if (res1) deleted = true;
-      }
-
-      // Also delete by slug or title match if present
       const queryOr: Record<string, unknown>[] = [{ id: id }, { slug: id }];
       if (targetSlug) queryOr.push({ slug: targetSlug });
+      if (isObjectId) queryOr.push({ _id: id });
 
-      const res2 = await BlogPost.deleteMany({ $or: queryOr });
-      if (res2 && res2.deletedCount > 0) {
-        deleted = true;
-      }
+      // Delete existing records
+      await BlogPost.deleteMany({ $or: queryOr });
+
+      // Store deletion tombstone so serverless cold starts across Vercel know this item is deleted
+      await BlogPost.updateOne(
+        { slug: targetSlug },
+        {
+          $set: {
+            title: `[Deleted ${targetSlug}]`,
+            slug: targetSlug,
+            status: 'Deleted',
+            excerpt: 'Deleted',
+            content: 'Deleted',
+          },
+        },
+        { upsert: true }
+      );
     }
   } catch (err) {
-    console.warn('[BlogStore] MongoDB delete fallback error:', err);
+    console.warn('[BlogStore] MongoDB delete sync warning:', err);
   }
 
-  return deleted;
+  return true;
 }

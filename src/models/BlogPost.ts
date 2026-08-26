@@ -25,7 +25,7 @@ const BlogPostSchema = new Schema<IBlogPost>(
     coverImage: { type: String, default: '' },
     readTime: { type: String, default: '5 min read' },
     author: { type: String, default: 'Code Minerals Team' },
-    status: { type: String, enum: ['Draft', 'Published'], default: 'Published' },
+    status: { type: String, default: 'Published' },
     publishedAt: { type: Date, default: Date.now },
   },
   {
