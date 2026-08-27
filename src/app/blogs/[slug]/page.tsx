@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getBlogBySlugFromStore } from '@/lib/blogStore';
 import BlogDetailClient from '@/components/views/BlogDetailClient';
+import StructuredData from '@/components/StructuredData';
 
 export async function generateMetadata({
   params,
@@ -17,8 +18,9 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${blog.title} - Journal`,
+    title: `${blog.title} - Code Minerals Journal`,
     description: blog.excerpt,
+    keywords: [blog.category, 'Code Minerals', 'Software Engineering', 'Design Journal', 'Tech Insights', 'UI/UX Design'],
     alternates: {
       canonical: `https://www.codeminerals.com/blogs/${slug}`,
     },
@@ -26,13 +28,71 @@ export async function generateMetadata({
       title: blog.title,
       description: blog.excerpt,
       type: 'article',
+      url: `https://www.codeminerals.com/blogs/${slug}`,
+      siteName: 'Code Minerals',
       publishedTime: blog.publishedAt,
+      modifiedTime: blog.publishedAt,
       authors: [blog.author || 'Code Minerals Team'],
-      images: [blog.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80'],
+      images: [
+        {
+          url: blog.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&h=630&q=80',
+          width: 1200,
+          height: 630,
+          alt: blog.title,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: blog.title,
+      description: blog.excerpt,
+      images: [blog.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&h=630&q=80'],
     },
   };
 }
 
-export default function SingleBlogPostPage() {
-  return <BlogDetailClient />;
+export default async function SingleBlogPostPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const blog = await getBlogBySlugFromStore(slug);
+
+  const articleSchema = blog
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: blog.title,
+        description: blog.excerpt,
+        image: [blog.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&h=630&q=80'],
+        datePublished: blog.publishedAt,
+        dateModified: blog.publishedAt,
+        author: {
+          '@type': 'Organization',
+          name: blog.author || 'Code Minerals Team',
+          url: 'https://www.codeminerals.com',
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'Code Minerals',
+          url: 'https://www.codeminerals.com',
+          logo: {
+            '@type': 'ImageObject',
+            url: 'https://www.codeminerals.com/icon.png',
+          },
+        },
+        mainEntityOfPage: {
+          '@type': 'WebPage',
+          '@id': `https://www.codeminerals.com/blogs/${slug}`,
+        },
+      }
+    : undefined;
+
+  return (
+    <>
+      {articleSchema && <StructuredData data={articleSchema} />}
+      <BlogDetailClient />
+    </>
+  );
 }

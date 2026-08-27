@@ -13,10 +13,11 @@ import EmailIcon from '@mui/icons-material/Email';
 const techStackItems = [
   { name: 'Next.js', tag: 'DEV', tagColor: '#F0C020' },
   { name: 'React.js', tag: 'UI', tagColor: '#4080FF' },
+  { name: 'UI/UX Design', tag: 'UI/UX', tagColor: '#FF007A' },
   { name: 'Graphic Design', tag: 'ART', tagColor: '#FF4D4D' },
   { name: 'Kotlin (Android)', tag: 'APP', tagColor: '#00E676' },
   { name: 'SEO & Growth', tag: 'SEO', tagColor: '#FF4D4D' },
-  { name: 'Figma', tag: 'UX', tagColor: '#4080FF' },
+  { name: 'Figma Prototyping', tag: 'UX', tagColor: '#4080FF' },
   { name: 'Node & Python', tag: 'API', tagColor: '#F0C020' },
   { name: 'MongoDB', tag: 'DB', tagColor: '#00E5FF' },
   { name: 'AWS & Docker', tag: 'OPS', tagColor: '#A855F7' },
@@ -28,7 +29,7 @@ const tenServices = [
   { label: 'Android Development', slug: 'android-development' },
   { label: 'Search Engine Optimization (SEO)', slug: 'seo-search-engine-optimization' },
   { label: 'Graphic Design', slug: 'graphic-design' },
-  { label: 'User Experience Design (UED)', slug: 'user-experience-design-ued' },
+  { label: 'UI/UX Design & User Experience', slug: 'user-experience-design-ued' },
   { label: 'Web Design', slug: 'web-design' },
   { label: 'Logo Design', slug: 'logo-design' },
   { label: 'Application Development', slug: 'application-development' },
@@ -220,6 +221,7 @@ export default function Footer() {
                 { label: 'Digital Solutions', href: '/solutions' },
                 { label: 'Selected Work', href: '/work' },
                 { label: 'Blog & Insights', href: '/blogs' },
+                { label: 'FAQ & Help', href: '/faq' },
                 { label: 'Start a Project', href: '/contact' },
               ].map((link) => (
                 <Box key={link.label} component="li">

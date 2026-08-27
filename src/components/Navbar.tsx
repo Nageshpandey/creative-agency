@@ -27,6 +27,7 @@ const navItems = [
   { label: 'SOLUTIONS', href: '/solutions' },
   { label: 'WORK', href: '/work' },
   { label: 'BLOGS', href: '/blogs' },
+  { label: 'FAQ', href: '/faq' },
   { label: 'CONTACT', href: '/contact' },
   { label: 'ADMIN', href: '/codemineralbase' },
 ];

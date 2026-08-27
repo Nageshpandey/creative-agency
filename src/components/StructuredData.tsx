@@ -1,4 +1,5 @@
 import React from 'react';
+import { faqItems } from '@/data/faqData';
 
 interface StructuredDataProps {
   type?: 'Organization' | 'WebSite' | 'FAQPage' | 'Article' | 'Service';
@@ -90,40 +91,14 @@ export default function StructuredData({ type, data }: StructuredDataProps) {
   const faqSchema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: 'What services does Code Minerals provide?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Code Minerals provides end-to-end full-stack software development, custom web applications (Next.js/React), SaaS platform engineering, mobile application development (Android/Kotlin), AI integrations, graphic design systems, and Search Engine Optimization (SEO).',
-        },
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
       },
-      {
-        '@type': 'Question',
-        name: 'How long does custom web or SaaS software development take?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Depending on complexity, an MVP or standard web project takes 4 to 6 weeks. Enterprise-scale SaaS applications with custom AI pipelines typically range from 8 to 12 weeks with continuous agile deployments.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'What technologies does Code Minerals specialize in?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Code Minerals specializes in modern technologies including Next.js, React.js, TypeScript, Node.js, Python, Kotlin for Android, Material UI, MongoDB, AWS, Docker, and AI/LLM integration APIs (OpenAI, Anthropic, Vector DBs).',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'How can I start a project with Code Minerals?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'You can submit a project inquiry via our contact form at https://www.codeminerals.com/contact or email us directly at hello@codeminerals.com. Our team responds within 24 business hours.',
-        },
-      },
-    ],
+    })),
   };
 
   const defaultGraphSchema = {

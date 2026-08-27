@@ -46,6 +46,7 @@ interface BlogArticle {
 
 const categories = [
   'All',
+  'UI/UX Design',
   'Engineering',
   'Graphic Design',
   'AI & Automation',
