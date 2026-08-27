@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import AboutPageClient from '@/components/views/AboutPageClient';
+import StructuredData from '@/components/StructuredData';
 
 export const metadata: Metadata = {
-  title: 'About Our Software & Design Studio',
+  title: 'About Our Software & Design Studio | Code Minerals',
   description:
-    'Learn about Code Minerals - a full-stack software development team bridging bold design aesthetics with ultra-scalable engineering.',
+    'Discover Code Minerals — a elite software guild bridging bold brutalist UI/UX design with high-concurrency cloud engineering, AI automation, and web applications.',
   alternates: {
     canonical: 'https://www.codeminerals.com/about',
   },
@@ -15,13 +16,13 @@ export const metadata: Metadata = {
     siteName: 'Code Minerals',
     title: 'About Code Minerals | Software Engineering & Design Studio',
     description:
-      'Bridging bold design aesthetics with ultra-scalable software engineering. Discover our agency culture, core values, and technology stack.',
+      'Bridging bold design aesthetics with ultra-scalable software engineering. Discover our agency culture, core values, product delivery methodology, and tech stack.',
     images: [
       {
         url: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&h=630&q=80',
         width: 1200,
         height: 630,
-        alt: 'About Code Minerals Studio',
+        alt: 'About Code Minerals Software & Design Studio',
       },
     ],
   },
@@ -34,5 +35,41 @@ export const metadata: Metadata = {
 };
 
 export default function AboutPage() {
-  return <AboutPageClient />;
+  const aboutSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: 'About Code Minerals Studio',
+    url: 'https://www.codeminerals.com/about',
+    description:
+      'Code Minerals is a full-stack software development and AI automation studio engineering scalable digital products and custom cloud platforms.',
+    mainEntity: {
+      '@type': 'Organization',
+      name: 'Code Minerals',
+      url: 'https://www.codeminerals.com',
+      logo: 'https://www.codeminerals.com/icon.png',
+      slogan: 'Architecting Scalable Software & High-Impact Digital Products',
+      knowsAbout: [
+        'Full-Stack Web Development',
+        'Mobile Application Engineering (iOS & Android)',
+        'AI & Workflow Automation',
+        'UI/UX Design Systems',
+        'SaaS Product Architecture',
+        'Cloud Infrastructure & DevOps',
+        'Search Engine Optimization (SEO)',
+      ],
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'customer support',
+        email: 'contact@codeminerals.com',
+        availableLanguage: ['English', 'Hindi'],
+      },
+    },
+  };
+
+  return (
+    <>
+      <StructuredData data={aboutSchema} />
+      <AboutPageClient />
+    </>
+  );
 }

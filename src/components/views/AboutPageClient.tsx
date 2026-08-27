@@ -2,180 +2,599 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Container, Box, Typography, Grid, Button, Card, CardContent } from '@mui/material';
+import {
+  Container,
+  Box,
+  Typography,
+  Grid,
+  Button,
+  Card,
+  CardContent,
+  Chip,
+  Paper,
+  Divider,
+} from '@mui/material';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import CodeIcon from '@mui/icons-material/Code';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import SpeedIcon from '@mui/icons-material/Speed';
+import SecurityIcon from '@mui/icons-material/Security';
+import DevicesIcon from '@mui/icons-material/Devices';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import PsychologyIcon from '@mui/icons-material/Psychology';
+import StorageIcon from '@mui/icons-material/Storage';
+import CloudQueueIcon from '@mui/icons-material/CloudQueue';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { useBauhausAnimation } from '@/hooks/useBauhausAnimation';
 
-export default function AboutPage() {
+export default function AboutPageClient() {
   const { heroRef } = useBauhausAnimation();
 
   return (
     <Box ref={heroRef} sx={{ backgroundColor: '#F0F0F0', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Navbar />
-      <Box component="main" sx={{ flexGrow: 1, py: { xs: 8, md: 12 } }}>
-        <Container maxWidth="xl">
-          {/* Header */}
-          <Box sx={{ mb: 8, textAlign: 'center', maxWidth: '840px', mx: 'auto' }} data-gsap-section>
-            <Box
-              className="gsap-hero-badge"
-              sx={{
-                display: 'inline-block',
-                backgroundColor: '#D02020',
-                color: '#ffffff',
-                border: '3px solid #121212',
-                boxShadow: '4px 4px 0px #121212',
-                px: 2,
-                py: 0.8,
-                mb: 3,
-                fontWeight: 900,
-              }}
-            >
-              ABOUT CODE MINERALS
-            </Box>
-            <Typography className="gsap-hero-title" variant="h1" sx={{ fontSize: { xs: '2.5rem', md: '4rem' }, mb: 3 }}>
-              WE TURN COMPLEX IDEAS INTO PRACTICAL DIGITAL PRODUCTS.
-            </Typography>
-            <Typography className="gsap-hero-text" variant="body1" sx={{ fontSize: '1.2rem', color: '#444444', lineHeight: 1.7 }}>
-              Code Minerals is a modern software development and AI solutions studio focused on building scalable digital products and solving real business problems. We bring together strategy, product design, engineering, AI, automation, and modern technology.
-            </Typography>
-          </Box>
 
-          {/* Approach Banner */}
-          <Box
-            className="gsap-hero-artwork"
-            sx={{
-              backgroundColor: '#121212',
-              color: '#ffffff',
-              border: '5px solid #121212',
-              boxShadow: '10px 10px 0px #121212',
-              p: { xs: 3, md: 5 },
-              mb: 8,
-            }}
-          >
-            <Typography variant="subtitle1" sx={{ color: '#F0C020', fontWeight: 900, mb: 3, letterSpacing: '0.15em', textAlign: 'center' }}>
-              OUR 4-STEP PRODUCT METHODOLOGY
-            </Typography>
-            <Grid container spacing={3}>
-              {[
-                { step: '01', title: 'THINK', desc: 'Discovery & Strategy', bg: '#D02020', color: '#ffffff' },
-                { step: '02', title: 'DESIGN', desc: 'UI/UX & Systems', bg: '#1040C0', color: '#ffffff' },
-                { step: '03', title: 'BUILD', desc: 'Full-Stack Engineering', bg: '#F0C020', color: '#121212' },
-                { step: '04', title: 'SCALE', desc: 'Cloud & Continuous Growth', bg: '#ffffff', color: '#121212' },
-              ].map((item, idx) => (
-                <Grid size={{ xs: 12, sm: 6, md: 3 }} key={item.step}>
-                  <Box
+      <Box component="main" sx={{ flexGrow: 1 }}>
+        {/* HERO SECTION */}
+        <Box
+          component="section"
+          sx={{
+            py: { xs: 8, md: 14 },
+            backgroundColor: '#ffffff',
+            borderBottom: '6px solid #121212',
+          }}
+          className="bauhaus-grid-pattern"
+        >
+          <Container maxWidth="xl" sx={{ px: { xs: 2, sm: 4, md: 6 } }}>
+            <Box sx={{ maxWidth: '960px', mx: 'auto', textAlign: 'center' }} data-gsap-section>
+              <Box
+                className="gsap-hero-badge"
+                sx={{
+                  display: 'inline-block',
+                  backgroundColor: '#D02020',
+                  color: '#ffffff',
+                  border: '3px solid #121212',
+                  boxShadow: '4px 4px 0px #121212',
+                  px: 2.5,
+                  py: 1,
+                  mb: 3.5,
+                  fontWeight: 900,
+                  fontSize: { xs: '0.85rem', sm: '0.95rem' },
+                  letterSpacing: '0.08em',
+                }}
+              >
+                ENGINEERING THE DIGITAL FUTURE
+              </Box>
+
+              <Typography
+                className="gsap-hero-title"
+                variant="h1"
+                sx={{
+                  fontSize: { xs: '2.2rem', sm: '3.2rem', md: '4.2rem' },
+                  lineHeight: { xs: 1.15, md: 1.1 },
+                  mb: 3.5,
+                  color: '#121212',
+                  fontWeight: 900,
+                  letterSpacing: '-0.02em',
+                }}
+              >
+                WE BRIDGE BOLD DESIGN AESTHETICS WITH ULTRA-SCALABLE SOFTWARE ENGINEERING.
+              </Typography>
+
+              <Typography
+                className="gsap-hero-text"
+                variant="body1"
+                sx={{
+                  fontSize: { xs: '1.1rem', sm: '1.25rem', md: '1.35rem' },
+                  color: '#444444',
+                  lineHeight: 1.7,
+                  mb: 5,
+                  fontWeight: 500,
+                }}
+              >
+                Code Minerals is an elite software development studio and digital product guild. We engineer mission-critical web applications, high-concurrency SaaS engines, mobile apps, and custom AI workflow automation systems that power ambitious companies.
+              </Typography>
+
+              <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', flexWrap: 'wrap' }}>
+                <Link href="/contact" style={{ textDecoration: 'none' }}>
+                  <Button
+                    variant="contained"
+                    size="large"
+                    endIcon={<ArrowForwardIcon />}
                     sx={{
-                      backgroundColor: item.bg,
-                      color: item.color,
-                      border: '4px solid #121212',
-                      boxShadow: '4px 4px 0px #ffffff',
-                      p: 3,
-                      height: '100%',
-                      position: 'relative',
+                      backgroundColor: '#121212',
+                      color: '#ffffff',
+                      fontWeight: 900,
+                      px: 4,
+                      py: 1.6,
+                      fontSize: '1rem',
+                      border: '3px solid #121212',
+                      boxShadow: '5px 5px 0px #F0C020',
+                      '&:hover': {
+                        backgroundColor: '#D02020',
+                        color: '#ffffff',
+                        boxShadow: '6px 6px 0px #121212',
+                      },
                     }}
                   >
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                      <Typography variant="caption" sx={{ fontWeight: 900, opacity: 0.85, color: 'inherit' }}>
-                        STEP {item.step}
-                      </Typography>
-                      {idx < 3 && (
-                        <Typography variant="h6" sx={{ fontWeight: 900, color: 'inherit' }}>
-                          →
-                        </Typography>
-                      )}
-                    </Box>
-                    <Typography variant="h4" sx={{ fontWeight: 900, color: 'inherit', mb: 0.5 }}>
-                      {item.title}
+                    START A PROJECT
+                  </Button>
+                </Link>
+
+                <Link href="#methodology" style={{ textDecoration: 'none' }}>
+                  <Button
+                    variant="outlined"
+                    size="large"
+                    sx={{
+                      borderColor: '#121212',
+                      color: '#121212',
+                      fontWeight: 900,
+                      px: 4,
+                      py: 1.6,
+                      fontSize: '1rem',
+                      borderWidth: '3px',
+                      backgroundColor: '#ffffff',
+                      boxShadow: '4px 4px 0px #121212',
+                      '&:hover': {
+                        borderColor: '#121212',
+                        backgroundColor: '#F0F0F0',
+                        borderWidth: '3px',
+                      },
+                    }}
+                  >
+                    OUR METHODOLOGY
+                  </Button>
+                </Link>
+              </Box>
+            </Box>
+          </Container>
+        </Box>
+
+        {/* AGENCY METRICS GRID */}
+        <Container maxWidth="xl" sx={{ px: { xs: 2, sm: 4, md: 6 }, py: { xs: 6, md: 9 } }}>
+          <Grid container spacing={3.5}>
+            {[
+              { stat: '50+', label: 'CUSTOM PRODUCTS & SaaS DELIVERED', sub: 'From initial prototype to high-concurrency production.', bg: '#D02020', color: '#ffffff' },
+              { stat: '99.4%', label: 'CLIENT RETENTION & SATISFACTION', sub: 'Long-term partnerships built on transparent execution.', bg: '#1040C0', color: '#ffffff' },
+              { stat: '99.99%', label: 'SYSTEM RELIABILITY & UPTIME', sub: 'Battle-tested architecture engineered for scale.', bg: '#F0C020', color: '#121212' },
+              { stat: '7+', label: 'CORE TECHNICAL DOMAINS', sub: 'Web, SaaS, AI, Mobile, Cloud, SEO & UI/UX Design.', bg: '#121212', color: '#ffffff' },
+            ].map((item) => (
+              <Grid size={{ xs: 12, sm: 6, md: 3 }} key={item.label}>
+                <Paper
+                  elevation={0}
+                  sx={{
+                    backgroundColor: item.bg,
+                    color: item.color,
+                    border: '4px solid #121212',
+                    boxShadow: '6px 6px 0px #121212',
+                    p: { xs: 3, md: 4 },
+                    height: '100%',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                  }}
+                >
+                  <Typography variant="h2" sx={{ fontWeight: 900, fontSize: { xs: '2.8rem', md: '3.6rem' }, mb: 1, letterSpacing: '-0.03em' }}>
+                    {item.stat}
+                  </Typography>
+                  <Box>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 900, mb: 1, lineHeight: 1.25, fontSize: '1rem', letterSpacing: '0.02em' }}>
+                      {item.label}
                     </Typography>
-                    <Typography variant="body2" sx={{ fontWeight: 700, color: 'inherit', opacity: 0.9 }}>
-                      {item.desc}
+                    <Typography variant="caption" sx={{ fontWeight: 600, opacity: 0.85, display: 'block', lineHeight: 1.4 }}>
+                      {item.sub}
                     </Typography>
                   </Box>
-                </Grid>
-              ))}
+                </Paper>
+              </Grid>
+            ))}
+          </Grid>
+        </Container>
+
+        {/* OUR STORY & PHILOSOPHY */}
+        <Box component="section" sx={{ backgroundColor: '#ffffff', py: { xs: 8, md: 12 }, borderVertical: '4px solid #121212' }}>
+          <Container maxWidth="xl" sx={{ px: { xs: 2, sm: 4, md: 6 } }}>
+            <Grid container spacing={6} sx={{ alignItems: 'center' }}>
+              <Grid size={{ xs: 12, md: 6 }}>
+                <Chip
+                  label="OUR ORIGIN & PHILOSOPHY"
+                  sx={{
+                    backgroundColor: '#1040C0',
+                    color: '#ffffff',
+                    fontWeight: 900,
+                    fontSize: '0.85rem',
+                    border: '2px solid #121212',
+                    boxShadow: '3px 3px 0px #121212',
+                    borderRadius: 0,
+                    px: 1,
+                    py: 0.5,
+                    mb: 3,
+                  }}
+                />
+                <Typography variant="h2" sx={{ fontWeight: 900, color: '#121212', mb: 3, fontSize: { xs: '2rem', md: '2.8rem' }, lineHeight: 1.2 }}>
+                  WHY CODE MINERALS WAS FOUNDED
+                </Typography>
+                <Typography variant="body1" sx={{ color: '#444444', mb: 3, fontSize: '1.125rem', lineHeight: 1.8 }}>
+                  In an industry saturated with bloated codebases, generic templates, and fragmented agency execution, Code Minerals was created with a clear conviction: <strong>software must be both visually commanding and architecturally bulletproof.</strong>
+                </Typography>
+                <Typography variant="body1" sx={{ color: '#444444', mb: 4, fontSize: '1.125rem', lineHeight: 1.8 }}>
+                  We don&apos;t just write code; we extract the purest digital value for your business — engineering custom platforms that load in milliseconds, scale effortlessly, and convert visitors into loyal clients.
+                </Typography>
+
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  {[
+                    'Zero Technical Debt Policy with strict TypeScript type safety',
+                    'Human-Centric UI/UX tailored for real-world user engagement',
+                    'Native AI Automation integrations that save hundreds of manual hours',
+                    'Serverless Edge Infrastructure engineered for 99.99% uptime',
+                  ].map((text) => (
+                    <Box key={text} sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
+                      <CheckCircleIcon sx={{ color: '#00E676', backgroundColor: '#121212', borderRadius: '50%', p: 0.3, mt: 0.3 }} />
+                      <Typography variant="body2" sx={{ fontWeight: 800, color: '#121212', fontSize: '1rem' }}>
+                        {text}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Box>
+              </Grid>
+
+              <Grid size={{ xs: 12, md: 6 }}>
+                <Paper
+                  elevation={0}
+                  sx={{
+                    backgroundColor: '#F0C020',
+                    border: '5px solid #121212',
+                    boxShadow: { xs: '8px 8px 0px #121212', md: '14px 14px 0px #121212' },
+                    p: { xs: 3.5, md: 6 },
+                  }}
+                >
+                  <Typography variant="h3" sx={{ fontWeight: 900, color: '#121212', mb: 3, fontSize: { xs: '1.6rem', md: '2.2rem' } }}>
+                    &ldquo;WE BUILD DIGITAL PRODUCTS THAT ACTUALLY MOVE THE NEEDLE FOR YOUR BUSINESS.&rdquo;
+                  </Typography>
+                  <Divider sx={{ borderBottomWidth: 3, borderColor: '#121212', mb: 3 }} />
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                    <Box
+                      sx={{
+                        width: 54,
+                        height: 54,
+                        backgroundColor: '#D02020',
+                        border: '3px solid #121212',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontWeight: 900,
+                        color: '#ffffff',
+                        fontSize: '1.25rem',
+                      }}
+                    >
+                      CM
+                    </Box>
+                    <Box>
+                      <Typography variant="subtitle1" sx={{ fontWeight: 900, color: '#121212', lineHeight: 1.2 }}>
+                        CODE MINERALS GUILD
+                      </Typography>
+                      <Typography variant="caption" sx={{ fontWeight: 700, color: '#333333' }}>
+                        Full-Stack Software & AI Engineering Studio
+                      </Typography>
+                    </Box>
+                  </Box>
+                </Paper>
+              </Grid>
             </Grid>
+          </Container>
+        </Box>
+
+        {/* 4 CORE ENGINEERING PILLARS */}
+        <Container maxWidth="xl" sx={{ px: { xs: 2, sm: 4, md: 6 }, py: { xs: 8, md: 12 } }}>
+          <Box sx={{ textAlign: 'center', maxWidth: '780px', mx: 'auto', mb: 8 }}>
+            <Chip
+              label="OUR CORE ENGINEERING PILLARS"
+              sx={{
+                backgroundColor: '#D02020',
+                color: '#ffffff',
+                fontWeight: 900,
+                fontSize: '0.85rem',
+                border: '2px solid #121212',
+                boxShadow: '3px 3px 0px #121212',
+                borderRadius: 0,
+                px: 1,
+                py: 0.5,
+                mb: 2,
+              }}
+            />
+            <Typography variant="h2" sx={{ fontWeight: 900, color: '#121212', mb: 2.5, fontSize: { xs: '2rem', md: '3rem' } }}>
+              FOUR PILLARS OF OUR CRAFT
+            </Typography>
+            <Typography variant="body1" sx={{ color: '#555555', fontSize: '1.15rem' }}>
+              Every software product we engineer is built upon four non-negotiable principles.
+            </Typography>
           </Box>
 
-          {/* Core Values */}
-          <Box data-gsap-section>
-            <Typography variant="h3" sx={{ mb: 4, textAlign: 'center' }} data-gsap-title>
-              OUR CORE VALUES
-            </Typography>
+          <Grid container spacing={4}>
+            {[
+              {
+                icon: <DevicesIcon sx={{ fontSize: 36, color: '#ffffff' }} />,
+                title: 'PIXEL-PERFECT UI/UX',
+                desc: 'Bold, high-contrast Brutalist interfaces combined with intuitive user experience principles. Built for dynamic responsiveness and conversion.',
+                bg: '#D02020',
+                step: '01',
+              },
+              {
+                icon: <StorageIcon sx={{ fontSize: 36, color: '#ffffff' }} />,
+                title: 'RESILIENT FULL-STACK',
+                desc: 'Clean Next.js 16 App Router architecture, TypeScript strict type checking, and MongoDB/Node REST microservices engineered for concurrency.',
+                bg: '#1040C0',
+                step: '02',
+              },
+              {
+                icon: <PsychologyIcon sx={{ fontSize: 36, color: '#121212' }} />,
+                title: 'NATIVE AI & AUTOMATION',
+                desc: 'Autonomous AI pipelines, LLM fine-tuning, OCR document processing, and automated lead/support routing that eliminate repetitive work.',
+                bg: '#F0C020',
+                step: '03',
+              },
+              {
+                icon: <CloudQueueIcon sx={{ fontSize: 36, color: '#ffffff' }} />,
+                title: 'EDGE DEVOPS & PERFORMANCE',
+                desc: 'Zero-latency global CDN deployment, automated CI/CD build pipelines, sub-second page loads, and enterprise-grade security protocols.',
+                bg: '#121212',
+                step: '04',
+              },
+            ].map((pillar) => (
+              <Grid size={{ xs: 12, sm: 6, md: 3 }} key={pillar.title}>
+                <Card
+                  sx={{
+                    border: '4px solid #121212',
+                    boxShadow: '8px 8px 0px #121212',
+                    height: '100%',
+                    backgroundColor: '#ffffff',
+                    borderRadius: 0,
+                    p: 1,
+                    display: 'flex',
+                    flexDirection: 'column',
+                  }}
+                >
+                  <CardContent sx={{ p: 3, flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
+                    <Box
+                      sx={{
+                        width: 64,
+                        height: 64,
+                        backgroundColor: pillar.bg,
+                        border: '3px solid #121212',
+                        boxShadow: '3px 3px 0px #121212',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        mb: 3,
+                      }}
+                    >
+                      {pillar.icon}
+                    </Box>
+                    <Typography variant="caption" sx={{ fontWeight: 900, color: '#999999', letterSpacing: '0.1em', mb: 1 }}>
+                      PILLAR {pillar.step}
+                    </Typography>
+                    <Typography variant="h5" sx={{ fontWeight: 900, color: '#121212', mb: 2, fontSize: '1.25rem' }}>
+                      {pillar.title}
+                    </Typography>
+                    <Typography variant="body2" sx={{ color: '#555555', lineHeight: 1.7, fontWeight: 500 }}>
+                      {pillar.desc}
+                    </Typography>
+                  </CardContent>
+                </Card>
+              </Grid>
+            ))}
+          </Grid>
+        </Container>
 
-            <Grid container spacing={4} sx={{ mb: 10 }}>
+        {/* TECHNOLOGY STACK MATRIX */}
+        <Box component="section" sx={{ backgroundColor: '#ffffff', py: { xs: 8, md: 12 }, borderTop: '4px solid #121212' }}>
+          <Container maxWidth="xl" sx={{ px: { xs: 2, sm: 4, md: 6 } }}>
+            <Box sx={{ textAlign: 'center', maxWidth: '800px', mx: 'auto', mb: 8 }}>
+              <Chip
+                label="BATTLE-TESTED TOOLS"
+                sx={{
+                  backgroundColor: '#F0C020',
+                  color: '#121212',
+                  fontWeight: 900,
+                  fontSize: '0.85rem',
+                  border: '2px solid #121212',
+                  boxShadow: '3px 3px 0px #121212',
+                  borderRadius: 0,
+                  px: 1,
+                  py: 0.5,
+                  mb: 2,
+                }}
+              />
+              <Typography variant="h2" sx={{ fontWeight: 900, color: '#121212', mb: 2, fontSize: { xs: '2rem', md: '3rem' } }}>
+                OUR TECHNOLOGY STACK
+              </Typography>
+              <Typography variant="body1" sx={{ color: '#555555', fontSize: '1.15rem' }}>
+                We leverage cutting-edge frameworks, robust cloud infrastructure, and modern AI models.
+              </Typography>
+            </Box>
+
+            <Grid container spacing={4}>
               {[
                 {
-                  title: 'INNOVATION',
-                  desc: 'We explore better, faster, and more efficient ways to solve difficult technical and operational problems.',
-                  color: '#D02020',
+                  category: 'FRONTEND ENGINEERING',
+                  items: ['Next.js 16 (App Router)', 'React 19', 'TypeScript', 'Material UI (MUI)', 'GSAP Animations', 'Vanilla CSS & Tailwind'],
+                  borderColor: '#D02020',
                 },
                 {
-                  title: 'ENGINEERING',
-                  desc: 'We build clean, reliable, maintainable software architectures engineered for high concurrency and zero downtime.',
-                  color: '#1040C0',
+                  category: 'BACKEND & DATABASES',
+                  items: ['Node.js & Express', 'MongoDB & Mongoose', 'PostgreSQL', 'Redis Caching', 'REST & GraphQL APIs', 'Microservice Architecture'],
+                  borderColor: '#1040C0',
                 },
                 {
-                  title: 'BUSINESS IMPACT',
-                  desc: 'Technology must create measurable business value — driving speed, efficiency, customer retention, or revenue.',
-                  color: '#F0C020',
+                  category: 'AI & AUTOMATION',
+                  items: ['Python & Fast API', 'OpenAI & LLM Integration', 'LangChain & Vector DBs', 'Custom Web Crawlers', 'n8n & Webhooks', 'OCR & Document Extractors'],
+                  borderColor: '#F0C020',
                 },
                 {
-                  title: 'SIMPLICITY',
-                  desc: 'Complex backend technology should always result in simple, elegant, and intuitive user experiences.',
-                  color: '#121212',
+                  category: 'MOBILE & CLOUD DEVOPS',
+                  items: ['React Native & Expo', 'Android Native SDK', 'Vercel Edge Platform', 'AWS S3 & Cloudflare CDN', 'Docker & CI/CD Pipelines', 'Technical SEO & AEO'],
+                  borderColor: '#121212',
                 },
-              ].map((val) => (
-                <Grid size={{ xs: 12, sm: 6, md: 3 }} key={val.title} data-gsap-card>
-                  <Card sx={{ height: '100%', p: 1 }}>
-                    <CardContent sx={{ p: 3 }}>
-                      <Box
-                        sx={{
-                          width: 20,
-                          height: 20,
-                          backgroundColor: val.color,
-                          border: '2px solid #121212',
-                          mb: 2,
-                        }}
-                      />
-                      <Typography variant="h5" sx={{ mb: 1.5 }}>
-                        {val.title}
-                      </Typography>
-                      <Typography variant="body2" sx={{ color: '#444444', lineHeight: 1.6 }}>
-                        {val.desc}
-                      </Typography>
-                    </CardContent>
-                  </Card>
+              ].map((stack) => (
+                <Grid size={{ xs: 12, sm: 6, md: 3 }} key={stack.category}>
+                  <Paper
+                    elevation={0}
+                    sx={{
+                      p: 3.5,
+                      backgroundColor: '#FAF9F6',
+                      border: '4px solid #121212',
+                      boxShadow: '6px 6px 0px #121212',
+                      height: '100%',
+                      borderTop: `8px solid ${stack.borderColor}`,
+                    }}
+                  >
+                    <Typography variant="subtitle1" sx={{ fontWeight: 900, color: '#121212', mb: 3, fontSize: '1rem', letterSpacing: '0.02em' }}>
+                      {stack.category}
+                    </Typography>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                      {stack.items.map((tech) => (
+                        <Box key={tech} sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
+                          <Box sx={{ width: 8, height: 8, backgroundColor: stack.borderColor, border: '1px solid #121212' }} />
+                          <Typography variant="body2" sx={{ fontWeight: 700, color: '#222222', fontSize: '0.925rem' }}>
+                            {tech}
+                          </Typography>
+                        </Box>
+                      ))}
+                    </Box>
+                  </Paper>
                 </Grid>
               ))}
             </Grid>
+          </Container>
+        </Box>
+
+        {/* 6-STAGE PRODUCT DELIVERY ENGINE */}
+        <Container id="methodology" maxWidth="xl" sx={{ px: { xs: 2, sm: 4, md: 6 }, py: { xs: 8, md: 12 } }}>
+          <Box sx={{ textAlign: 'center', maxWidth: '800px', mx: 'auto', mb: 8 }}>
+            <Chip
+              label="OUR 6-STAGE ENGINE"
+              sx={{
+                backgroundColor: '#1040C0',
+                color: '#ffffff',
+                fontWeight: 900,
+                fontSize: '0.85rem',
+                border: '2px solid #121212',
+                boxShadow: '3px 3px 0px #121212',
+                borderRadius: 0,
+                px: 1,
+                py: 0.5,
+                mb: 2,
+              }}
+            />
+            <Typography variant="h2" sx={{ fontWeight: 900, color: '#121212', mb: 2, fontSize: { xs: '2rem', md: '3rem' } }}>
+              HOW WE DELIVER DIGITAL PRODUCTS
+            </Typography>
+            <Typography variant="body1" sx={{ color: '#555555', fontSize: '1.15rem' }}>
+              A structured, transparent engineering methodology designed for speed and predictability.
+            </Typography>
           </Box>
 
-          {/* Call to Action */}
-          <Box
+          <Grid container spacing={3.5}>
+            {[
+              { step: '01', title: 'DISCOVERY & SCOPE', desc: 'Deep technical audit, market research, system requirements, and roadmap planning.', bg: '#D02020', color: '#ffffff' },
+              { step: '02', title: 'UI/UX ARCHITECTURE', desc: 'Interactive prototypes, Brutalist design system setup, user flows, and wireframing.', bg: '#1040C0', color: '#ffffff' },
+              { step: '03', title: 'AGILE ENGINEERING', desc: 'Sprint-based full-stack coding with live staging previews every 2 weeks.', bg: '#F0C020', color: '#121212' },
+              { step: '04', title: 'AI & AUTOMATION', desc: 'Integration of LLMs, webhooks, custom API connectors, and automated workflows.', bg: '#121212', color: '#ffffff' },
+              { step: '05', title: 'QA & LOAD TESTING', desc: 'Strict unit tests, cross-browser responsiveness checks, and security hardening.', bg: '#ffffff', color: '#121212' },
+              { step: '06', title: 'DEPLOYMENT & SCALE', desc: 'CI/CD production launch, SEO/AEO metadata setup, analytics, and 24/7 monitoring.', bg: '#D02020', color: '#ffffff' },
+            ].map((method) => (
+              <Grid size={{ xs: 12, sm: 6, md: 4 }} key={method.step}>
+                <Paper
+                  elevation={0}
+                  sx={{
+                    backgroundColor: method.bg,
+                    color: method.color,
+                    border: '4px solid #121212',
+                    boxShadow: '6px 6px 0px #121212',
+                    p: 4,
+                    height: '100%',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                  }}
+                >
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                    <Typography variant="caption" sx={{ fontWeight: 900, letterSpacing: '0.1em', opacity: 0.9 }}>
+                      PHASE {method.step}
+                    </Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="h4" sx={{ fontWeight: 900, mb: 1.5, fontSize: '1.4rem' }}>
+                      {method.title}
+                    </Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 600, opacity: 0.9, lineHeight: 1.6 }}>
+                      {method.desc}
+                    </Typography>
+                  </Box>
+                </Paper>
+              </Grid>
+            ))}
+          </Grid>
+        </Container>
+
+        {/* CALL TO ACTION */}
+        <Container maxWidth="xl" sx={{ px: { xs: 2, sm: 4, md: 6 }, pb: { xs: 8, md: 14 } }}>
+          <Paper
+            elevation={0}
             sx={{
               backgroundColor: '#F0C020',
               border: '5px solid #121212',
-              boxShadow: '8px 8px 0px #121212',
-              p: { xs: 4, md: 6 },
+              boxShadow: { xs: '8px 8px 0px #121212', md: '12px 12px 0px #121212' },
+              p: { xs: 4, sm: 6, md: 8 },
               textAlign: 'center',
             }}
           >
-            <Typography variant="h3" sx={{ mb: 2 }}>
+            <Typography variant="h2" sx={{ fontWeight: 900, color: '#121212', mb: 2.5, fontSize: { xs: '2rem', md: '3.2rem' } }}>
               READY TO BUILD WITH CODE MINERALS?
             </Typography>
-            <Typography variant="body1" sx={{ color: '#121212', maxWidth: '640px', mx: 'auto', mb: 4, fontWeight: 500 }}>
-              Let&apos;s turn your product roadmap or technical idea into a scalable digital reality.
+            <Typography
+              variant="body1"
+              sx={{
+                color: '#121212',
+                maxWidth: '720px',
+                mx: 'auto',
+                mb: 4.5,
+                fontWeight: 600,
+                fontSize: { xs: '1.05rem', md: '1.25rem' },
+                lineHeight: 1.7,
+              }}
+            >
+              Let&apos;s turn your complex technical requirements or product roadmap into a high-concurrency, scalable digital reality.
             </Typography>
             <Link href="/contact" style={{ textDecoration: 'none' }}>
-              <Button variant="contained" color="primary" size="large" endIcon={<ArrowForwardIcon />}>
-                START A PROJECT
+              <Button
+                variant="contained"
+                size="large"
+                endIcon={<ArrowForwardIcon />}
+                sx={{
+                  backgroundColor: '#121212',
+                  color: '#ffffff',
+                  fontWeight: 900,
+                  px: 5,
+                  py: 1.8,
+                  fontSize: '1.1rem',
+                  border: '3px solid #121212',
+                  boxShadow: '5px 5px 0px #ffffff',
+                  '&:hover': {
+                    backgroundColor: '#D02020',
+                    color: '#ffffff',
+                    boxShadow: '6px 6px 0px #121212',
+                  },
+                }}
+              >
+                START A PROJECT TODAY
               </Button>
             </Link>
-          </Box>
+          </Paper>
         </Container>
       </Box>
+
       <Footer />
     </Box>
   );
