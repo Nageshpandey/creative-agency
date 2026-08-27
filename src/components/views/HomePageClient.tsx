@@ -51,6 +51,15 @@ const projectTypeOptions = [
 export default function Home() {
   const { heroRef } = useBauhausAnimation();
 
+  const scrollToSection = (id: string) => {
+    if (typeof window !== 'undefined') {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  };
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -180,11 +189,9 @@ export default function Home() {
                       START A PROJECT
                     </Button>
                   </Link>
-                  <Link href="#services" style={{ textDecoration: 'none' }}>
-                    <Button variant="outlined" size="large">
-                      EXPLORE SERVICES
-                    </Button>
-                  </Link>
+                  <Button variant="outlined" size="large" onClick={() => scrollToSection('services')}>
+                    EXPLORE SERVICES
+                  </Button>
                 </Box>
 
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>

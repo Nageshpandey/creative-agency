@@ -309,135 +309,132 @@ export default function BlogListingPage() {
               {/* FEATURED ARTICLE HERO CARD */}
               {featuredArticle && !search && selectedCategory === 'All' && (
                 <Box sx={{ mb: 10 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.5 }}>
-                    <Box sx={{ width: 14, height: 14, backgroundColor: '#D02020', border: '2px solid #121212' }} />
-                    <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#121212', letterSpacing: '0.12em' }}>
-                      FEATURED ARTICLE OF THE MONTH
-                    </Typography>
-                  </Box>
-
-                  <Paper
-                    elevation={0}
-                    sx={{
-                      backgroundColor: '#ffffff',
-                      border: '5px solid #121212',
-                      boxShadow: '12px 12px 0px #121212',
-                      overflow: 'hidden',
-                      transition: 'transform 0.2s ease',
-                      '&:hover': {
-                        transform: 'translate(-3px, -3px)',
-                        boxShadow: '15px 15px 0px #121212',
-                      },
-                    }}
-                  >
-                    <Grid container spacing={0}>
-                      {/* Image Column */}
-                      <Grid size={{ xs: 12, md: 6.5 }}>
-                        <Box sx={{ position: 'relative', height: '100%', minHeight: { xs: 260, md: 420 } }}>
-                          <CardMedia
-                            component="img"
-                            image={featuredArticle.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80'}
-                            alt={`Cover image for featured article: ${featuredArticle.title} - ${featuredArticle.category}`}
-                            sx={{
-                              width: '100%',
-                              height: '100%',
-                              maxHeight: { md: 460 },
-                              objectFit: 'cover',
-                              borderRight: { md: '5px solid #121212' },
-                              borderBottom: { xs: '5px solid #121212', md: 'none' },
-                            }}
-                          />
-                          <Box
-                            sx={{
-                              position: 'absolute',
-                              top: 16,
-                              left: 16,
-                              backgroundColor: '#D02020',
-                              color: '#ffffff',
-                              border: '2px solid #121212',
-                              boxShadow: '3px 3px 0px #121212',
-                              px: 1.5,
-                              py: 0.5,
-                              fontWeight: 900,
-                              fontSize: '0.75rem',
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: 0.5,
-                            }}
-                          >
-                            <SparklesIcon sx={{ fontSize: 14 }} /> FEATURED
-                          </Box>
-                        </Box>
-                      </Grid>
-
-                      {/* Content Column */}
-                      <Grid
-                        size={{ xs: 12, md: 5.5 }}
-                        sx={{
-                          display: 'flex',
-                          flexDirection: 'column',
-                          justifyContent: 'space-between',
-                          p: { xs: 3.5, sm: 5, md: 5.5 },
-                        }}
-                      >
-                        <Box>
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.5, flexWrap: 'wrap' }}>
-                            <Chip
-                              label={featuredArticle.category}
+                  <Typography variant="overline" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.15em', mb: 1, display: 'block' }}>
+                    ⚡ LATEST FEATURED ARTICLE
+                  </Typography>
+                  <Link href={`/blogs/${featuredArticle.slug}`} style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
+                    <Paper
+                      elevation={0}
+                      sx={{
+                        backgroundColor: '#ffffff',
+                        border: '5px solid #121212',
+                        boxShadow: '12px 12px 0px #121212',
+                        overflow: 'hidden',
+                        transition: 'transform 0.2s ease',
+                        cursor: 'pointer',
+                        '&:hover': {
+                          transform: 'translate(-3px, -3px)',
+                          boxShadow: '15px 15px 0px #121212',
+                        },
+                      }}
+                    >
+                      <Grid container spacing={0}>
+                        {/* Image Column */}
+                        <Grid size={{ xs: 12, md: 6.5 }}>
+                          <Box sx={{ position: 'relative', height: '100%', minHeight: { xs: 260, md: 420 } }}>
+                            <CardMedia
+                              component="img"
+                              image={featuredArticle.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80'}
+                              alt={`Cover image for featured article: ${featuredArticle.title} - ${featuredArticle.category}`}
                               sx={{
-                                backgroundColor: '#F0C020',
-                                color: '#121212',
-                                fontWeight: 900,
-                                border: '2px solid #121212',
-                                boxShadow: '2px 2px 0px #121212',
-                                px: 1,
+                                width: '100%',
+                                height: '100%',
+                                maxHeight: { md: 460 },
+                                objectFit: 'cover',
+                                borderRight: { md: '5px solid #121212' },
+                                borderBottom: { xs: '5px solid #121212', md: 'none' },
                               }}
                             />
-                            <Typography variant="caption" sx={{ fontWeight: 800, color: '#666666', display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                              <AccessTimeIcon sx={{ fontSize: 15, color: '#D02020' }} /> {featuredArticle.readTime}
-                            </Typography>
+                            <Box
+                              sx={{
+                                position: 'absolute',
+                                top: 16,
+                                left: 16,
+                                backgroundColor: '#D02020',
+                                color: '#ffffff',
+                                border: '2px solid #121212',
+                                boxShadow: '3px 3px 0px #121212',
+                                px: 1.5,
+                                py: 0.5,
+                                fontWeight: 900,
+                                fontSize: '0.75rem',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 0.5,
+                              }}
+                            >
+                              <SparklesIcon sx={{ fontSize: 14 }} /> FEATURED
+                            </Box>
                           </Box>
+                        </Grid>
 
-                          <Typography
-                            variant="h2"
-                            sx={{
-                              fontSize: { xs: '1.8rem', sm: '2.25rem', md: '2.5rem' },
-                              fontWeight: 900,
-                              color: '#121212',
-                              mb: 2.5,
-                              lineHeight: 1.15,
-                              letterSpacing: '-0.02em',
-                            }}
-                          >
-                            {featuredArticle.title}
-                          </Typography>
-
-                          <Typography variant="body1" sx={{ color: '#444444', mb: 4, fontSize: '1.05rem', lineHeight: 1.65 }}>
-                            {featuredArticle.excerpt}
-                          </Typography>
-                        </Box>
-
-                        <Box
+                        {/* Content Column */}
+                        <Grid
+                          size={{ xs: 12, md: 5.5 }}
                           sx={{
-                            pt: 3,
-                            borderTop: '3px solid #121212',
                             display: 'flex',
-                            alignItems: 'center',
+                            flexDirection: 'column',
                             justifyContent: 'space-between',
-                            flexWrap: 'wrap',
-                            gap: 2,
+                            p: { xs: 3.5, sm: 5, md: 5.5 },
                           }}
                         >
                           <Box>
-                            <Typography variant="caption" sx={{ fontWeight: 900, color: '#1040C0', display: 'block' }}>
-                              BY {featuredArticle.author.toUpperCase()}
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.5, flexWrap: 'wrap' }}>
+                              <Chip
+                                label={featuredArticle.category}
+                                sx={{
+                                  backgroundColor: '#F0C020',
+                                  color: '#121212',
+                                  fontWeight: 900,
+                                  border: '2px solid #121212',
+                                  boxShadow: '2px 2px 0px #121212',
+                                  px: 1,
+                                }}
+                              />
+                              <Typography variant="caption" sx={{ fontWeight: 800, color: '#666666', display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                <AccessTimeIcon sx={{ fontSize: 15, color: '#D02020' }} /> {featuredArticle.readTime}
+                              </Typography>
+                            </Box>
+
+                            <Typography
+                              variant="h2"
+                              sx={{
+                                fontSize: { xs: '1.8rem', sm: '2.25rem', md: '2.5rem' },
+                                fontWeight: 900,
+                                color: '#121212',
+                                mb: 2.5,
+                                lineHeight: 1.15,
+                                letterSpacing: '-0.02em',
+                              }}
+                            >
+                              {featuredArticle.title}
                             </Typography>
-                            <Typography variant="caption" sx={{ color: '#888888', display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                              <CalendarTodayIcon sx={{ fontSize: 12 }} /> {new Date(featuredArticle.publishedAt).toLocaleDateString()}
+
+                            <Typography variant="body1" sx={{ color: '#444444', mb: 4, fontSize: '1.05rem', lineHeight: 1.65 }}>
+                              {featuredArticle.excerpt}
                             </Typography>
                           </Box>
 
-                          <Link href={`/blogs/${featuredArticle.slug}`} style={{ textDecoration: 'none' }}>
+                          <Box
+                            sx={{
+                              pt: 3,
+                              borderTop: '3px solid #121212',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              flexWrap: 'wrap',
+                              gap: 2,
+                            }}
+                          >
+                            <Box>
+                              <Typography variant="caption" sx={{ fontWeight: 900, color: '#1040C0', display: 'block' }}>
+                                BY {featuredArticle.author.toUpperCase()}
+                              </Typography>
+                              <Typography variant="caption" sx={{ color: '#888888', display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                <CalendarTodayIcon sx={{ fontSize: 12 }} /> {new Date(featuredArticle.publishedAt).toLocaleDateString()}
+                              </Typography>
+                            </Box>
+
                             <Button
                               variant="contained"
                               size="large"
@@ -458,11 +455,11 @@ export default function BlogListingPage() {
                             >
                               READ ARTICLE
                             </Button>
-                          </Link>
-                        </Box>
+                          </Box>
+                        </Grid>
                       </Grid>
-                    </Grid>
-                  </Paper>
+                    </Paper>
+                  </Link>
                 </Box>
               )}
 
@@ -480,108 +477,109 @@ export default function BlogListingPage() {
                 <Grid container spacing={4}>
                   {(search || selectedCategory !== 'All' ? blogs : gridArticles).map((article) => (
                     <Grid size={{ xs: 12, sm: 6, md: 4 }} key={article.id}>
-                      <Card
-                        sx={{
-                          height: '100%',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          border: '4px solid #121212',
-                          boxShadow: '7px 7px 0px #121212',
-                          backgroundColor: '#ffffff',
-                          borderRadius: 0,
-                          transition: 'all 0.2s ease',
-                          '&:hover': {
-                            transform: 'translate(-4px, -4px)',
-                            boxShadow: '11px 11px 0px #D02020',
-                          },
-                        }}
-                      >
-                        {/* Fixed Aspect Ratio Cover Image */}
-                        <Box sx={{ position: 'relative', width: '100%', pt: '56.25%' /* 16:9 Aspect Ratio */, borderBottom: '4px solid #121212', overflow: 'hidden' }}>
-                          <CardMedia
-                            component="img"
-                            image={article.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80'}
-                            alt={`Cover thumbnail for article: ${article.title} - ${article.category}`}
-                            sx={{
-                              position: 'absolute',
-                              top: 0,
-                              left: 0,
-                              width: '100%',
-                              height: '100%',
-                              objectFit: 'cover',
-                            }}
-                          />
-                        </Box>
-
-                        <CardContent sx={{ flexGrow: 1, p: 3.5, display: 'flex', flexDirection: 'column' }}>
-                          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-                            <Chip
-                              label={article.category}
-                              size="small"
+                      <Link href={`/blogs/${article.slug}`} style={{ textDecoration: 'none', color: 'inherit', display: 'block', height: '100%' }}>
+                        <Card
+                          sx={{
+                            height: '100%',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            border: '4px solid #121212',
+                            boxShadow: '7px 7px 0px #121212',
+                            backgroundColor: '#ffffff',
+                            borderRadius: 0,
+                            cursor: 'pointer',
+                            transition: 'all 0.2s ease',
+                            '&:hover': {
+                              transform: 'translate(-4px, -4px)',
+                              boxShadow: '11px 11px 0px #D02020',
+                            },
+                          }}
+                        >
+                          {/* Fixed Aspect Ratio Cover Image */}
+                          <Box sx={{ position: 'relative', width: '100%', pt: '56.25%' /* 16:9 Aspect Ratio */, borderBottom: '4px solid #121212', overflow: 'hidden' }}>
+                            <CardMedia
+                              component="img"
+                              image={article.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80'}
+                              alt={`Cover thumbnail for article: ${article.title} - ${article.category}`}
                               sx={{
-                                backgroundColor: '#F0C020',
-                                color: '#121212',
-                                fontWeight: 900,
-                                border: '2px solid #121212',
-                                boxShadow: '2px 2px 0px #121212',
-                                borderRadius: 0,
+                                position: 'absolute',
+                                top: 0,
+                                left: 0,
+                                width: '100%',
+                                height: '100%',
+                                objectFit: 'cover',
                               }}
                             />
-                            <Typography variant="caption" sx={{ fontWeight: 800, color: '#666666', display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                              <AccessTimeIcon sx={{ fontSize: 13, color: '#D02020' }} /> {article.readTime}
-                            </Typography>
                           </Box>
 
-                          <Typography
-                            variant="h5"
-                            sx={{
-                              fontWeight: 900,
-                              color: '#121212',
-                              mb: 1.5,
-                              lineHeight: 1.25,
-                              fontSize: '1.35rem',
-                              letterSpacing: '-0.01em',
-                            }}
-                          >
-                            {article.title}
-                          </Typography>
-
-                          <Typography
-                            variant="body2"
-                            sx={{
-                              color: '#555555',
-                              mb: 3.5,
-                              lineHeight: 1.6,
-                              display: '-webkit-box',
-                              WebkitLineClamp: 3,
-                              WebkitBoxOrient: 'vertical',
-                              overflow: 'hidden',
-                              fontSize: '0.925rem',
-                            }}
-                          >
-                            {article.excerpt}
-                          </Typography>
-
-                          <Box
-                            sx={{
-                              mt: 'auto',
-                              pt: 2.5,
-                              borderTop: '3px solid #121212',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                            }}
-                          >
-                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.3 }}>
-                              <Typography variant="caption" sx={{ fontWeight: 800, color: '#777777', display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                <CalendarTodayIcon sx={{ fontSize: 13 }} /> {new Date(article.publishedAt).toLocaleDateString()}
-                              </Typography>
-                              <Typography variant="caption" sx={{ fontWeight: 800, color: '#1040C0', display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                <VisibilityIcon sx={{ fontSize: 13 }} /> {article.views || 0} views
+                          <CardContent sx={{ flexGrow: 1, p: 3.5, display: 'flex', flexDirection: 'column' }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+                              <Chip
+                                label={article.category}
+                                size="small"
+                                sx={{
+                                  backgroundColor: '#F0C020',
+                                  color: '#121212',
+                                  fontWeight: 900,
+                                  border: '2px solid #121212',
+                                  boxShadow: '2px 2px 0px #121212',
+                                  borderRadius: 0,
+                                }}
+                              />
+                              <Typography variant="caption" sx={{ fontWeight: 800, color: '#666666', display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                <AccessTimeIcon sx={{ fontSize: 13, color: '#D02020' }} /> {article.readTime}
                               </Typography>
                             </Box>
 
-                            <Link href={`/blogs/${article.slug}`} style={{ textDecoration: 'none' }}>
+                            <Typography
+                              variant="h5"
+                              sx={{
+                                fontWeight: 900,
+                                color: '#121212',
+                                mb: 1.5,
+                                lineHeight: 1.25,
+                                fontSize: '1.35rem',
+                                letterSpacing: '-0.01em',
+                              }}
+                            >
+                              {article.title}
+                            </Typography>
+
+                            <Typography
+                              variant="body2"
+                              sx={{
+                                color: '#555555',
+                                mb: 3.5,
+                                lineHeight: 1.6,
+                                display: '-webkit-box',
+                                WebkitLineClamp: 3,
+                                WebkitBoxOrient: 'vertical',
+                                overflow: 'hidden',
+                                fontSize: '0.925rem',
+                              }}
+                            >
+                              {article.excerpt}
+                            </Typography>
+
+                            <Box
+                              sx={{
+                                mt: 'auto',
+                                pt: 2.5,
+                                borderTop: '3px solid #121212',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                              }}
+                            >
+                              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.3 }}>
+                                <Typography variant="caption" sx={{ fontWeight: 800, color: '#777777', display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                  <CalendarTodayIcon sx={{ fontSize: 13 }} /> {new Date(article.publishedAt).toLocaleDateString()}
+                                </Typography>
+                                <Typography variant="caption" sx={{ fontWeight: 800, color: '#1040C0', display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                  <VisibilityIcon sx={{ fontSize: 13 }} /> {article.views || 0} views
+                                </Typography>
+                              </Box>
+
                               <Button
                                 size="small"
                                 endIcon={<ArrowForwardIcon />}
@@ -602,10 +600,10 @@ export default function BlogListingPage() {
                               >
                                 READ ARTICLE
                               </Button>
-                            </Link>
-                          </Box>
-                        </CardContent>
-                      </Card>
+                            </Box>
+                          </CardContent>
+                        </Card>
+                      </Link>
                     </Grid>
                   ))}
                 </Grid>

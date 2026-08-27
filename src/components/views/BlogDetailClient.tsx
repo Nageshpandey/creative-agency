@@ -846,49 +846,50 @@ export default function BlogDetailClient() {
               <Grid container spacing={4}>
                 {relatedBlogs.map((rel) => (
                   <Grid size={{ xs: 12, sm: 6, md: 4 }} key={rel.id}>
-                    <Card
-                      sx={{
-                        border: '4px solid #121212',
-                        boxShadow: '6px 6px 0px #121212',
-                        height: '100%',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        backgroundColor: '#ffffff',
-                        borderRadius: 0,
-                        transition: 'all 0.2s ease',
-                        '&:hover': {
-                          transform: 'translate(-4px, -4px)',
-                          boxShadow: '10px 10px 0px #D02020',
-                        },
-                      }}
-                    >
-                      <CardMedia
-                        component="img"
-                        height="180"
-                        image={rel.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80'}
-                        alt={`Thumbnail image for related blog post: ${rel.title} - ${rel.category}`}
-                        sx={{ borderBottom: '3px solid #121212', objectFit: 'cover' }}
-                      />
-                      <CardContent sx={{ flexGrow: 1, p: 3, display: 'flex', flexDirection: 'column' }}>
-                        <Chip
-                          label={rel.category}
-                          size="small"
-                          sx={{
-                            backgroundColor: '#F0C020',
-                            color: '#121212',
-                            fontWeight: 900,
-                            mb: 1.5,
-                            border: '2px solid #121212',
-                            boxShadow: '2px 2px 0px #121212',
-                            borderRadius: 0,
-                            width: 'fit-content',
-                          }}
+                    <Link href={`/blogs/${rel.slug}`} style={{ textDecoration: 'none', color: 'inherit', display: 'block', height: '100%' }}>
+                      <Card
+                        sx={{
+                          border: '4px solid #121212',
+                          boxShadow: '6px 6px 0px #121212',
+                          height: '100%',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          backgroundColor: '#ffffff',
+                          borderRadius: 0,
+                          cursor: 'pointer',
+                          transition: 'all 0.2s ease',
+                          '&:hover': {
+                            transform: 'translate(-4px, -4px)',
+                            boxShadow: '10px 10px 0px #D02020',
+                          },
+                        }}
+                      >
+                        <CardMedia
+                          component="img"
+                          height="180"
+                          image={rel.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80'}
+                          alt={`Thumbnail image for related blog post: ${rel.title} - ${rel.category}`}
+                          sx={{ borderBottom: '3px solid #121212', objectFit: 'cover' }}
                         />
-                        <Typography variant="h6" sx={{ fontWeight: 900, color: '#121212', mb: 2, lineHeight: 1.3, fontSize: '1.15rem' }}>
-                          {rel.title}
-                        </Typography>
-                        <Box sx={{ mt: 'auto', pt: 2, borderTop: '2px solid #F0F0F0', display: 'flex', justifyContent: 'flex-start' }}>
-                          <Link href={`/blogs/${rel.slug}`} style={{ textDecoration: 'none', width: '100%' }}>
+                        <CardContent sx={{ flexGrow: 1, p: 3, display: 'flex', flexDirection: 'column' }}>
+                          <Chip
+                            label={rel.category}
+                            size="small"
+                            sx={{
+                              backgroundColor: '#F0C020',
+                              color: '#121212',
+                              fontWeight: 900,
+                              mb: 1.5,
+                              border: '2px solid #121212',
+                              boxShadow: '2px 2px 0px #121212',
+                              borderRadius: 0,
+                              width: 'fit-content',
+                            }}
+                          />
+                          <Typography variant="h6" sx={{ fontWeight: 900, color: '#121212', mb: 2, lineHeight: 1.3, fontSize: '1.15rem' }}>
+                            {rel.title}
+                          </Typography>
+                          <Box sx={{ mt: 'auto', pt: 2, borderTop: '2px solid #F0F0F0', display: 'flex', justifyContent: 'flex-start' }}>
                             <Button
                               variant="contained"
                               size="small"
@@ -912,10 +913,10 @@ export default function BlogDetailClient() {
                             >
                               READ ARTICLE
                             </Button>
-                          </Link>
-                        </Box>
-                      </CardContent>
-                    </Card>
+                          </Box>
+                        </CardContent>
+                      </Card>
+                    </Link>
                   </Grid>
                 ))}
               </Grid>
