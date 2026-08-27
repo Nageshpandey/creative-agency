@@ -27,6 +27,11 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 import ShareIcon from '@mui/icons-material/Share';
 import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import LinkedInIcon from '@mui/icons-material/LinkedIn';
+import TwitterIcon from '@mui/icons-material/Twitter';
+import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import FacebookIcon from '@mui/icons-material/Facebook';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import StructuredData from '@/components/StructuredData';
@@ -81,12 +86,34 @@ export default function BlogDetailClient() {
     loadArticle();
   }, [slug]);
 
+  const getLiveUrl = () => {
+    if (!blog) return 'https://www.codeminerals.com/blogs';
+    return `https://www.codeminerals.com/blogs/${blog.slug}`;
+  };
+
   const handleShare = () => {
     if (typeof window !== 'undefined') {
-      navigator.clipboard.writeText(window.location.href);
+      const urlToCopy = window.location.hostname.includes('localhost')
+        ? getLiveUrl()
+        : window.location.href;
+      navigator.clipboard.writeText(urlToCopy);
       setCopied(true);
       setTimeout(() => setCopied(false), 3000);
     }
+  };
+
+  const getShareUrls = () => {
+    if (!blog) return { linkedin: '', twitter: '', whatsapp: '', facebook: '' };
+    const liveUrl = getLiveUrl();
+    const encodedUrl = encodeURIComponent(liveUrl);
+    const encodedTitle = encodeURIComponent(blog.title);
+
+    return {
+      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
+      twitter: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`,
+      whatsapp: `https://api.whatsapp.com/send?text=${encodedTitle}%20${encodedUrl}`,
+      facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
+    };
   };
 
   if (loading) {
@@ -232,53 +259,156 @@ export default function BlogDetailClient() {
               </Typography>
             </Box>
 
-            <Grid container spacing={3} sx={{ alignItems: 'center', pt: 2, borderTop: '3px solid #121212' }}>
-              <Grid size={{ xs: 12, sm: 8 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, flexWrap: 'wrap' }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <PersonIcon sx={{ color: '#D02020' }} />
-                    <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#121212' }}>
-                      {blog.author}
-                    </Typography>
-                  </Box>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <CalendarTodayIcon sx={{ color: '#1040C0', fontSize: 18 }} />
-                    <Typography variant="caption" sx={{ fontWeight: 700, color: '#555555' }}>
-                      {new Date(blog.publishedAt).toLocaleDateString()}
-                    </Typography>
-                  </Box>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <AccessTimeIcon sx={{ color: '#F0C020', fontSize: 18 }} />
-                    <Typography variant="caption" sx={{ fontWeight: 700, color: '#555555' }}>
-                      {blog.readTime}
-                    </Typography>
-                  </Box>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <VisibilityIcon sx={{ color: '#1040C0', fontSize: 18 }} />
-                    <Typography variant="caption" sx={{ fontWeight: 800, color: '#121212' }}>
-                      {blog.views ? blog.views.toLocaleString() : 1} views
-                    </Typography>
-                  </Box>
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: { xs: 'column', md: 'row' },
+                alignItems: { xs: 'flex-start', md: 'center' },
+                justifyContent: 'space-between',
+                gap: 2,
+                pt: 2.5,
+                borderTop: '3px solid #121212',
+              }}
+            >
+              {/* Meta Stats */}
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 2, sm: 3 }, flexWrap: 'wrap' }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <PersonIcon sx={{ color: '#D02020' }} />
+                  <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#121212' }}>
+                    {blog.author}
+                  </Typography>
                 </Box>
-              </Grid>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <CalendarTodayIcon sx={{ color: '#1040C0', fontSize: 18 }} />
+                  <Typography variant="caption" sx={{ fontWeight: 700, color: '#555555' }}>
+                    {new Date(blog.publishedAt).toLocaleDateString()}
+                  </Typography>
+                </Box>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <AccessTimeIcon sx={{ color: '#F0C020', fontSize: 18 }} />
+                  <Typography variant="caption" sx={{ fontWeight: 700, color: '#555555' }}>
+                    {blog.readTime}
+                  </Typography>
+                </Box>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <VisibilityIcon sx={{ color: '#1040C0', fontSize: 18 }} />
+                  <Typography variant="caption" sx={{ fontWeight: 800, color: '#121212' }}>
+                    {blog.views ? blog.views.toLocaleString() : 1} views
+                  </Typography>
+                </Box>
+              </Box>
 
-              <Grid size={{ xs: 12, sm: 4 }} sx={{ display: 'flex', justifyContent: { xs: 'flex-start', sm: 'flex-end' }, gap: 1.5 }}>
+              {/* Social Share Buttons */}
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                <Typography variant="caption" sx={{ fontWeight: 900, color: '#121212', mr: 0.5 }}>
+                  SHARE:
+                </Typography>
+                <IconButton
+                  component="a"
+                  href={getShareUrls().linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Share on LinkedIn"
+                  size="small"
+                  sx={{
+                    backgroundColor: '#1040C0',
+                    color: '#ffffff',
+                    border: '2px solid #121212',
+                    boxShadow: '2px 2px 0px #121212',
+                    borderRadius: 0,
+                    p: 0.8,
+                    '&:hover': { backgroundColor: '#0A2A80', transform: 'translate(-2px, -2px)' },
+                  }}
+                >
+                  <LinkedInIcon fontSize="small" />
+                </IconButton>
+
+                <IconButton
+                  component="a"
+                  href={getShareUrls().twitter}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Share on X / Twitter"
+                  size="small"
+                  sx={{
+                    backgroundColor: '#121212',
+                    color: '#ffffff',
+                    border: '2px solid #121212',
+                    boxShadow: '2px 2px 0px #121212',
+                    borderRadius: 0,
+                    p: 0.8,
+                    '&:hover': { backgroundColor: '#333333', transform: 'translate(-2px, -2px)' },
+                  }}
+                >
+                  <TwitterIcon fontSize="small" />
+                </IconButton>
+
+                <IconButton
+                  component="a"
+                  href={getShareUrls().whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Share on WhatsApp"
+                  size="small"
+                  sx={{
+                    backgroundColor: '#25D366',
+                    color: '#ffffff',
+                    border: '2px solid #121212',
+                    boxShadow: '2px 2px 0px #121212',
+                    borderRadius: 0,
+                    p: 0.8,
+                    '&:hover': { backgroundColor: '#1EBE5D', transform: 'translate(-2px, -2px)' },
+                  }}
+                >
+                  <WhatsAppIcon fontSize="small" />
+                </IconButton>
+
+                <IconButton
+                  component="a"
+                  href={getShareUrls().facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Share on Facebook"
+                  size="small"
+                  sx={{
+                    backgroundColor: '#1877F2',
+                    color: '#ffffff',
+                    border: '2px solid #121212',
+                    boxShadow: '2px 2px 0px #121212',
+                    borderRadius: 0,
+                    p: 0.8,
+                    '&:hover': { backgroundColor: '#0C63D4', transform: 'translate(-2px, -2px)' },
+                  }}
+                >
+                  <FacebookIcon fontSize="small" />
+                </IconButton>
+
                 <Button
                   variant="outlined"
                   size="small"
                   onClick={handleShare}
-                  startIcon={copied ? <CheckCircleIcon sx={{ color: '#00E676' }} /> : <ShareIcon />}
+                  startIcon={copied ? <CheckCircleIcon sx={{ color: '#00E676' }} /> : <ContentCopyIcon />}
                   sx={{
                     borderColor: '#121212',
                     color: '#121212',
-                    fontWeight: 800,
-                    backgroundColor: copied ? '#E8F5E9' : '#ffffff',
+                    fontWeight: 900,
+                    fontSize: '0.75rem',
+                    backgroundColor: copied ? '#E8F5E9' : '#F0C020',
+                    border: '2px solid #121212',
+                    boxShadow: '2px 2px 0px #121212',
+                    borderRadius: 0,
+                    px: 1.5,
+                    py: 0.6,
+                    '&:hover': {
+                      backgroundColor: '#D02020',
+                      color: '#ffffff',
+                    },
                   }}
                 >
-                  {copied ? 'LINK COPIED!' : 'SHARE'}
+                  {copied ? 'COPIED!' : 'COPY LINK'}
                 </Button>
-              </Grid>
-            </Grid>
+              </Box>
+            </Box>
           </Container>
         </Box>
 
@@ -528,6 +658,128 @@ export default function BlogDetailClient() {
                     ),
                   }}
                 />
+
+                {/* Article Bottom Share Bar */}
+                <Box
+                  sx={{
+                    mt: 6,
+                    pt: 3,
+                    borderTop: '3px solid #121212',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: 2,
+                  }}
+                >
+                  <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#121212' }}>
+                    SHARE THIS ARTICLE:
+                  </Typography>
+                  <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
+                    <IconButton
+                      component="a"
+                      href={getShareUrls().linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Share on LinkedIn"
+                      size="small"
+                      sx={{
+                        backgroundColor: '#1040C0',
+                        color: '#ffffff',
+                        border: '2px solid #121212',
+                        boxShadow: '2px 2px 0px #121212',
+                        borderRadius: 0,
+                        p: 1,
+                        '&:hover': { backgroundColor: '#0A2A80', transform: 'translate(-2px, -2px)' },
+                      }}
+                    >
+                      <LinkedInIcon fontSize="small" />
+                    </IconButton>
+
+                    <IconButton
+                      component="a"
+                      href={getShareUrls().twitter}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Share on X / Twitter"
+                      size="small"
+                      sx={{
+                        backgroundColor: '#121212',
+                        color: '#ffffff',
+                        border: '2px solid #121212',
+                        boxShadow: '2px 2px 0px #121212',
+                        borderRadius: 0,
+                        p: 1,
+                        '&:hover': { backgroundColor: '#333333', transform: 'translate(-2px, -2px)' },
+                      }}
+                    >
+                      <TwitterIcon fontSize="small" />
+                    </IconButton>
+
+                    <IconButton
+                      component="a"
+                      href={getShareUrls().whatsapp}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Share on WhatsApp"
+                      size="small"
+                      sx={{
+                        backgroundColor: '#25D366',
+                        color: '#ffffff',
+                        border: '2px solid #121212',
+                        boxShadow: '2px 2px 0px #121212',
+                        borderRadius: 0,
+                        p: 1,
+                        '&:hover': { backgroundColor: '#1EBE5D', transform: 'translate(-2px, -2px)' },
+                      }}
+                    >
+                      <WhatsAppIcon fontSize="small" />
+                    </IconButton>
+
+                    <IconButton
+                      component="a"
+                      href={getShareUrls().facebook}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Share on Facebook"
+                      size="small"
+                      sx={{
+                        backgroundColor: '#1877F2',
+                        color: '#ffffff',
+                        border: '2px solid #121212',
+                        boxShadow: '2px 2px 0px #121212',
+                        borderRadius: 0,
+                        p: 1,
+                        '&:hover': { backgroundColor: '#0C63D4', transform: 'translate(-2px, -2px)' },
+                      }}
+                    >
+                      <FacebookIcon fontSize="small" />
+                    </IconButton>
+
+                    <Button
+                      variant="contained"
+                      size="small"
+                      onClick={handleShare}
+                      startIcon={copied ? <CheckCircleIcon sx={{ color: '#00E676' }} /> : <ContentCopyIcon />}
+                      sx={{
+                        backgroundColor: copied ? '#E8F5E9' : '#F0C020',
+                        color: '#121212',
+                        fontWeight: 900,
+                        border: '2px solid #121212',
+                        boxShadow: '2px 2px 0px #121212',
+                        borderRadius: 0,
+                        px: 2,
+                        py: 0.8,
+                        '&:hover': {
+                          backgroundColor: '#D02020',
+                          color: '#ffffff',
+                        },
+                      }}
+                    >
+                      {copied ? 'LINK COPIED!' : 'COPY LINK'}
+                    </Button>
+                  </Box>
+                </Box>
               </Paper>
             </Grid>
 

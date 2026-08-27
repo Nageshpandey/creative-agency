@@ -1353,7 +1353,7 @@ export default function AdminDashboardPage() {
                             {b.title}
                           </Typography>
                           <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 600, display: 'block' }}>
-                            /blog/{b.slug}
+                            /blogs/{b.slug}
                           </Typography>
                         </TableCell>
 
@@ -1444,7 +1444,7 @@ export default function AdminDashboardPage() {
                               <IconButton
                                 size="small"
                                 component={Link}
-                                href={`/blog/${b.slug}`}
+                                href={`/blogs/${b.slug}`}
                                 target="_blank"
                                 sx={{ color: '#1040C0', border: '1px solid #1040C0', borderRadius: 0 }}
                               >
