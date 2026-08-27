@@ -466,7 +466,7 @@ export default function BlogListingPage() {
               {/* ALL ARTICLES GRID */}
               <Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 4, pb: 1.5, borderBottom: '4px solid #121212' }}>
-                  <Typography variant="h4" sx={{ fontWeight: 900, color: '#121212', letterSpacing: '-0.02em' }}>
+                  <Typography variant="h4" component="h2" sx={{ fontWeight: 900, color: '#121212', letterSpacing: '-0.02em' }}>
                     ALL ARTICLES ({blogs.length})
                   </Typography>
                   <Typography variant="caption" sx={{ fontWeight: 800, color: '#666666' }}>
@@ -533,6 +533,7 @@ export default function BlogListingPage() {
 
                             <Typography
                               variant="h5"
+                              component="h3"
                               sx={{
                                 fontWeight: 900,
                                 color: '#121212',
@@ -643,7 +644,7 @@ export default function BlogListingPage() {
               >
                 HAVE A PROJECT OR TOPIC IN MIND?
               </Box>
-              <Typography variant="h2" sx={{ fontWeight: 900, fontSize: { xs: '2rem', md: '3.25rem' }, mb: 2, color: '#ffffff' }}>
+              <Typography variant="h2" component="h2" sx={{ fontWeight: 900, fontSize: { xs: '2rem', md: '3.25rem' }, mb: 2, color: '#ffffff' }}>
                 BUILD YOUR NEXT PRODUCT WITH CODE MINERALS.
               </Typography>
               <Typography variant="body1" sx={{ color: '#CCCCCC', mb: 4, fontSize: '1.1rem', maxWidth: 650, mx: 'auto' }}>

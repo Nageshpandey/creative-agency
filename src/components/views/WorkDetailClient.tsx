@@ -82,7 +82,7 @@ export default function WorkDetailClient() {
             }}
           >
             <Chip label={project.category} sx={{ backgroundColor: '#F0C020', color: '#121212', fontWeight: 900, mb: 2 }} />
-            <Typography variant="h2" sx={{ mb: 2 }}>
+            <Typography variant="h2" component="h1" sx={{ mb: 2 }}>
               {project.title}
             </Typography>
             <Typography variant="h6" sx={{ opacity: 0.9, fontWeight: 500, maxW: '800px' }}>
@@ -93,14 +93,14 @@ export default function WorkDetailClient() {
           <Grid container spacing={6}>
             <Grid size={{ xs: 12, md: 8 }}>
               <Box sx={{ backgroundColor: '#ffffff', border: '4px solid #121212', boxShadow: '6px 6px 0px #121212', p: 5, mb: 6 }}>
-                <Typography variant="h4" sx={{ mb: 2, color: '#D02020' }}>
+                <Typography variant="h4" component="h2" sx={{ mb: 2, color: '#D02020' }}>
                   THE CHALLENGE
                 </Typography>
                 <Typography variant="body1" sx={{ fontSize: '1.15rem', lineHeight: 1.7, color: '#333333', mb: 5 }}>
                   {project.challenge}
                 </Typography>
 
-                <Typography variant="h4" sx={{ mb: 2, color: '#1040C0' }}>
+                <Typography variant="h4" component="h2" sx={{ mb: 2, color: '#1040C0' }}>
                   THE ENGINEERING SOLUTION
                 </Typography>
                 <Typography variant="body1" sx={{ fontSize: '1.15rem', lineHeight: 1.7, color: '#333333' }}>
@@ -108,7 +108,7 @@ export default function WorkDetailClient() {
                 </Typography>
               </Box>
 
-              <Typography variant="h4" sx={{ mb: 3 }}>
+              <Typography variant="h4" component="h2" sx={{ mb: 3 }}>
                 MEASURABLE BUSINESS IMPACT
               </Typography>
               <Grid container spacing={3}>
@@ -116,7 +116,7 @@ export default function WorkDetailClient() {
                   <Grid size={{ xs: 12 }} key={idx}>
                     <Card sx={{ backgroundColor: '#ffffff', border: '3px solid #121212', boxShadow: '4px 4px 0px #121212' }}>
                       <CardContent>
-                        <Typography variant="h6" sx={{ fontWeight: 800, color: '#121212' }}>
+                        <Typography variant="h6" component="h3" sx={{ fontWeight: 800, color: '#121212' }}>
                           ⚡ {res}
                         </Typography>
                       </CardContent>
@@ -154,7 +154,7 @@ export default function WorkDetailClient() {
                 </Box>
 
                 <Box sx={{ backgroundColor: '#1040C0', border: '5px solid #121212', boxShadow: '8px 8px 0px #121212', p: 4, color: '#ffffff' }}>
-                  <Typography variant="h5" sx={{ fontWeight: 900, mb: 2 }}>
+                  <Typography variant="h5" component="h2" sx={{ fontWeight: 900, mb: 2 }}>
                     NEED CUSTOM SOFTWARE?
                   </Typography>
                   <Typography variant="body2" sx={{ mb: 3, opacity: 0.9 }}>

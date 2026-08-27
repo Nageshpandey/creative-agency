@@ -85,11 +85,11 @@ export default function ServicesPage() {
                   }}
                 >
                   <CardContent sx={{ p: 4, flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
-                    <Typography variant="h3" sx={{ color: '#D02020', mb: 1 }}>
+                    <Typography variant="h3" component="span" sx={{ color: '#D02020', mb: 1, display: 'block' }}>
                       {service.number}
                     </Typography>
 
-                    <Typography variant="h4" sx={{ mb: 1, fontSize: '1.4rem', lineHeight: 1.25 }}>
+                    <Typography variant="h4" component="h2" sx={{ mb: 1, fontSize: '1.4rem', lineHeight: 1.25 }}>
                       {service.title}
                     </Typography>
 

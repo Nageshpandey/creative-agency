@@ -192,7 +192,7 @@ export default function AboutPageClient() {
                     justifyContent: 'space-between',
                   }}
                 >
-                  <Typography variant="h2" sx={{ fontWeight: 900, fontSize: { xs: '2.8rem', md: '3.6rem' }, mb: 1, letterSpacing: '-0.03em' }}>
+                  <Typography variant="h2" component="span" sx={{ fontWeight: 900, fontSize: { xs: '2.8rem', md: '3.6rem' }, mb: 1, letterSpacing: '-0.03em', display: 'block' }}>
                     {item.stat}
                   </Typography>
                   <Box>
@@ -266,7 +266,7 @@ export default function AboutPageClient() {
                     p: { xs: 3.5, md: 6 },
                   }}
                 >
-                  <Typography variant="h3" sx={{ fontWeight: 900, color: '#121212', mb: 3, fontSize: { xs: '1.6rem', md: '2.2rem' } }}>
+                  <Typography variant="h3" component="blockquote" sx={{ fontWeight: 900, color: '#121212', mb: 3, fontSize: { xs: '1.6rem', md: '2.2rem' } }}>
                     &ldquo;WE BUILD DIGITAL PRODUCTS THAT ACTUALLY MOVE THE NEEDLE FOR YOUR BUSINESS.&rdquo;
                   </Typography>
                   <Divider sx={{ borderBottomWidth: 3, borderColor: '#121212', mb: 3 }} />
@@ -391,7 +391,7 @@ export default function AboutPageClient() {
                     <Typography variant="caption" sx={{ fontWeight: 900, color: '#999999', letterSpacing: '0.1em', mb: 1 }}>
                       PILLAR {pillar.step}
                     </Typography>
-                    <Typography variant="h5" sx={{ fontWeight: 900, color: '#121212', mb: 2, fontSize: '1.25rem' }}>
+                    <Typography variant="h5" component="h3" sx={{ fontWeight: 900, color: '#121212', mb: 2, fontSize: '1.25rem' }}>
                       {pillar.title}
                     </Typography>
                     <Typography variant="body2" sx={{ color: '#555555', lineHeight: 1.7, fontWeight: 500 }}>
@@ -649,7 +649,7 @@ export default function AboutPageClient() {
                     </Typography>
                   </Box>
                   <Box>
-                    <Typography variant="h4" sx={{ fontWeight: 900, mb: 1.5, fontSize: '1.4rem' }}>
+                    <Typography variant="h4" component="h3" sx={{ fontWeight: 900, mb: 1.5, fontSize: '1.4rem' }}>
                       {method.title}
                     </Typography>
                     <Typography variant="body2" sx={{ fontWeight: 600, opacity: 0.9, lineHeight: 1.6 }}>
@@ -719,7 +719,7 @@ export default function AboutPageClient() {
                   }}
                 >
                   <AccordionSummary expandIcon={<ExpandMoreIcon sx={{ color: '#121212', fontWeight: 900, border: '2px solid #121212', backgroundColor: '#F0C020', borderRadius: 0 }} />}>
-                    <Typography variant="h6" sx={{ fontWeight: 900, color: '#121212', fontSize: '1.1rem' }}>
+                    <Typography variant="h6" component="h3" sx={{ fontWeight: 900, color: '#121212', fontSize: '1.1rem' }}>
                       {faq.q}
                     </Typography>
                   </AccordionSummary>

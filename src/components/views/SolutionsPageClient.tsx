@@ -34,7 +34,7 @@ export default function SolutionsPage() {
               <Grid size={{ xs: 12, sm: 6, md: 3 }} key={sol.id} data-gsap-card>
                 <Card sx={{ height: '100%', p: 1 }}>
                   <CardContent sx={{ p: 3, display: 'flex', flexDirection: 'column', height: '100%' }}>
-                    <Typography variant="h5" sx={{ color: '#1040C0', mb: 0.5 }}>
+                    <Typography variant="h5" component="h2" sx={{ color: '#1040C0', mb: 0.5 }}>
                       {sol.title}
                     </Typography>
                     <Typography variant="subtitle2" sx={{ color: '#D02020', mb: 2, fontWeight: 700 }}>

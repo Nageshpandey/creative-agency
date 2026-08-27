@@ -129,10 +129,10 @@ export default function ServiceDetailClient() {
             >
               SERVICE {service.number} // {service.category.toUpperCase()}
             </Box>
-            <Typography variant="h2" sx={{ color: '#ffffff', fontWeight: 900, mb: 2, textShadow: '2px 2px 0px #121212' }}>
+            <Typography variant="h2" component="h1" sx={{ color: '#ffffff', fontWeight: 900, mb: 2, textShadow: '2px 2px 0px #121212' }}>
               {service.title}
             </Typography>
-            <Typography variant="h5" sx={{ color: '#ffffff', opacity: 0.95, fontWeight: 500, maxWidth: '800px', lineHeight: 1.5, mb: 3 }}>
+            <Typography variant="h5" component="p" sx={{ color: '#ffffff', opacity: 0.95, fontWeight: 500, maxWidth: '800px', lineHeight: 1.5, mb: 3 }}>
               {service.subtitle}
             </Typography>
 
@@ -155,7 +155,7 @@ export default function ServiceDetailClient() {
               <Box sx={{ backgroundColor: '#ffffff', border: '4px solid #121212', boxShadow: '6px 6px 0px #121212', p: { xs: 4, md: 5 }, mb: 6 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
                   <Box sx={{ width: 10, height: 32, backgroundColor: '#D02020' }} />
-                  <Typography variant="h4" sx={{ color: '#121212', fontWeight: 900 }}>
+                  <Typography variant="h4" component="h2" sx={{ color: '#121212', fontWeight: 900 }}>
                     EXECUTIVE OVERVIEW
                   </Typography>
                 </Box>
@@ -186,7 +186,7 @@ export default function ServiceDetailClient() {
 
               {/* Target Use Cases */}
               <Box sx={{ mb: 6 }}>
-                <Typography variant="h4" sx={{ mb: 3, color: '#121212', fontWeight: 900 }}>
+                <Typography variant="h4" component="h2" sx={{ mb: 3, color: '#121212', fontWeight: 900 }}>
                   PRIMARY USE CASES
                 </Typography>
                 <Grid container spacing={2}>
@@ -214,39 +214,37 @@ export default function ServiceDetailClient() {
               </Box>
 
               {/* Capabilities Included */}
-              <Typography variant="h4" sx={{ mb: 3, color: '#121212', fontWeight: 900 }}>
+              <Typography variant="h4" component="h2" sx={{ mb: 3, color: '#121212', fontWeight: 900 }}>
                 KEY DELIVERABLES & CAPABILITIES
               </Typography>
-              <Box component="ul" sx={{ p: 0, m: 0, listStyle: 'none' }}>
-                <Grid container spacing={3}>
-                  {service.servicesIncluded.map((item, idx) => (
-                    <Grid size={{ xs: 12, sm: 6 }} key={idx} component="li">
-                      <Card
-                        sx={{
-                          height: '100%',
-                          backgroundColor: '#ffffff',
-                          border: '3px solid #121212',
-                          boxShadow: '4px 4px 0px #121212',
-                          transition: 'transform 0.15s ease, box-shadow 0.15s ease',
-                          '&:hover': {
-                            transform: 'translate(-2px, -2px)',
-                            boxShadow: '6px 6px 0px #121212',
-                          },
-                        }}
-                      >
-                        <CardContent sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                          <Typography variant="h6" sx={{ color: '#D02020', fontWeight: 900 }}>
-                            ✓
-                          </Typography>
-                          <Typography variant="h6" sx={{ color: '#121212', fontWeight: 800, fontSize: '1.05rem' }}>
-                            {item}
-                          </Typography>
-                        </CardContent>
-                      </Card>
-                    </Grid>
-                  ))}
-                </Grid>
-              </Box>
+              <Grid container spacing={3} component="ul" sx={{ p: 0, m: 0, listStyle: 'none' }}>
+                {service.servicesIncluded.map((item, idx) => (
+                  <Grid size={{ xs: 12, sm: 6 }} key={idx} component="li">
+                    <Card
+                      sx={{
+                        height: '100%',
+                        backgroundColor: '#ffffff',
+                        border: '3px solid #121212',
+                        boxShadow: '4px 4px 0px #121212',
+                        transition: 'transform 0.15s ease, box-shadow 0.15s ease',
+                        '&:hover': {
+                          transform: 'translate(-2px, -2px)',
+                          boxShadow: '6px 6px 0px #121212',
+                        },
+                      }}
+                    >
+                      <CardContent sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                        <Typography variant="h6" component="span" sx={{ color: '#D02020', fontWeight: 900 }}>
+                          ✓
+                        </Typography>
+                        <Typography variant="h6" component="h3" sx={{ color: '#121212', fontWeight: 800, fontSize: '1.05rem' }}>
+                          {item}
+                        </Typography>
+                      </CardContent>
+                    </Card>
+                  </Grid>
+                ))}
+              </Grid>
             </Grid>
 
             {/* Sidebar CTA Card */}
@@ -264,7 +262,7 @@ export default function ServiceDetailClient() {
                   gap: 2,
                 }}
               >
-                <Typography variant="h4" sx={{ color: '#121212', fontWeight: 900 }}>
+                <Typography variant="h4" component="h2" sx={{ color: '#121212', fontWeight: 900 }}>
                   READY TO BUILD?
                 </Typography>
                 <Typography variant="body1" sx={{ color: '#121212', fontWeight: 600, lineHeight: 1.6 }}>

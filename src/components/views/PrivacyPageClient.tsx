@@ -158,7 +158,7 @@ For privacy enquiries, statutory rights requests, or data protection questions:
                 }}
               />
             </Box>
-            <Typography variant="h2" sx={{ color: '#ffffff', fontWeight: 900, mb: 1, textShadow: '2px 2px 0px #121212' }}>
+            <Typography variant="h2" component="h1" sx={{ color: '#ffffff', fontWeight: 900, mb: 1, textShadow: '2px 2px 0px #121212' }}>
               PRIVACY POLICY
             </Typography>
             <Typography variant="subtitle1" sx={{ color: '#E0E0E0', fontWeight: 600 }}>
@@ -179,7 +179,7 @@ For privacy enquiries, statutory rights requests, or data protection questions:
                   top: 100,
                 }}
               >
-                <Typography variant="h6" sx={{ fontWeight: 900, mb: 2, color: '#D02020' }}>
+                <Typography variant="h6" component="h2" sx={{ fontWeight: 900, mb: 2, color: '#D02020' }}>
                   CLAUSE NAVIGATION
                 </Typography>
                 <Divider sx={{ mb: 2, borderBottomWidth: 2, borderColor: '#121212' }} />
@@ -243,6 +243,7 @@ For privacy enquiries, statutory rights requests, or data protection questions:
                   <Box key={sec.id} id={sec.id} sx={{ mb: idx === sections.length - 1 ? 0 : 5 }}>
                     <Typography
                       variant="h5"
+                      component="h2"
                       sx={{
                         fontWeight: 900,
                         color: '#1040C0',

@@ -154,7 +154,7 @@ C. Contact & Inquiries:
                 }}
               />
             </Box>
-            <Typography variant="h2" sx={{ color: '#ffffff', fontWeight: 900, mb: 1, textShadow: '2px 2px 0px #121212' }}>
+            <Typography variant="h2" component="h1" sx={{ color: '#ffffff', fontWeight: 900, mb: 1, textShadow: '2px 2px 0px #121212' }}>
               TERMS & CONDITIONS
             </Typography>
             <Typography variant="subtitle1" sx={{ color: '#F0F0F0', fontWeight: 600 }}>
@@ -175,7 +175,7 @@ C. Contact & Inquiries:
                   top: 100,
                 }}
               >
-                <Typography variant="h6" sx={{ fontWeight: 900, mb: 2, color: '#1040C0' }}>
+                <Typography variant="h6" component="h2" sx={{ fontWeight: 900, mb: 2, color: '#1040C0' }}>
                   CLAUSE NAVIGATION
                 </Typography>
                 <Divider sx={{ mb: 2, borderBottomWidth: 2, borderColor: '#121212' }} />
@@ -239,6 +239,7 @@ C. Contact & Inquiries:
                   <Box key={sec.id} id={sec.id} sx={{ mb: idx === sections.length - 1 ? 0 : 5 }}>
                     <Typography
                       variant="h5"
+                      component="h2"
                       sx={{
                         fontWeight: 900,
                         color: '#D02020',

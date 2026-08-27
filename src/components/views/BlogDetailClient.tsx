@@ -821,7 +821,7 @@ export default function BlogDetailClient() {
                     p: 4,
                   }}
                 >
-                  <Typography variant="h5" sx={{ fontWeight: 900, color: '#121212', mb: 2 }}>
+                  <Typography variant="h5" component="h2" sx={{ fontWeight: 900, color: '#121212', mb: 2 }}>
                     WANT TO BUILD A SIMILAR SOLUTION?
                   </Typography>
                   <Typography variant="body2" sx={{ color: '#222222', mb: 3, fontWeight: 600 }}>
@@ -840,7 +840,7 @@ export default function BlogDetailClient() {
           {/* RELATED ARTICLES */}
           {relatedBlogs.length > 0 && (
             <Box sx={{ mt: 12 }}>
-              <Typography variant="h3" sx={{ fontWeight: 900, color: '#121212', mb: 4 }}>
+              <Typography variant="h3" component="h2" sx={{ fontWeight: 900, color: '#121212', mb: 4 }}>
                 RELATED ARTICLES
               </Typography>
               <Grid container spacing={4}>
@@ -886,7 +886,7 @@ export default function BlogDetailClient() {
                               width: 'fit-content',
                             }}
                           />
-                          <Typography variant="h6" sx={{ fontWeight: 900, color: '#121212', mb: 2, lineHeight: 1.3, fontSize: '1.15rem' }}>
+                          <Typography variant="h6" component="h3" sx={{ fontWeight: 900, color: '#121212', mb: 2, lineHeight: 1.3, fontSize: '1.15rem' }}>
                             {rel.title}
                           </Typography>
                           <Box sx={{ mt: 'auto', pt: 2, borderTop: '2px solid #F0F0F0', display: 'flex', justifyContent: 'flex-start' }}>

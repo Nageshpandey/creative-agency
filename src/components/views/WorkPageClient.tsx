@@ -70,7 +70,7 @@ export default function WorkPage() {
                       </Typography>
                     </Box>
 
-                    <Typography variant="h4" sx={{ mb: 2, fontSize: '1.6rem' }}>
+                    <Typography variant="h4" component="h2" sx={{ mb: 2, fontSize: '1.6rem' }}>
                       {project.title}
                     </Typography>
                     <Typography variant="body1" sx={{ color: '#444444', mb: 3 }}>

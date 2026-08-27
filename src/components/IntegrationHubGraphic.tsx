@@ -450,6 +450,8 @@ export default function IntegrationHubGraphic() {
           {/* Row 1 Card */}
           <Tooltip title={col.topItem.name} arrow placement="top">
             <Box
+              role="img"
+              aria-label={col.topItem.name}
               sx={{
                 width: '36px',
                 height: '36px',
@@ -475,6 +477,8 @@ export default function IntegrationHubGraphic() {
           {/* Row 2 Card */}
           <Tooltip title={col.bottomItem.name} arrow placement="bottom">
             <Box
+              role="img"
+              aria-label={col.bottomItem.name}
               sx={{
                 width: '36px',
                 height: '36px',

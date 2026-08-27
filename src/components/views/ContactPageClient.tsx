@@ -131,7 +131,7 @@ export default function ContactPage() {
                   <Typography variant="subtitle2" sx={{ color: '#D02020', fontWeight: 900 }}>
                     DIRECT INQUIRIES
                   </Typography>
-                  <Typography variant="h6" sx={{ fontWeight: 800 }}>
+                  <Typography variant="h6" component="div" sx={{ fontWeight: 800 }}>
                     hello@codeminerals.com
                   </Typography>
                 </Box>
@@ -139,7 +139,7 @@ export default function ContactPage() {
                   <Typography variant="subtitle2" sx={{ color: '#121212', fontWeight: 900 }}>
                     RESPONSE TIME
                   </Typography>
-                  <Typography variant="h6" sx={{ fontWeight: 800 }}>
+                  <Typography variant="h6" component="div" sx={{ fontWeight: 800 }}>
                     Under 24 Business Hours
                   </Typography>
                 </Box>
@@ -157,7 +157,7 @@ export default function ContactPage() {
                   p: { xs: 3, sm: 5 },
                 }}
               >
-                <Typography variant="h4" sx={{ mb: 4, color: '#D02020' }}>
+                <Typography variant="h4" component="h2" sx={{ mb: 4, color: '#D02020' }}>
                   PROJECT INQUIRY FORM
                 </Typography>
 

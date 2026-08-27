@@ -83,7 +83,7 @@ export default function FaqPageClient() {
                 }}
               />
             </Box>
-            <Typography variant="h2" sx={{ color: '#ffffff', fontWeight: 900, mb: 1, textShadow: '3px 3px 0px #121212', fontSize: { xs: '2.2rem', md: '3.5rem' } }}>
+            <Typography variant="h2" component="h1" sx={{ color: '#ffffff', fontWeight: 900, mb: 1, textShadow: '3px 3px 0px #121212', fontSize: { xs: '2.2rem', md: '3.5rem' } }}>
               FREQUENTLY ASKED QUESTIONS
             </Typography>
             <Typography variant="subtitle1" sx={{ color: '#F0F0F0', fontWeight: 600, maxWidth: 800 }}>
@@ -169,7 +169,7 @@ export default function FaqPageClient() {
                   top: 100,
                 }}
               >
-                <Typography variant="h6" sx={{ fontWeight: 900, mb: 1.5, color: '#121212' }}>
+                <Typography variant="h6" component="h2" sx={{ fontWeight: 900, mb: 1.5, color: '#121212' }}>
                   CATEGORIES
                 </Typography>
                 <Divider sx={{ mb: 2, borderBottomWidth: 3, borderColor: '#121212' }} />
@@ -230,7 +230,7 @@ export default function FaqPageClient() {
                 >
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
                     <HelpIcon sx={{ color: '#F0C020', fontSize: 24 }} />
-                    <Typography variant="h6" sx={{ fontWeight: 900, fontSize: '1rem', color: '#ffffff' }}>
+                    <Typography variant="h6" component="h2" sx={{ fontWeight: 900, fontSize: '1rem', color: '#ffffff' }}>
                       STILL HAVE QUESTIONS?
                     </Typography>
                   </Box>
@@ -272,7 +272,7 @@ export default function FaqPageClient() {
             {/* Main Accordion Content Area */}
             <Grid size={{ xs: 12, md: 8 }}>
               <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Typography variant="h5" sx={{ fontWeight: 900, color: '#121212' }}>
+                <Typography variant="h5" component="h2" sx={{ fontWeight: 900, color: '#121212' }}>
                   {selectedCategory === 'all'
                     ? 'ALL FREQUENTLY ASKED QUESTIONS'
                     : faqCategories.find((c) => c.id === selectedCategory)?.label.toUpperCase()}
@@ -298,7 +298,7 @@ export default function FaqPageClient() {
                     textAlign: 'center',
                   }}
                 >
-                  <Typography variant="h5" sx={{ fontWeight: 900, mb: 1, color: '#D02020' }}>
+                  <Typography variant="h5" component="h2" sx={{ fontWeight: 900, mb: 1, color: '#D02020' }}>
                     NO QUESTIONS FOUND
                   </Typography>
                   <Typography variant="body1" sx={{ color: '#555555', mb: 3 }}>
@@ -388,6 +388,7 @@ export default function FaqPageClient() {
                           </Box>
                           <Typography
                             variant="h6"
+                            component="h3"
                             sx={{
                               fontWeight: 900,
                               fontSize: { xs: '1.05rem', md: '1.2rem' },

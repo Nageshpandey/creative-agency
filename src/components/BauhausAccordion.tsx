@@ -89,7 +89,7 @@ export default function BauhausAccordion() {
               }
               sx={{ px: 3, py: 1 }}
             >
-              <Typography variant="h6" sx={{ fontWeight: 800, fontSize: { xs: '1rem', md: '1.15rem' } }}>
+              <Typography variant="h6" component="h3" sx={{ fontWeight: 800, fontSize: { xs: '1rem', md: '1.15rem' } }}>
                 {faq.q}
               </Typography>
             </AccordionSummary>

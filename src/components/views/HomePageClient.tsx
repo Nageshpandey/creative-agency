@@ -335,11 +335,12 @@ export default function Home() {
                     p: 4,
                   }}
                 >
-                  <Typography variant="h5" sx={{ mb: 2, color: '#1040C0' }}>
+                  <Typography variant="h5" component="h3" sx={{ mb: 2, color: '#1040C0' }}>
                     OUR CORE METHODOLOGY:
                   </Typography>
                   <Typography
                     variant="h3"
+                    component="div"
                     sx={{
                       fontSize: { xs: '1.4rem', sm: '1.8rem' },
                       color: '#121212',
@@ -385,10 +386,10 @@ export default function Home() {
                     }}
                   >
                     <CardContent sx={{ flexGrow: 1, p: 2.5, display: 'flex', flexDirection: 'column' }}>
-                      <Typography variant="h4" sx={{ color: '#D02020', mb: 0.5 }}>
+                      <Typography variant="h4" component="span" sx={{ color: '#D02020', mb: 0.5 }}>
                         {service.number}
                       </Typography>
-                      <Typography variant="h5" sx={{ mb: 1, fontSize: '1.1rem', lineHeight: 1.25, minHeight: '2.5rem' }}>
+                      <Typography variant="h5" component="h3" sx={{ mb: 1, fontSize: '1.1rem', lineHeight: 1.25, minHeight: '2.5rem' }}>
                         {service.title}
                       </Typography>
                       <Typography variant="body2" sx={{ color: '#444444', mb: 2, flexGrow: 1, fontSize: '0.85rem' }}>
@@ -426,8 +427,7 @@ export default function Home() {
               </Typography>
             </Box>
 
-            <Box component="ul" sx={{ p: 0, m: 0, listStyle: 'none' }}>
-              <Grid container spacing={3}>
+            <Grid container spacing={3} component="ul" sx={{ p: 0, m: 0, listStyle: 'none' }}>
                 {[
                   { title: 'Graphic Design', tag: 'DESIGN', desc: 'Brand Visuals • Marketing Collateral • Vector Art', bg: '#D02020', color: '#ffffff' },
                   { title: 'Web Development', tag: 'DEV', desc: 'Next.js • React • High-Performance Web Apps', bg: '#1040C0', color: '#ffffff' },
@@ -481,7 +481,7 @@ export default function Home() {
                       </Typography>
                     </Box>
 
-                    <Typography variant="h5" sx={{ fontWeight: 900, color: 'inherit', mb: 1, fontSize: '1.25rem', lineHeight: 1.25 }}>
+                    <Typography variant="h5" component="h3" sx={{ fontWeight: 900, color: 'inherit', mb: 1, fontSize: '1.25rem', lineHeight: 1.25 }}>
                       {exp.title}
                     </Typography>
 
@@ -492,7 +492,6 @@ export default function Home() {
                 </Grid>
               ))}
             </Grid>
-          </Box>
           </Container>
         </Box>
 
@@ -526,7 +525,7 @@ export default function Home() {
                       height: '100%',
                     }}
                   >
-                    <Typography variant="h6" sx={{ color: tech.color, mb: 2, borderBottom: '3px solid #121212', pb: 1 }}>
+                    <Typography variant="h6" component="h3" sx={{ color: tech.color, mb: 2, borderBottom: '3px solid #121212', pb: 1 }}>
                       {tech.cat}
                     </Typography>
                     <Box component="ul" sx={{ p: 0, m: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 1 }}>
@@ -571,7 +570,7 @@ export default function Home() {
                 <Grid size={{ xs: 12, sm: 6, md: 3 }} key={sol.id} data-gsap-card>
                   <Card sx={{ height: '100%', p: 1 }}>
                     <CardContent sx={{ p: 3 }}>
-                      <Typography variant="h5" sx={{ mb: 1, color: '#1040C0' }}>
+                      <Typography variant="h5" component="h3" sx={{ mb: 1, color: '#1040C0' }}>
                         {sol.title}
                       </Typography>
                       <Typography variant="subtitle2" sx={{ color: '#D02020', mb: 2, fontWeight: 700 }}>
@@ -638,7 +637,7 @@ export default function Home() {
                       height: '100%',
                     }}
                   >
-                    <Typography variant="h5" sx={{ color: '#D02020', mb: 1.5 }}>
+                    <Typography variant="h5" component="h3" sx={{ color: '#D02020', mb: 1.5 }}>
                       {benefit.title}
                     </Typography>
                     <Typography variant="body1" sx={{ color: '#444444', fontWeight: 500 }}>
@@ -683,10 +682,10 @@ export default function Home() {
                       height: '100%',
                     }}
                   >
-                    <Typography variant="h3" sx={{ color: '#D02020', mb: 1 }}>
+                    <Typography variant="h3" component="span" sx={{ color: '#D02020', mb: 1, display: 'block' }}>
                       {step.num}
                     </Typography>
-                    <Typography variant="h6" sx={{ fontSize: '0.95rem', mb: 1 }}>
+                    <Typography variant="h6" component="h3" sx={{ fontSize: '0.95rem', mb: 1 }}>
                       {step.title}
                     </Typography>
                     <Typography variant="body2" sx={{ color: '#555555', fontSize: '0.8rem' }}>
@@ -768,7 +767,7 @@ export default function Home() {
                         </Typography>
                       </Box>
 
-                      <Typography variant="h4" sx={{ mb: 2, fontSize: '1.6rem' }}>
+                      <Typography variant="h4" component="h3" sx={{ mb: 2, fontSize: '1.6rem' }}>
                         {project.title}
                       </Typography>
                       <Typography variant="body1" sx={{ color: '#444444', mb: 3 }}>
