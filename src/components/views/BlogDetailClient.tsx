@@ -303,105 +303,121 @@ export default function BlogDetailClient() {
                 <Typography variant="caption" sx={{ fontWeight: 900, color: '#121212', mr: 0.5 }}>
                   SHARE:
                 </Typography>
-                <IconButton
+
+                <Button
                   component="a"
                   href={getShareUrls().linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Share on LinkedIn"
                   size="small"
+                  startIcon={<LinkedInIcon sx={{ color: '#ffffff !important', fontSize: 18 }} />}
                   sx={{
-                    backgroundColor: '#1040C0',
-                    color: '#ffffff',
+                    backgroundColor: '#0A66C2',
+                    color: '#ffffff !important',
+                    fontWeight: 800,
+                    fontSize: '0.725rem',
                     border: '2px solid #121212',
                     boxShadow: '2px 2px 0px #121212',
                     borderRadius: 0,
-                    p: 0.8,
-                    '&:hover': { backgroundColor: '#0A2A80', transform: 'translate(-2px, -2px)' },
+                    px: 1.2,
+                    py: 0.5,
+                    minWidth: 0,
+                    '&:hover': { backgroundColor: '#084E96', color: '#ffffff !important', transform: 'translate(-1px, -1px)' },
                   }}
                 >
-                  <LinkedInIcon fontSize="small" />
-                </IconButton>
+                  LINKEDIN
+                </Button>
 
-                <IconButton
+                <Button
                   component="a"
                   href={getShareUrls().twitter}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Share on X / Twitter"
                   size="small"
+                  startIcon={<TwitterIcon sx={{ color: '#ffffff !important', fontSize: 18 }} />}
                   sx={{
                     backgroundColor: '#121212',
-                    color: '#ffffff',
+                    color: '#ffffff !important',
+                    fontWeight: 800,
+                    fontSize: '0.725rem',
                     border: '2px solid #121212',
                     boxShadow: '2px 2px 0px #121212',
                     borderRadius: 0,
-                    p: 0.8,
-                    '&:hover': { backgroundColor: '#333333', transform: 'translate(-2px, -2px)' },
+                    px: 1.2,
+                    py: 0.5,
+                    minWidth: 0,
+                    '&:hover': { backgroundColor: '#333333', color: '#ffffff !important', transform: 'translate(-1px, -1px)' },
                   }}
                 >
-                  <TwitterIcon fontSize="small" />
-                </IconButton>
+                  X / TWITTER
+                </Button>
 
-                <IconButton
+                <Button
                   component="a"
                   href={getShareUrls().whatsapp}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Share on WhatsApp"
                   size="small"
+                  startIcon={<WhatsAppIcon sx={{ color: '#ffffff !important', fontSize: 18 }} />}
                   sx={{
                     backgroundColor: '#25D366',
-                    color: '#ffffff',
+                    color: '#ffffff !important',
+                    fontWeight: 800,
+                    fontSize: '0.725rem',
                     border: '2px solid #121212',
                     boxShadow: '2px 2px 0px #121212',
                     borderRadius: 0,
-                    p: 0.8,
-                    '&:hover': { backgroundColor: '#1EBE5D', transform: 'translate(-2px, -2px)' },
+                    px: 1.2,
+                    py: 0.5,
+                    minWidth: 0,
+                    '&:hover': { backgroundColor: '#1EBE5D', color: '#ffffff !important', transform: 'translate(-1px, -1px)' },
                   }}
                 >
-                  <WhatsAppIcon fontSize="small" />
-                </IconButton>
+                  WHATSAPP
+                </Button>
 
-                <IconButton
+                <Button
                   component="a"
                   href={getShareUrls().facebook}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Share on Facebook"
                   size="small"
+                  startIcon={<FacebookIcon sx={{ color: '#ffffff !important', fontSize: 18 }} />}
                   sx={{
                     backgroundColor: '#1877F2',
-                    color: '#ffffff',
+                    color: '#ffffff !important',
+                    fontWeight: 800,
+                    fontSize: '0.725rem',
                     border: '2px solid #121212',
                     boxShadow: '2px 2px 0px #121212',
                     borderRadius: 0,
-                    p: 0.8,
-                    '&:hover': { backgroundColor: '#0C63D4', transform: 'translate(-2px, -2px)' },
+                    px: 1.2,
+                    py: 0.5,
+                    minWidth: 0,
+                    '&:hover': { backgroundColor: '#0C63D4', color: '#ffffff !important', transform: 'translate(-1px, -1px)' },
                   }}
                 >
-                  <FacebookIcon fontSize="small" />
-                </IconButton>
+                  FACEBOOK
+                </Button>
 
                 <Button
-                  variant="outlined"
+                  variant="contained"
                   size="small"
                   onClick={handleShare}
-                  startIcon={copied ? <CheckCircleIcon sx={{ color: '#00E676' }} /> : <ContentCopyIcon />}
+                  startIcon={copied ? <CheckCircleIcon sx={{ color: '#121212 !important', fontSize: 18 }} /> : <ContentCopyIcon sx={{ color: '#121212 !important', fontSize: 18 }} />}
                   sx={{
-                    borderColor: '#121212',
-                    color: '#121212',
+                    backgroundColor: copied ? '#00E676' : '#F0C020',
+                    color: '#121212 !important',
                     fontWeight: 900,
-                    fontSize: '0.75rem',
-                    backgroundColor: copied ? '#E8F5E9' : '#F0C020',
+                    fontSize: '0.725rem',
                     border: '2px solid #121212',
                     boxShadow: '2px 2px 0px #121212',
                     borderRadius: 0,
-                    px: 1.5,
-                    py: 0.6,
+                    px: 1.4,
+                    py: 0.5,
                     '&:hover': {
                       backgroundColor: '#D02020',
-                      color: '#ffffff',
+                      color: '#ffffff !important',
                     },
                   }}
                 >
@@ -663,116 +679,127 @@ export default function BlogDetailClient() {
                 <Box
                   sx={{
                     mt: 6,
-                    pt: 3,
-                    borderTop: '3px solid #121212',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    flexWrap: 'wrap',
-                    gap: 2,
+                    backgroundColor: '#FAF9F6',
+                    p: { xs: 2.5, sm: 3.5 },
+                    border: '3.5px solid #121212',
+                    boxShadow: '6px 6px 0px #121212',
                   }}
                 >
-                  <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#121212' }}>
-                    SHARE THIS ARTICLE:
+                  <Typography variant="subtitle1" sx={{ fontWeight: 900, color: '#121212', mb: 2, letterSpacing: '0.03em' }}>
+                    📢 SHARE THIS ARTICLE WITH YOUR NETWORK:
                   </Typography>
-                  <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
-                    <IconButton
+
+                  <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center' }}>
+                    <Button
                       component="a"
                       href={getShareUrls().linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label="Share on LinkedIn"
                       size="small"
+                      startIcon={<LinkedInIcon sx={{ color: '#ffffff !important', fontSize: 18 }} />}
                       sx={{
-                        backgroundColor: '#1040C0',
-                        color: '#ffffff',
+                        backgroundColor: '#0A66C2',
+                        color: '#ffffff !important',
+                        fontWeight: 800,
+                        fontSize: '0.75rem',
                         border: '2px solid #121212',
-                        boxShadow: '2px 2px 0px #121212',
+                        boxShadow: '3px 3px 0px #121212',
                         borderRadius: 0,
-                        p: 1,
-                        '&:hover': { backgroundColor: '#0A2A80', transform: 'translate(-2px, -2px)' },
+                        px: 1.8,
+                        py: 0.8,
+                        '&:hover': { backgroundColor: '#084E96', color: '#ffffff !important', transform: 'translate(-2px, -2px)' },
                       }}
                     >
-                      <LinkedInIcon fontSize="small" />
-                    </IconButton>
+                      LINKEDIN
+                    </Button>
 
-                    <IconButton
+                    <Button
                       component="a"
                       href={getShareUrls().twitter}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label="Share on X / Twitter"
                       size="small"
+                      startIcon={<TwitterIcon sx={{ color: '#ffffff !important', fontSize: 18 }} />}
                       sx={{
                         backgroundColor: '#121212',
-                        color: '#ffffff',
+                        color: '#ffffff !important',
+                        fontWeight: 800,
+                        fontSize: '0.75rem',
                         border: '2px solid #121212',
-                        boxShadow: '2px 2px 0px #121212',
+                        boxShadow: '3px 3px 0px #121212',
                         borderRadius: 0,
-                        p: 1,
-                        '&:hover': { backgroundColor: '#333333', transform: 'translate(-2px, -2px)' },
+                        px: 1.8,
+                        py: 0.8,
+                        '&:hover': { backgroundColor: '#333333', color: '#ffffff !important', transform: 'translate(-2px, -2px)' },
                       }}
                     >
-                      <TwitterIcon fontSize="small" />
-                    </IconButton>
+                      X / TWITTER
+                    </Button>
 
-                    <IconButton
+                    <Button
                       component="a"
                       href={getShareUrls().whatsapp}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label="Share on WhatsApp"
                       size="small"
+                      startIcon={<WhatsAppIcon sx={{ color: '#ffffff !important', fontSize: 18 }} />}
                       sx={{
                         backgroundColor: '#25D366',
-                        color: '#ffffff',
+                        color: '#ffffff !important',
+                        fontWeight: 800,
+                        fontSize: '0.75rem',
                         border: '2px solid #121212',
-                        boxShadow: '2px 2px 0px #121212',
+                        boxShadow: '3px 3px 0px #121212',
                         borderRadius: 0,
-                        p: 1,
-                        '&:hover': { backgroundColor: '#1EBE5D', transform: 'translate(-2px, -2px)' },
+                        px: 1.8,
+                        py: 0.8,
+                        '&:hover': { backgroundColor: '#1EBE5D', color: '#ffffff !important', transform: 'translate(-2px, -2px)' },
                       }}
                     >
-                      <WhatsAppIcon fontSize="small" />
-                    </IconButton>
+                      WHATSAPP
+                    </Button>
 
-                    <IconButton
+                    <Button
                       component="a"
                       href={getShareUrls().facebook}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label="Share on Facebook"
                       size="small"
+                      startIcon={<FacebookIcon sx={{ color: '#ffffff !important', fontSize: 18 }} />}
                       sx={{
                         backgroundColor: '#1877F2',
-                        color: '#ffffff',
+                        color: '#ffffff !important',
+                        fontWeight: 800,
+                        fontSize: '0.75rem',
                         border: '2px solid #121212',
-                        boxShadow: '2px 2px 0px #121212',
+                        boxShadow: '3px 3px 0px #121212',
                         borderRadius: 0,
-                        p: 1,
-                        '&:hover': { backgroundColor: '#0C63D4', transform: 'translate(-2px, -2px)' },
+                        px: 1.8,
+                        py: 0.8,
+                        '&:hover': { backgroundColor: '#0C63D4', color: '#ffffff !important', transform: 'translate(-2px, -2px)' },
                       }}
                     >
-                      <FacebookIcon fontSize="small" />
-                    </IconButton>
+                      FACEBOOK
+                    </Button>
 
                     <Button
                       variant="contained"
                       size="small"
                       onClick={handleShare}
-                      startIcon={copied ? <CheckCircleIcon sx={{ color: '#00E676' }} /> : <ContentCopyIcon />}
+                      startIcon={copied ? <CheckCircleIcon sx={{ color: '#121212 !important', fontSize: 18 }} /> : <ContentCopyIcon sx={{ color: '#121212 !important', fontSize: 18 }} />}
                       sx={{
-                        backgroundColor: copied ? '#E8F5E9' : '#F0C020',
-                        color: '#121212',
+                        backgroundColor: copied ? '#00E676' : '#F0C020',
+                        color: '#121212 !important',
                         fontWeight: 900,
+                        fontSize: '0.75rem',
                         border: '2px solid #121212',
-                        boxShadow: '2px 2px 0px #121212',
+                        boxShadow: '3px 3px 0px #121212',
                         borderRadius: 0,
-                        px: 2,
+                        px: 1.8,
                         py: 0.8,
                         '&:hover': {
                           backgroundColor: '#D02020',
-                          color: '#ffffff',
+                          color: '#ffffff !important',
                         },
                       }}
                     >
