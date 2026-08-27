@@ -103,9 +103,37 @@ export default async function SingleBlogPostPage({
       }
     : undefined;
 
+  const breadcrumbSchema = blog
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Home',
+            item: 'https://www.codeminerals.com',
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Blogs',
+            item: 'https://www.codeminerals.com/blogs',
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: blog.title,
+            item: `https://www.codeminerals.com/blogs/${slug}`,
+          },
+        ],
+      }
+    : undefined;
+
   return (
     <>
       {articleSchema && <StructuredData data={articleSchema} />}
+      {breadcrumbSchema && <StructuredData data={breadcrumbSchema} />}
       <BlogDetailClient />
     </>
   );
