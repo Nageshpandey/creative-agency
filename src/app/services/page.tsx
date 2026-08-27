@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import ServicesPageClient from '@/components/views/ServicesPageClient';
 
 export const metadata: Metadata = {
-  title: 'Our 10 Core Engineering Services',
+  title: 'Engineering & Design Services | Web, SaaS, AI & Mobile | Code Minerals',
   description:
-    'Explore Code Minerals 10 core digital capabilities: Web Apps, SaaS Engineering, AI Integrations, Android Apps, Graphic Design, and Growth SEO.',
+    'Explore Code Minerals 10 core engineering services: Next.js Web Apps, Multi-Tenant SaaS, AI Integrations, Android/iOS Mobile Apps, Graphic Design, and Technical GEO/SEO.',
   alternates: {
     canonical: 'https://www.codeminerals.com/services',
   },
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: 'https://www.codeminerals.com/services',
     siteName: 'Code Minerals',
-    title: 'Our 10 Core Engineering & Design Services | Code Minerals',
+    title: 'Software & Design Engineering Capabilities | Code Minerals',
     description:
       'From custom Next.js web applications to SaaS platforms, AI automation pipelines, native Android apps, and growth SEO strategies.',
     images: [
@@ -27,8 +27,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Our 10 Core Services | Code Minerals',
-    description: 'Explore our complete suite of 10 engineering and design capabilities.',
+    title: 'Our 10 Core Engineering Services | Code Minerals',
+    description: 'Explore our complete suite of 10 software engineering and graphic design capabilities.',
     images: ['https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&h=630&q=80'],
   },
 };

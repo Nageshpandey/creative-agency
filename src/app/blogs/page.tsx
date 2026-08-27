@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import BlogsPageClient from '@/components/views/BlogsPageClient';
 
 export const metadata: Metadata = {
-  title: 'Engineering & Design Journal',
+  title: 'SaaS & AI Engineering Journal | Tech Insights | Code Minerals',
   description:
-    'Deep dives on Next.js, full-stack web architecture, server actions, SaaS scalability, AI workflows, and graphic design systems.',
+    'Technical deep-dives on Next.js 16 App Router, Stripe multi-tenant SaaS billing, AI document extraction RAG pipelines, and Generative Engine Optimization (GEO).',
   alternates: {
     canonical: 'https://www.codeminerals.com/blogs',
   },
@@ -13,9 +13,9 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: 'https://www.codeminerals.com/blogs',
     siteName: 'Code Minerals',
-    title: 'Engineering & Design Journal | Code Minerals',
+    title: 'SaaS & AI Engineering Journal | Code Minerals Insights',
     description:
-      'Technical insights, engineering articles, and design perspectives from Code Minerals: Next.js, AI workflows, SaaS architecture, and design systems.',
+      'Technical insights, engineering articles, and design perspectives from Code Minerals: Next.js 16, AI RAG workflows, SaaS architecture, and GEO optimization.',
     images: [
       {
         url: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=1200&h=630&q=80',
@@ -27,8 +27,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Engineering & Design Journal | Code Minerals',
-    description: 'Technical insights on Next.js, AI workflows, SaaS, and graphic design systems.',
+    title: 'SaaS & AI Engineering Journal | Code Minerals',
+    description: 'Technical insights on Next.js 16, AI RAG workflows, Stripe SaaS billing, and GEO search.',
     images: ['https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=1200&h=630&q=80'],
   },
 };

@@ -23,12 +23,16 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import SendIcon from '@mui/icons-material/Send';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import RocketLaunchIcon from '@mui/icons-material/RocketLaunch';
-import CodeIcon from '@mui/icons-material/Code';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import BauhausAccordion from '@/components/BauhausAccordion';
 import IntegrationHubGraphic from '@/components/IntegrationHubGraphic';
 import StructuredData from '@/components/StructuredData';
+import BookingModal from '@/components/BookingModal';
+import LeadMagnetModal from '@/components/LeadMagnetModal';
+import WhatsAppWidget from '@/components/WhatsAppWidget';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import StarIcon from '@mui/icons-material/Star';
 import { servicesData } from '@/data/servicesData';
 import { workData } from '@/data/workData';
 import { solutionsData } from '@/data/solutionsData';
@@ -48,8 +52,13 @@ const projectTypeOptions = [
   'Other',
 ];
 
+const workCategories = ['ALL', 'SAAS', 'WEB APPLICATION', 'MOBILE APP', 'AI SOLUTION', 'DASHBOARD'] as const;
+
 export default function Home() {
   const { heroRef } = useBauhausAnimation();
+  const [bookingOpen, setBookingOpen] = useState(false);
+  const [leadMagnetOpen, setLeadMagnetOpen] = useState(false);
+  const [activeWorkTab, setActiveWorkTab] = useState<string>('ALL');
 
   const scrollToSection = (id: string) => {
     if (typeof window !== 'undefined') {
@@ -219,6 +228,83 @@ export default function Home() {
               <Grid size={{ xs: 12, md: 5.5 }}>
                 <IntegrationHubGraphic />
               </Grid>
+            </Grid>
+          </Container>
+        </Box>
+
+        {/* TRUST SIGNALS & PROOF SECTION */}
+        <Box
+          component="section"
+          sx={{
+            py: { xs: 8, md: 10 },
+            backgroundColor: '#121212',
+            color: '#ffffff',
+            borderBottom: '6px solid #D02020',
+          }}
+        >
+          <Container maxWidth="xl">
+            <Typography
+              variant="subtitle2"
+              sx={{ fontWeight: 900, color: '#F0C020', letterSpacing: '0.12em', mb: 1, textAlign: 'center' }}
+            >
+              PROVEN ENGINEERING RESULTS & TRUST METRICS
+            </Typography>
+            <Typography
+              variant="h2"
+              sx={{
+                fontSize: { xs: '2rem', md: '3rem' },
+                textAlign: 'center',
+                mb: 6,
+                color: '#ffffff',
+              }}
+            >
+              WE MEASURE SUCCESS IN <span style={{ color: '#F0C020' }}>REAL METRICS.</span>
+            </Typography>
+
+            {/* Metric Cards Grid */}
+            <Grid container spacing={4} sx={{ mb: 8 }}>
+              {[
+                { metric: '40% Faster', label: 'Page Load & Core Web Vitals Optimization', tag: 'Lighthouse 98+' },
+                { metric: '3.4x MRR', label: 'Average Growth for Client SaaS Platforms', tag: 'Stripe Billing' },
+                { metric: '4 Weeks', label: 'Typical End-to-End MVP Sprint Delivery', tag: 'Rapid Launch' },
+                { metric: '99.2%', label: 'AI Document Parsing & Classification Accuracy', tag: 'LLM + RAG' },
+              ].map((item, i) => (
+                <Grid key={i} size={{ xs: 12, sm: 6, md: 3 }}>
+                  <Box
+                    sx={{
+                      p: 3.5,
+                      backgroundColor: i % 2 === 0 ? '#1E1E1E' : '#262626',
+                      border: '4px solid #ffffff',
+                      boxShadow: '6px 6px 0px #F0C020',
+                      height: '100%',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justify: 'space-between',
+                    }}
+                  >
+                    <Box>
+                      <Chip
+                        label={item.tag}
+                        size="small"
+                        sx={{
+                          backgroundColor: '#D02020',
+                          color: '#ffffff',
+                          fontWeight: 900,
+                          fontSize: '0.7rem',
+                          mb: 2,
+                          border: '2px solid #ffffff',
+                        }}
+                      />
+                      <Typography variant="h3" sx={{ fontWeight: 900, color: '#F0C020', mb: 1, fontSize: '2.4rem' }}>
+                        {item.metric}
+                      </Typography>
+                      <Typography variant="body2" sx={{ color: '#DDDDDD', fontWeight: 600, lineHeight: 1.5 }}>
+                        {item.label}
+                      </Typography>
+                    </Box>
+                  </Box>
+                </Grid>
+              ))}
             </Grid>
           </Container>
         </Box>
@@ -616,17 +702,54 @@ export default function Home() {
         {/* WORK / PROJECTS */}
         <Box id="work" component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, borderBottom: '6px solid #121212' }}>
           <Container maxWidth="xl">
-            <Box sx={{ mb: 6 }} data-gsap-title>
-              <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.1em' }}>
+            <Box sx={{ mb: 4, textAlign: 'center' }} data-gsap-title>
+              <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.1em', mb: 1 }}>
                 08 / SELECTED WORK
               </Typography>
-              <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, mt: 1 }}>
-                IDEAS TURNED INTO DIGITAL PRODUCTS.
+              <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' } }}>
+                PRODUCTS
+              </Typography>
+              <Typography variant="body1" sx={{ color: '#555555', mt: 1.5, fontWeight: 500, maxWidth: '700px', mx: 'auto' }}>
+                Explore how Code Minerals designs, builds, and deploys high-impact software systems for global clients.
               </Typography>
             </Box>
 
-            <Grid container spacing={4}>
-              {workData.map((project) => (
+            {/* Category Filter Tabs Bar */}
+            <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1.5, flexWrap: 'wrap', mb: 6 }}>
+              {workCategories.map((cat) => {
+                const isActive = activeWorkTab === cat;
+                return (
+                  <Button
+                    key={cat}
+                    onClick={() => setActiveWorkTab(cat)}
+                    sx={{
+                      px: 2.5,
+                      py: 1,
+                      fontWeight: 900,
+                      fontSize: '0.825rem',
+                      letterSpacing: '0.05em',
+                      backgroundColor: isActive ? '#D02020' : '#ffffff',
+                      color: isActive ? '#ffffff' : '#121212',
+                      border: '3px solid #121212',
+                      boxShadow: '4px 4px 0px #121212',
+                      borderRadius: 0,
+                      '&:hover': {
+                        backgroundColor: isActive ? '#B01818' : '#F0F0F0',
+                        boxShadow: '5px 5px 0px #121212',
+                      },
+                    }}
+                  >
+                    {cat}
+                  </Button>
+                );
+              })}
+            </Box>
+
+            <Grid container spacing={4} sx={{ mb: 6 }}>
+              {workData
+                .filter((p) => activeWorkTab === 'ALL' || p.category.toUpperCase() === activeWorkTab)
+                .slice(0, 4)
+                .map((project) => (
                 <Grid size={{ xs: 12, sm: 6 }} key={project.id} data-gsap-card>
                   <Card sx={{ height: '100%', p: 1 }}>
                     <CardContent sx={{ p: 4, display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -668,6 +791,34 @@ export default function Home() {
                 </Grid>
               ))}
             </Grid>
+
+            {/* View All Case Studies Button */}
+            <Box sx={{ textAlign: 'center' }}>
+              <Link href="/work" style={{ textDecoration: 'none' }}>
+                <Button
+                  variant="contained"
+                  color="primary"
+                  size="large"
+                  endIcon={<ArrowForwardIcon />}
+                  sx={{
+                    px: 5,
+                    py: 1.8,
+                    fontSize: '1rem',
+                    fontWeight: 900,
+                    border: '4px solid #121212',
+                    boxShadow: '6px 6px 0px #121212',
+                    backgroundColor: '#D02020',
+                    color: '#ffffff',
+                    '&:hover': {
+                      backgroundColor: '#121212',
+                      boxShadow: '8px 8px 0px #D02020',
+                    },
+                  }}
+                >
+                  VIEW ALL CASE STUDIES
+                </Button>
+              </Link>
+            </Box>
           </Container>
         </Box>
 
@@ -1033,6 +1184,9 @@ export default function Home() {
         </Alert>
       </Snackbar>
 
+      <WhatsAppWidget />
+      <BookingModal open={bookingOpen} onClose={() => setBookingOpen(false)} />
+      <LeadMagnetModal open={leadMagnetOpen} onClose={() => setLeadMagnetOpen(false)} />
       <Footer />
     </Box>
   );

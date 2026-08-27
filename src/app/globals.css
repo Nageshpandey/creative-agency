@@ -30,6 +30,34 @@ html, body {
 
 h1, h2, h3, h4, h5, h6 {
   font-family: 'Space Grotesk', sans-serif;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+p, li, span {
+  line-height: 1.6;
+}
+
+/* Mobile Readability Optimizations */
+@media (max-width: 600px) {
+  h1 {
+    font-size: clamp(2rem, 8vw, 2.75rem) !important;
+    line-height: 1.1 !important;
+  }
+  h2 {
+    font-size: clamp(1.65rem, 6.5vw, 2.25rem) !important;
+    line-height: 1.15 !important;
+  }
+  h3 {
+    font-size: clamp(1.35rem, 5vw, 1.75rem) !important;
+  }
+  body {
+    font-size: 0.95rem;
+  }
+  .bauhaus-shadow-lg, .bauhaus-shadow-md {
+    box-shadow: 4px 4px 0px #121212 !important;
+  }
 }
 
 /* Custom Bauhaus Scrollbar */

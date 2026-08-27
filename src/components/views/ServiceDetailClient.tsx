@@ -1,19 +1,24 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { Container, Box, Typography, Grid, Button, Card, CardContent } from '@mui/material';
+import { Container, Box, Typography, Grid, Button, Card, CardContent, Chip } from '@mui/material';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import StructuredData from '@/components/StructuredData';
+import BookingModal from '@/components/BookingModal';
+import WhatsAppWidget from '@/components/WhatsAppWidget';
 import { servicesData } from '@/data/servicesData';
 
 export default function ServiceDetailClient() {
   const params = useParams();
   const slug = params?.slug as string;
+  const [bookingOpen, setBookingOpen] = useState(false);
 
   const service = servicesData.find((s) => s.slug === slug);
 
@@ -44,19 +49,20 @@ export default function ServiceDetailClient() {
     '@type': 'Service',
     name: service.title,
     description: service.fullDescription,
-    image: {
-      '@type': 'ImageObject',
-      url: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80',
-      width: '1200',
-      height: '630',
-      caption: `Code Minerals - ${service.title}`,
-    },
     provider: {
       '@type': 'Organization',
       name: 'Code Minerals',
       url: 'https://www.codeminerals.com',
     },
     areaServed: 'Global',
+    offers: {
+      '@type': 'Offer',
+      priceSpecification: {
+        '@type': 'UnitPriceSpecification',
+        priceCurrency: 'USD',
+        description: service.pricingHint,
+      },
+    },
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: service.title,
@@ -99,12 +105,12 @@ export default function ServiceDetailClient() {
           {/* Hero Banner Header */}
           <Box
             sx={{
-              backgroundColor: '#1040C0', // Bauhaus Blue
+              backgroundColor: '#1040C0',
               color: '#ffffff',
               border: '5px solid #121212',
               boxShadow: '8px 8px 0px #121212',
               p: { xs: 4, md: 6 },
-              mb: 8,
+              mb: 6,
             }}
           >
             <Box
@@ -126,9 +132,21 @@ export default function ServiceDetailClient() {
             <Typography variant="h2" sx={{ color: '#ffffff', fontWeight: 900, mb: 2, textShadow: '2px 2px 0px #121212' }}>
               {service.title}
             </Typography>
-            <Typography variant="h5" sx={{ color: '#ffffff', opacity: 0.95, fontWeight: 500, maxWidth: '800px', lineHeight: 1.5 }}>
+            <Typography variant="h5" sx={{ color: '#ffffff', opacity: 0.95, fontWeight: 500, maxWidth: '800px', lineHeight: 1.5, mb: 3 }}>
               {service.subtitle}
             </Typography>
+
+            {/* Quick Badges: Pricing & Timeline */}
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
+              <Chip
+                label={service.pricingHint}
+                sx={{ backgroundColor: '#F0C020', color: '#121212', fontWeight: 900, fontSize: '0.85rem', border: '2px solid #121212' }}
+              />
+              <Chip
+                label={`Timeline: ${service.typicalTimeline}`}
+                sx={{ backgroundColor: '#ffffff', color: '#121212', fontWeight: 900, fontSize: '0.85rem', border: '2px solid #121212' }}
+              />
+            </Box>
           </Box>
 
           <Grid container spacing={6}>
@@ -138,17 +156,66 @@ export default function ServiceDetailClient() {
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
                   <Box sx={{ width: 10, height: 32, backgroundColor: '#D02020' }} />
                   <Typography variant="h4" sx={{ color: '#121212', fontWeight: 900 }}>
-                    OVERVIEW
+                    EXECUTIVE OVERVIEW
                   </Typography>
                 </Box>
-                <Typography variant="body1" sx={{ fontSize: '1.2rem', lineHeight: 1.75, color: '#222222', fontWeight: 500 }}>
+                <Typography variant="body1" sx={{ fontSize: '1.2rem', lineHeight: 1.75, color: '#222222', fontWeight: 500, mb: 4 }}>
                   {service.fullDescription}
                 </Typography>
+
+                {/* Tech Stack Icons/Chips */}
+                <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#D02020', mb: 1.5, letterSpacing: '0.05em' }}>
+                  TECHNOLOGY STACK USED
+                </Typography>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                  {service.techStack.map((tech) => (
+                    <Chip
+                      key={tech}
+                      label={tech}
+                      sx={{
+                        backgroundColor: '#121212',
+                        color: '#ffffff',
+                        fontWeight: 800,
+                        fontSize: '0.8rem',
+                        border: '2px solid #121212',
+                      }}
+                    />
+                  ))}
+                </Box>
+              </Box>
+
+              {/* Target Use Cases */}
+              <Box sx={{ mb: 6 }}>
+                <Typography variant="h4" sx={{ mb: 3, color: '#121212', fontWeight: 900 }}>
+                  PRIMARY USE CASES
+                </Typography>
+                <Grid container spacing={2}>
+                  {service.useCases.map((uc, i) => (
+                    <Grid size={{ xs: 12, sm: 6 }} key={i}>
+                      <Box
+                        sx={{
+                          p: 2.5,
+                          backgroundColor: '#ffffff',
+                          border: '3px solid #121212',
+                          boxShadow: '4px 4px 0px #121212',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 1.5,
+                        }}
+                      >
+                        <CheckCircleIcon sx={{ color: '#D02020' }} />
+                        <Typography variant="body2" sx={{ fontWeight: 800, color: '#121212' }}>
+                          {uc}
+                        </Typography>
+                      </Box>
+                    </Grid>
+                  ))}
+                </Grid>
               </Box>
 
               {/* Capabilities Included */}
               <Typography variant="h4" sx={{ mb: 3, color: '#121212', fontWeight: 900 }}>
-                CAPABILITIES INCLUDED
+                KEY DELIVERABLES & CAPABILITIES
               </Typography>
               <Box component="ul" sx={{ p: 0, m: 0, listStyle: 'none' }}>
                 <Grid container spacing={3}>
@@ -186,20 +253,24 @@ export default function ServiceDetailClient() {
             <Grid size={{ xs: 12, md: 4 }}>
               <Box
                 sx={{
-                  backgroundColor: '#F0C020', // Bauhaus Yellow
+                  backgroundColor: '#F0C020',
                   border: '5px solid #121212',
                   boxShadow: '8px 8px 0px #121212',
                   p: 4,
                   position: 'sticky',
                   top: 100,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 2,
                 }}
               >
-                <Typography variant="h4" sx={{ color: '#121212', mb: 2, fontWeight: 900 }}>
+                <Typography variant="h4" sx={{ color: '#121212', fontWeight: 900 }}>
                   READY TO BUILD?
                 </Typography>
-                <Typography variant="body1" sx={{ color: '#121212', mb: 4, fontWeight: 600, lineHeight: 1.6 }}>
-                  Let&apos;s discuss your engineering requirements and turn your vision into a production-ready application.
+                <Typography variant="body1" sx={{ color: '#121212', fontWeight: 600, lineHeight: 1.6 }}>
+                  Discuss your project scope directly with our lead software architects.
                 </Typography>
+
                 <Link href="/contact" style={{ textDecoration: 'none' }}>
                   <Button
                     variant="contained"
@@ -226,6 +297,9 @@ export default function ServiceDetailClient() {
           </Grid>
         </Container>
       </Box>
+
+      <BookingModal open={bookingOpen} onClose={() => setBookingOpen(false)} />
+      <WhatsAppWidget />
       <Footer />
     </Box>
   );

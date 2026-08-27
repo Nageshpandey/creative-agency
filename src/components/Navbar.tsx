@@ -20,6 +20,8 @@ import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 
+import BookingModal from '@/components/BookingModal';
+
 const navItems = [
   { label: 'HOME', href: '/' },
   { label: 'ABOUT', href: '/about' },
@@ -29,12 +31,12 @@ const navItems = [
   { label: 'BLOGS', href: '/blogs' },
   { label: 'FAQ', href: '/faq' },
   { label: 'CONTACT', href: '/contact' },
-  { label: 'ADMIN', href: '/codemineralbase' },
 ];
 
 export default function Navbar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [bookingOpen, setBookingOpen] = useState(false);
 
   const handleDrawerToggle = () => {
     setMobileOpen(!mobileOpen);
@@ -200,6 +202,7 @@ export default function Navbar() {
           </Link>
         </Box>
       </Drawer>
+      <BookingModal open={bookingOpen} onClose={() => setBookingOpen(false)} />
     </AppBar>
   );
 }
