@@ -13,20 +13,5 @@
     "views": 1422,
     "publishedAt": "2026-08-26T12:02:17.891Z",
     "createdAt": "2026-08-26T12:02:17.891Z"
-  },
-  {
-    "id": "blog_1787748900000_101",
-    "title": "UI/UX Design in 2026: Crafting High-Converting Digital Products, Wireframes & Seamless User Journeys",
-    "slug": "ui-ux-design-in-2026-crafting-high-converting-digital-products",
-    "excerpt": "UI/UX design is the single biggest factor in user retention and conversion rates. Learn how modern atomic design systems, micro-interactions, Figma prototyping, and WCAG accessibility turn complex web applications into effortless experiences.",
-    "content": "<h1>UI/UX Design in 2026: Crafting High-Converting Digital Products</h1><p>Great software isn't just about fast code—it's about how natural it feels for a human to use.</p><p>In 2026, user experience (UX) and user interface (UI) design dictate whether a digital product succeeds or gets abandoned.</p><hr><h2>1. The Core Difference Between UI and UX</h2><p><strong>UX (User Experience)</strong> is the logic, structure, and emotional journey. It asks: <em>\"Is this product intuitive, easy to navigate, and solving the user's problem?\"</em></p><p><strong>UI (User Interface)</strong> is the visual aesthetic. It asks: <em>\"Are the typography, color contrast, micro-interactions, and visual hierarchy stunning and clear?\"</em></p><hr><h2>2. The 5 Principles of High-Converting UI/UX Design</h2><ul><li><strong>Information Hierarchy:</strong> Guiding the user's eyes to key actions without cognitive overload.</li><li><strong>Atomic Design Systems:</strong> Reusable Figma components, color tokens, and layout grids that sync perfectly with frontend code (React/Material UI).</li><li><strong>Micro-Interactions:</strong> Subtle hover states, smooth transitions, and tactile button feedback that make interfaces feel responsive and alive.</li><li><strong>Accessibility (WCAG 2.1):</strong> Ensuring high contrast ratios, screen reader support, and fluid mobile responsiveness.</li><li><strong>Figma Prototyping:</strong> Testing interactive user flows before writing a single line of code.</li></ul>",
-    "category": "UI/UX Design",
-    "coverImage": "https://images.unsplash.com/photo-1581291518633-83b4ebd1d83e?auto=format&fit=crop&w=1200&q=80",
-    "readTime": "6 min read",
-    "author": "Code Minerals Design Team",
-    "status": "Published",
-    "views": 890,
-    "publishedAt": "2026-08-27T08:00:00.000Z",
-    "createdAt": "2026-08-27T08:00:00.000Z"
   }
 ]
