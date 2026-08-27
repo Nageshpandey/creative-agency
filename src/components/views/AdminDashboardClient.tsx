@@ -99,6 +99,7 @@ const statusColors: Record<Inquiry['status'], { bg: string; color: string; borde
 
 const projectTypeOptions = [
   'All',
+  'UI/UX Design',
   'Graphic Design',
   'Web Development',
   'Mobile Application Development',
@@ -113,6 +114,7 @@ const projectTypeOptions = [
 ];
 
 const blogCategories = [
+  'UI/UX Design',
   'Engineering',
   'Graphic Design',
   'AI & Automation',
