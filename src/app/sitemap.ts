@@ -3,6 +3,15 @@ import { servicesData } from '@/data/servicesData';
 import { workData } from '@/data/workData';
 import { getBlogsFromStore } from '@/lib/blogStore';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+function parseSafeDate(dateInput?: string | Date): Date {
+  if (!dateInput) return new Date();
+  const d = new Date(dateInput);
+  return isNaN(d.getTime()) ? new Date() : d;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://www.codeminerals.com';
 
@@ -92,7 +101,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const publishedBlogs = await getBlogsFromStore({ includeDrafts: false });
     blogRoutes = publishedBlogs.map((b) => ({
       url: `${baseUrl}/blogs/${b.slug}`,
-      lastModified: new Date(b.publishedAt || b.createdAt),
+      lastModified: parseSafeDate(b.publishedAt || b.createdAt),
       changeFrequency: 'weekly',
       priority: 0.8,
     }));

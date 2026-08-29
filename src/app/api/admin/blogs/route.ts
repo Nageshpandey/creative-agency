@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import {
   getBlogsFromStore,
   addBlogToStore,
@@ -8,6 +9,19 @@ import {
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
+
+function purgeBlogCache(slug?: string) {
+  try {
+    revalidatePath('/sitemap.xml');
+    revalidatePath('/sitemap');
+    revalidatePath('/blogs');
+    if (slug) {
+      revalidatePath(`/blogs/${slug}`);
+    }
+  } catch (err) {
+    console.warn('[API/ADMIN/BLOGS] Cache revalidation warning:', err);
+  }
+}
 
 export async function GET(request: Request) {
   try {
@@ -60,6 +74,9 @@ export async function POST(request: Request) {
       status: status || 'Published',
     });
 
+    // Revalidate sitemap & blog cache
+    purgeBlogCache(createdBlog.slug);
+
     return NextResponse.json({
       success: true,
       message: 'Blog post created successfully!',
@@ -86,6 +103,7 @@ export async function PATCH(request: Request) {
     const updated = await updateBlogInStore(id, updates);
 
     if (updated) {
+      purgeBlogCache(updates.slug);
       return NextResponse.json({ success: true, message: 'Blog post updated successfully!' });
     } else {
       return NextResponse.json({ success: false, message: 'Blog post not found' }, { status: 404 });
@@ -111,6 +129,7 @@ export async function DELETE(request: Request) {
     const deleted = await deleteBlogFromStore(id);
 
     if (deleted) {
+      purgeBlogCache();
       return NextResponse.json({ success: true, message: 'Blog post deleted successfully!' });
     } else {
       return NextResponse.json({ success: false, message: 'Blog post not found' }, { status: 404 });

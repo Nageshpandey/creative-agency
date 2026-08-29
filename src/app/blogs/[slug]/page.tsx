@@ -3,6 +3,9 @@ import { getBlogBySlugFromStore } from '@/lib/blogStore';
 import BlogDetailClient from '@/components/views/BlogDetailClient';
 import StructuredData from '@/components/StructuredData';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 export async function generateMetadata({
   params,
 }: {
