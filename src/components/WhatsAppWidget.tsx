@@ -5,10 +5,14 @@ import { Box, Tooltip, Fab } from '@mui/material';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 
 export default function WhatsAppWidget() {
-  const whatsappNumber = '919876543210'; // Representative business number
+  const whatsappNumber = ''; // Removed for now
   const defaultMessage = encodeURIComponent(
     'Hi Code Minerals! I would like to inquire about building a web application / SaaS / AI project.'
   );
+
+  if (!whatsappNumber) {
+    return null;
+  }
 
   const handleClick = () => {
     window.open(`https://wa.me/${whatsappNumber}?text=${defaultMessage}`, '_blank');
