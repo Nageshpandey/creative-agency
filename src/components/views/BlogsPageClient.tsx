@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import {
   Container,
@@ -16,6 +16,9 @@ import {
   Paper,
   InputAdornment,
   CircularProgress,
+  IconButton,
+  MenuItem,
+  Collapse,
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
@@ -24,9 +27,15 @@ import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import ArticleIcon from '@mui/icons-material/Article';
 import SparklesIcon from '@mui/icons-material/AutoAwesome';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import ClearIcon from '@mui/icons-material/Clear';
+import GridViewIcon from '@mui/icons-material/GridView';
+import TuneIcon from '@mui/icons-material/Tune';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { useBauhausAnimation } from '@/hooks/useBauhausAnimation';
+import { BLOG_CATEGORIES } from '@/data/blogCategories';
 
 interface BlogArticle {
   id: string;
@@ -44,15 +53,7 @@ interface BlogArticle {
   createdAt: string;
 }
 
-const categories = [
-  'All',
-  'UI/UX Design',
-  'Engineering',
-  'Graphic Design',
-  'AI & Automation',
-  'SaaS Development',
-  'SEO & Growth',
-];
+const categories = ['All', ...BLOG_CATEGORIES];
 
 export default function BlogListingPage() {
   const { heroRef } = useBauhausAnimation();
@@ -61,6 +62,36 @@ export default function BlogListingPage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const categoryRefs = useRef<{ [key: string]: HTMLButtonElement | null }>({});
+  const [showAllGrid, setShowAllGrid] = useState<boolean>(false);
+
+  const scrollCategories = (direction: 'left' | 'right') => {
+    if (scrollRef.current) {
+      const scrollAmount = direction === 'left' ? -300 : 300;
+      scrollRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+    }
+  };
+
+  // Auto-scroll selected category chip into center of horizontal slider
+  useEffect(() => {
+    if (selectedCategory && categoryRefs.current[selectedCategory] && scrollRef.current) {
+      const selectedEl = categoryRefs.current[selectedCategory];
+      const containerEl = scrollRef.current;
+      if (selectedEl) {
+        const elLeft = selectedEl.offsetLeft;
+        const elWidth = selectedEl.offsetWidth;
+        const containerWidth = containerEl.offsetWidth;
+        const targetLeft = elLeft - containerWidth / 2 + elWidth / 2;
+
+        containerEl.scrollTo({
+          left: Math.max(0, targetLeft),
+          behavior: 'smooth',
+        });
+      }
+    }
+  }, [selectedCategory, showAllGrid]);
 
   const fetchBlogs = useCallback(async () => {
     setLoading(true);
@@ -172,18 +203,20 @@ export default function BlogListingPage() {
               </Typography>
             </Box>
 
-            {/* Search & Category Filter Control Bar */}
+            {/* Search & Category Filter Control Console */}
             <Box
               sx={{
-                p: { xs: 2.5, md: 3.5 },
+                p: { xs: 2.5, md: 3 },
                 backgroundColor: '#1E1E1E',
                 border: '4px solid #121212',
                 boxShadow: '8px 8px 0px #D02020',
+                position: 'relative',
               }}
             >
-              <Grid container spacing={3} sx={{ alignItems: 'center' }}>
+              {/* TOP BAR: Search Input + Quick Category Select + Grid View Toggle */}
+              <Grid container spacing={2} sx={{ alignItems: 'center', mb: 2.5 }}>
                 {/* Search Bar Input */}
-                <Grid size={{ xs: 12, lg: 5 }}>
+                <Grid size={{ xs: 12, md: 6, lg: 5 }}>
                   <TextField
                     fullWidth
                     placeholder="Search topics, engineering, design, or keywords..."
@@ -201,7 +234,7 @@ export default function BlogListingPage() {
                       '& .MuiInputBase-input': {
                         color: '#121212 !important',
                         fontWeight: 800,
-                        fontSize: '0.95rem',
+                        fontSize: '0.925rem',
                       },
                       '& .MuiInputBase-input::placeholder': {
                         color: '#666666 !important',
@@ -219,53 +252,264 @@ export default function BlogListingPage() {
                                 border: '2px solid #121212',
                                 p: 0.5,
                                 display: 'flex',
-                                mr: 1,
+                                mr: 0.5,
                               }}
                             >
-                              <SearchIcon sx={{ fontSize: 20 }} />
+                              <SearchIcon sx={{ fontSize: 18 }} />
                             </Box>
                           </InputAdornment>
                         ),
+                        endAdornment: search ? (
+                          <InputAdornment position="end">
+                            <IconButton
+                              size="small"
+                              onClick={() => setSearch('')}
+                              sx={{
+                                color: '#121212',
+                                backgroundColor: '#EEEEEE',
+                                border: '1px solid #121212',
+                                p: 0.3,
+                                '&:hover': { backgroundColor: '#D02020', color: '#ffffff' },
+                              }}
+                            >
+                              <ClearIcon sx={{ fontSize: 16 }} />
+                            </IconButton>
+                          </InputAdornment>
+                        ) : null,
                       },
                     }}
                   />
                 </Grid>
 
-                {/* Category Filter Pills */}
-                <Grid size={{ xs: 12, lg: 7 }}>
-                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.2, justifyContent: { xs: 'flex-start', lg: 'flex-end' } }}>
+                {/* Dropdown Quick Select + Active Category Label */}
+                <Grid size={{ xs: 12, sm: 8, md: 4, lg: 4.5 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                    <Typography
+                      variant="caption"
+                      sx={{
+                        color: '#F0C020',
+                        fontWeight: 900,
+                        letterSpacing: '0.05em',
+                        whiteSpace: 'nowrap',
+                        display: { xs: 'none', sm: 'block' },
+                      }}
+                    >
+                      FILTER TOPIC:
+                    </Typography>
+
+                    <TextField
+                      select
+                      fullWidth
+                      size="small"
+                      value={selectedCategory}
+                      onChange={(e) => setSelectedCategory(e.target.value)}
+                      sx={{
+                        '& .MuiOutlinedInput-root': {
+                          backgroundColor: '#ffffff !important',
+                          color: '#121212 !important',
+                          border: '3px solid #121212',
+                          boxShadow: '3px 3px 0px #121212',
+                          borderRadius: 0,
+                          fontWeight: 900,
+                          fontSize: '0.85rem',
+                          '& fieldset': { border: 'none' },
+                        },
+                        '& .MuiSelect-select': {
+                          color: '#121212 !important',
+                          fontWeight: 900,
+                          py: 1,
+                        },
+                        '& .MuiSelect-icon': {
+                          color: '#121212 !important',
+                        },
+                      }}
+                    >
+                      {categories.map((cat) => (
+                        <MenuItem key={cat} value={cat} sx={{ fontWeight: 800, color: '#121212' }}>
+                          {cat === 'All' ? '⚡ ALL CATEGORIES' : cat.toUpperCase()}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  </Box>
+                </Grid>
+
+                {/* View All Grid Toggle Button */}
+                <Grid size={{ xs: 12, sm: 4, md: 2, lg: 2.5 }}>
+                  <Button
+                    fullWidth
+                    onClick={() => setShowAllGrid(!showAllGrid)}
+                    startIcon={showAllGrid ? <TuneIcon /> : <GridViewIcon />}
+                    sx={{
+                      backgroundColor: showAllGrid ? '#F0C020' : '#ffffff',
+                      color: '#121212',
+                      border: '3px solid #121212',
+                      boxShadow: showAllGrid ? '3px 3px 0px #D02020' : '3px 3px 0px #F0C020',
+                      fontWeight: 900,
+                      fontSize: '0.8rem',
+                      py: 1,
+                      borderRadius: 0,
+                      whiteSpace: 'nowrap',
+                      '&:hover': {
+                        backgroundColor: '#F0C020',
+                        transform: 'translate(-2px, -2px)',
+                        boxShadow: '4px 4px 0px #121212',
+                      },
+                    }}
+                  >
+                    {showAllGrid ? 'SLIDER VIEW' : `ALL TOPICS (${categories.length - 1})`}
+                  </Button>
+                </Grid>
+              </Grid>
+
+              {/* HORIZONTAL CATEGORY SLIDER TRACK */}
+              {!showAllGrid ? (
+                <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center', pt: 1.5, borderTop: '2px dashed #444444' }}>
+                  {/* Left Scroll Arrow */}
+                  <IconButton
+                    onClick={() => scrollCategories('left')}
+                    sx={{
+                      backgroundColor: '#F0C020',
+                      color: '#121212',
+                      border: '2px solid #121212',
+                      boxShadow: '2px 2px 0px #121212',
+                      mr: 1,
+                      flexShrink: 0,
+                      borderRadius: 0,
+                      p: 0.6,
+                      '&:hover': { backgroundColor: '#ffffff', color: '#121212' },
+                    }}
+                  >
+                    <ChevronLeftIcon sx={{ fontSize: 20 }} />
+                  </IconButton>
+
+                  {/* Scrollable Chips Container */}
+                  <Box
+                    ref={scrollRef}
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1.2,
+                      overflowX: 'auto',
+                      scrollBehavior: 'smooth',
+                      py: 0.5,
+                      px: 0.5,
+                      flexGrow: 1,
+                      '&::-webkit-scrollbar': { display: 'none' },
+                      msOverflowStyle: 'none',
+                      scrollbarWidth: 'none',
+                    }}
+                  >
                     {categories.map((cat) => {
                       const isSel = selectedCategory === cat;
                       return (
                         <Button
                           key={cat}
+                          ref={(el) => {
+                            categoryRefs.current[cat] = el;
+                          }}
                           onClick={() => setSelectedCategory(cat)}
                           sx={{
                             backgroundColor: isSel ? '#D02020' : '#ffffff',
                             color: isSel ? '#ffffff' : '#121212',
                             border: '3px solid #121212',
-                            boxShadow: isSel ? '4px 4px 0px #F0C020' : '3px 3px 0px #121212',
+                            boxShadow: isSel ? '3px 3px 0px #F0C020' : '2px 2px 0px #121212',
                             fontWeight: 900,
-                            fontSize: '0.825rem',
-                            px: 2.2,
-                            py: 1,
+                            fontSize: '0.8rem',
+                            px: 2,
+                            py: 0.8,
                             borderRadius: 0,
+                            whiteSpace: 'nowrap',
+                            flexShrink: 0,
                             transition: 'all 0.15s ease',
                             '&:hover': {
                               backgroundColor: isSel ? '#D02020' : '#F0C020',
-                              color: '#121212',
+                              color: isSel ? '#ffffff' : '#121212',
                               transform: 'translate(-2px, -2px)',
-                              boxShadow: '5px 5px 0px #121212',
+                              boxShadow: '4px 4px 0px #121212',
                             },
                           }}
                         >
-                          {cat}
+                          {cat === 'All' ? '⚡ ALL' : cat}
                         </Button>
                       );
                     })}
                   </Box>
-                </Grid>
-              </Grid>
+
+                  {/* Right Scroll Arrow */}
+                  <IconButton
+                    onClick={() => scrollCategories('right')}
+                    sx={{
+                      backgroundColor: '#F0C020',
+                      color: '#121212',
+                      border: '2px solid #121212',
+                      boxShadow: '2px 2px 0px #121212',
+                      ml: 1,
+                      flexShrink: 0,
+                      borderRadius: 0,
+                      p: 0.6,
+                      '&:hover': { backgroundColor: '#ffffff', color: '#121212' },
+                    }}
+                  >
+                    <ChevronRightIcon sx={{ fontSize: 20 }} />
+                  </IconButton>
+                </Box>
+              ) : (
+                /* EXPANDABLE FULL CATEGORY GRID VIEW */
+                <Collapse in={showAllGrid}>
+                  <Box
+                    sx={{
+                      pt: 2.5,
+                      pb: 1,
+                      borderTop: '2px dashed #F0C020',
+                    }}
+                  >
+                    <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 900, mb: 1.5, display: 'block', letterSpacing: '0.08em' }}>
+                      EXPLORE ALL {categories.length - 1} EXPERTISE TOPICS:
+                    </Typography>
+
+                    <Grid container spacing={1.2}>
+                      {categories.map((cat) => {
+                        const isSel = selectedCategory === cat;
+                        return (
+                          <Grid key={cat} size={{ xs: 6, sm: 4, md: 3, lg: 2.4 }}>
+                            <Button
+                              fullWidth
+                              onClick={() => {
+                                setSelectedCategory(cat);
+                                setShowAllGrid(false);
+                              }}
+                              sx={{
+                                backgroundColor: isSel ? '#D02020' : '#2A2A2A',
+                                color: '#ffffff',
+                                border: isSel ? '3px solid #F0C020' : '2px solid #444444',
+                                boxShadow: isSel ? '3px 3px 0px #F0C020' : 'none',
+                                fontWeight: 800,
+                                fontSize: '0.78rem',
+                                py: 1,
+                                px: 1.5,
+                                borderRadius: 0,
+                                justifyContent: 'flex-start',
+                                textAlign: 'left',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                                transition: 'all 0.15s ease',
+                                '&:hover': {
+                                  backgroundColor: isSel ? '#D02020' : '#F0C020',
+                                  color: '#121212',
+                                  borderColor: '#121212',
+                                },
+                              }}
+                            >
+                              {cat === 'All' ? '⚡ ALL TOPICS' : cat}
+                            </Button>
+                          </Grid>
+                        );
+                      })}
+                    </Grid>
+                  </Box>
+                </Collapse>
+              )}
             </Box>
           </Container>
         </Box>

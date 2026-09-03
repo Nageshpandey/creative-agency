@@ -52,6 +52,7 @@ import UnpublishedIcon from '@mui/icons-material/Unpublished';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import RichTextEditor from '@/components/RichTextEditor';
+import { BLOG_CATEGORIES } from '@/data/blogCategories';
 
 interface Inquiry {
   id: string;
@@ -113,15 +114,7 @@ const projectTypeOptions = [
   'Other',
 ];
 
-const blogCategories = [
-  'UI/UX Design',
-  'Engineering',
-  'Graphic Design',
-  'AI & Automation',
-  'SaaS Development',
-  'SEO & Growth',
-  'Tutorials',
-];
+const blogCategories = [...BLOG_CATEGORIES];
 
 export default function AdminDashboardPage() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
@@ -165,7 +158,17 @@ export default function AdminDashboardPage() {
   // Blog Editor Modal State
   const [editorOpen, setEditorOpen] = useState<boolean>(false);
   const [editingBlogId, setEditingBlogId] = useState<string | null>(null); // null = create new
-  const [blogFormData, setBlogFormData] = useState({
+  const [blogFormData, setBlogFormData] = useState<{
+    title: string;
+    slug: string;
+    category: string;
+    coverImage: string;
+    excerpt: string;
+    content: string;
+    readTime: string;
+    author: string;
+    status: 'Draft' | 'Published';
+  }>({
     title: '',
     slug: '',
     category: blogCategories[0],
@@ -174,7 +177,7 @@ export default function AdminDashboardPage() {
     content: '',
     readTime: '5 min read',
     author: 'Code Minerals Team',
-    status: 'Published' as 'Draft' | 'Published',
+    status: 'Published',
   });
   const [editorTab, setEditorTab] = useState<'write' | 'preview'>('write');
   const [savingBlog, setSavingBlog] = useState<boolean>(false);
