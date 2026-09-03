@@ -584,7 +584,9 @@ export default function BlogListingPage() {
                                 width: '100%',
                                 height: '100%',
                                 maxHeight: { md: 460 },
-                                objectFit: 'cover',
+                                objectFit: 'contain',
+                                objectPosition: 'center',
+                                backgroundColor: '#FAF8F5',
                                 borderRight: { md: '5px solid #121212' },
                                 borderBottom: { xs: '5px solid #121212', md: 'none' },
                               }}
@@ -751,7 +753,9 @@ export default function BlogListingPage() {
                                 left: 0,
                                 width: '100%',
                                 height: '100%',
-                                objectFit: 'cover',
+                                objectFit: 'contain',
+                                objectPosition: 'center',
+                                backgroundColor: '#FAF8F5',
                               }}
                             />
                           </Box>

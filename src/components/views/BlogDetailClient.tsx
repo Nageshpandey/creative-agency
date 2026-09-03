@@ -442,7 +442,7 @@ export default function BlogDetailClient() {
                     overflow: 'hidden',
                   }}
                 >
-                  <CardMedia component="img" image={blog.coverImage} alt={`Featured cover illustration for blog article: ${blog.title} - ${blog.category}`} sx={{ maxHeight: 480, objectFit: 'cover' }} />
+                  <CardMedia component="img" image={blog.coverImage} alt={`Featured cover illustration for blog article: ${blog.title} - ${blog.category}`} sx={{ maxHeight: 520, width: '100%', objectFit: 'contain', objectPosition: 'center', backgroundColor: '#FAF8F5' }} />
                 </Paper>
               )}
 
@@ -869,7 +869,7 @@ export default function BlogDetailClient() {
                           height="180"
                           image={rel.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80'}
                           alt={`Thumbnail image for related blog post: ${rel.title} - ${rel.category}`}
-                          sx={{ borderBottom: '3px solid #121212', objectFit: 'cover' }}
+                          sx={{ borderBottom: '3px solid #121212', objectFit: 'contain', objectPosition: 'center', backgroundColor: '#FAF8F5' }}
                         />
                         <CardContent sx={{ flexGrow: 1, p: 3, display: 'flex', flexDirection: 'column' }}>
                           <Chip
