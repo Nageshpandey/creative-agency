@@ -32,6 +32,11 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import ClearIcon from '@mui/icons-material/Clear';
 import GridViewIcon from '@mui/icons-material/GridView';
 import TuneIcon from '@mui/icons-material/Tune';
+import CodeIcon from '@mui/icons-material/Code';
+import TerminalIcon from '@mui/icons-material/Terminal';
+import MemoryIcon from '@mui/icons-material/Memory';
+import CloudIcon from '@mui/icons-material/CloudQueue';
+import SecurityIcon from '@mui/icons-material/Security';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { useBauhausAnimation } from '@/hooks/useBauhausAnimation';
@@ -575,27 +580,119 @@ export default function BlogListingPage() {
                       <Grid container spacing={0}>
                         {/* Image Column */}
                         <Grid size={{ xs: 12, md: 6.5 }}>
-                          <Box sx={{ position: 'relative', height: '100%', minHeight: { xs: 260, md: 420 } }}>
+                          <Box
+                            sx={{
+                              position: 'relative',
+                              height: '100%',
+                              minHeight: { xs: 280, md: 440 },
+                              backgroundColor: '#0E131F',
+                              overflow: 'hidden',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              borderRight: { md: '5px solid #121212' },
+                              borderBottom: { xs: '5px solid #121212', md: 'none' },
+                            }}
+                          >
+                            {/* 1. Ambient Blurred Image Layer (Fills side margins seamlessly) */}
+                            <Box
+                              sx={{
+                                position: 'absolute',
+                                inset: -20,
+                                backgroundImage: `url(${featuredArticle.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80'})`,
+                                backgroundSize: 'cover',
+                                backgroundPosition: 'center',
+                                filter: 'blur(30px) brightness(0.4) saturate(1.5)',
+                                transform: 'scale(1.2)',
+                                opacity: 0.85,
+                              }}
+                            />
+
+                            {/* 2. Cyber Tech Grid Pattern Overlay */}
+                            <Box
+                              sx={{
+                                position: 'absolute',
+                                inset: 0,
+                                backgroundImage: 'radial-gradient(rgba(240, 192, 32, 0.2) 1px, transparent 1px)',
+                                backgroundSize: '20px 20px',
+                                opacity: 0.4,
+                                pointerEvents: 'none',
+                              }}
+                            />
+
+                            {/* 3. Left Margin Floating Tech Badges */}
+                            <Box
+                              sx={{
+                                position: 'absolute',
+                                top: 0,
+                                bottom: 0,
+                                left: 14,
+                                display: { xs: 'none', sm: 'flex' },
+                                flexDirection: 'column',
+                                justifyContent: 'space-around',
+                                zIndex: 2,
+                                pointerEvents: 'none',
+                              }}
+                            >
+                              <Box sx={{ backgroundColor: 'rgba(18, 18, 18, 0.75)', border: '2px solid #F0C020', boxShadow: '2px 2px 0px #121212', borderRadius: 0, p: 0.7, color: '#F0C020', display: 'flex' }}>
+                                <CodeIcon sx={{ fontSize: 18 }} />
+                              </Box>
+                              <Box sx={{ backgroundColor: 'rgba(18, 18, 18, 0.75)', border: '2px solid #00E676', boxShadow: '2px 2px 0px #121212', borderRadius: 0, p: 0.7, color: '#00E676', display: 'flex' }}>
+                                <TerminalIcon sx={{ fontSize: 18 }} />
+                              </Box>
+                              <Box sx={{ backgroundColor: 'rgba(18, 18, 18, 0.75)', border: '2px solid #60A5FA', boxShadow: '2px 2px 0px #121212', borderRadius: 0, p: 0.7, color: '#60A5FA', display: 'flex' }}>
+                                <MemoryIcon sx={{ fontSize: 18 }} />
+                              </Box>
+                            </Box>
+
+                            {/* 4. Right Margin Floating Tech Badges */}
+                            <Box
+                              sx={{
+                                position: 'absolute',
+                                top: 0,
+                                bottom: 0,
+                                right: 14,
+                                display: { xs: 'none', sm: 'flex' },
+                                flexDirection: 'column',
+                                justifyContent: 'space-around',
+                                zIndex: 2,
+                                pointerEvents: 'none',
+                              }}
+                            >
+                              <Box sx={{ backgroundColor: 'rgba(18, 18, 18, 0.75)', border: '2px solid #F0C020', boxShadow: '2px 2px 0px #121212', borderRadius: 0, p: 0.7, color: '#F0C020', display: 'flex' }}>
+                                <SparklesIcon sx={{ fontSize: 18 }} />
+                              </Box>
+                              <Box sx={{ backgroundColor: 'rgba(18, 18, 18, 0.75)', border: '2px solid #60A5FA', boxShadow: '2px 2px 0px #121212', borderRadius: 0, p: 0.7, color: '#60A5FA', display: 'flex' }}>
+                                <CloudIcon sx={{ fontSize: 18 }} />
+                              </Box>
+                              <Box sx={{ backgroundColor: 'rgba(18, 18, 18, 0.75)', border: '2px solid #FF5252', boxShadow: '2px 2px 0px #121212', borderRadius: 0, p: 0.7, color: '#FF5252', display: 'flex' }}>
+                                <SecurityIcon sx={{ fontSize: 18 }} />
+                              </Box>
+                            </Box>
+
+                            {/* 5. Main Image */}
                             <CardMedia
                               component="img"
                               image={featuredArticle.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80'}
                               alt={`Cover image for featured article: ${featuredArticle.title} - ${featuredArticle.category}`}
                               sx={{
+                                position: 'relative',
+                                zIndex: 1,
                                 width: '100%',
                                 height: '100%',
                                 maxHeight: { md: 460 },
                                 objectFit: 'contain',
                                 objectPosition: 'center',
-                                backgroundColor: '#FAF8F5',
-                                borderRight: { md: '5px solid #121212' },
-                                borderBottom: { xs: '5px solid #121212', md: 'none' },
                               }}
                             />
+
+                            {/* 6. Featured Tag Badge */}
                             <Box
                               sx={{
                                 position: 'absolute',
                                 top: 16,
                                 left: 16,
+                                zIndex: 3,
                                 backgroundColor: '#D02020',
                                 color: '#ffffff',
                                 border: '2px solid #121212',
@@ -741,8 +838,79 @@ export default function BlogListingPage() {
                             },
                           }}
                         >
-                          {/* Fixed Aspect Ratio Cover Image */}
-                          <Box sx={{ position: 'relative', width: '100%', pt: '56.25%' /* 16:9 Aspect Ratio */, borderBottom: '4px solid #121212', overflow: 'hidden' }}>
+                          {/* Fixed Aspect Ratio Cover Image with Ambient Tech Glow & Side Badges */}
+                          <Box
+                            sx={{
+                              position: 'relative',
+                              width: '100%',
+                              pt: '56.25%', /* 16:9 Aspect Ratio */
+                              borderBottom: '4px solid #121212',
+                              overflow: 'hidden',
+                              backgroundColor: '#0E131F',
+                            }}
+                          >
+                            {/* 1. Ambient Blurred Background Layer (Fills side margins seamlessly) */}
+                            <Box
+                              sx={{
+                                position: 'absolute',
+                                inset: -15,
+                                backgroundImage: `url(${article.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80'})`,
+                                backgroundSize: 'cover',
+                                backgroundPosition: 'center',
+                                filter: 'blur(25px) brightness(0.45) saturate(1.4)',
+                                transform: 'scale(1.2)',
+                                opacity: 0.85,
+                              }}
+                            />
+
+                            {/* 2. Cyber Tech Grid Pattern Overlay */}
+                            <Box
+                              sx={{
+                                position: 'absolute',
+                                inset: 0,
+                                backgroundImage: 'radial-gradient(rgba(240, 192, 32, 0.2) 1px, transparent 1px)',
+                                backgroundSize: '16px 16px',
+                                opacity: 0.35,
+                                pointerEvents: 'none',
+                              }}
+                            />
+
+                            {/* 3. Floating Left & Right Tech Icons in Side Margins */}
+                            <Box
+                              sx={{
+                                position: 'absolute',
+                                top: 10,
+                                left: 10,
+                                zIndex: 2,
+                                backgroundColor: 'rgba(18, 18, 18, 0.75)',
+                                border: '1px solid #F0C020',
+                                p: 0.4,
+                                color: '#F0C020',
+                                display: 'flex',
+                                pointerEvents: 'none',
+                              }}
+                            >
+                              <CodeIcon sx={{ fontSize: 14 }} />
+                            </Box>
+
+                            <Box
+                              sx={{
+                                position: 'absolute',
+                                bottom: 10,
+                                right: 10,
+                                zIndex: 2,
+                                backgroundColor: 'rgba(18, 18, 18, 0.75)',
+                                border: '1px solid #60A5FA',
+                                p: 0.4,
+                                color: '#60A5FA',
+                                display: 'flex',
+                                pointerEvents: 'none',
+                              }}
+                            >
+                              <TerminalIcon sx={{ fontSize: 14 }} />
+                            </Box>
+
+                            {/* 4. Main Contained Image (100% full & uncropped) */}
                             <CardMedia
                               component="img"
                               image={article.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80'}
@@ -755,7 +923,7 @@ export default function BlogListingPage() {
                                 height: '100%',
                                 objectFit: 'contain',
                                 objectPosition: 'center',
-                                backgroundColor: '#FAF8F5',
+                                zIndex: 1,
                               }}
                             />
                           </Box>

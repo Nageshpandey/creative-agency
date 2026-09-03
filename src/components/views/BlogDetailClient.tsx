@@ -32,6 +32,12 @@ import TwitterIcon from '@mui/icons-material/Twitter';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import FacebookIcon from '@mui/icons-material/Facebook';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import CodeIcon from '@mui/icons-material/Code';
+import TerminalIcon from '@mui/icons-material/Terminal';
+import MemoryIcon from '@mui/icons-material/Memory';
+import CloudIcon from '@mui/icons-material/CloudQueue';
+import SecurityIcon from '@mui/icons-material/Security';
+import SparklesIcon from '@mui/icons-material/AutoAwesome';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import StructuredData from '@/components/StructuredData';
@@ -440,9 +446,104 @@ export default function BlogDetailClient() {
                     boxShadow: '10px 10px 0px #121212',
                     mb: 6,
                     overflow: 'hidden',
+                    position: 'relative',
+                    backgroundColor: '#0E131F',
+                    minHeight: { xs: 280, md: 440 },
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
                   }}
                 >
-                  <CardMedia component="img" image={blog.coverImage} alt={`Featured cover illustration for blog article: ${blog.title} - ${blog.category}`} sx={{ maxHeight: 520, width: '100%', objectFit: 'contain', objectPosition: 'center', backgroundColor: '#FAF8F5' }} />
+                  {/* 1. Ambient Blurred Image Layer (Fills side margins seamlessly) */}
+                  <Box
+                    sx={{
+                      position: 'absolute',
+                      inset: -20,
+                      backgroundImage: `url(${blog.coverImage})`,
+                      backgroundSize: 'cover',
+                      backgroundPosition: 'center',
+                      filter: 'blur(30px) brightness(0.45) saturate(1.5)',
+                      transform: 'scale(1.2)',
+                      opacity: 0.85,
+                    }}
+                  />
+
+                  {/* 2. Cyber Tech Grid Pattern Overlay */}
+                  <Box
+                    sx={{
+                      position: 'absolute',
+                      inset: 0,
+                      backgroundImage: 'radial-gradient(rgba(240, 192, 32, 0.2) 1px, transparent 1px)',
+                      backgroundSize: '20px 20px',
+                      opacity: 0.4,
+                      pointerEvents: 'none',
+                    }}
+                  />
+
+                  {/* 3. Left Margin Floating Tech Badges */}
+                  <Box
+                    sx={{
+                      position: 'absolute',
+                      top: 0,
+                      bottom: 0,
+                      left: 16,
+                      display: { xs: 'none', sm: 'flex' },
+                      flexDirection: 'column',
+                      justifyContent: 'space-around',
+                      zIndex: 2,
+                      pointerEvents: 'none',
+                    }}
+                  >
+                    <Box sx={{ backgroundColor: 'rgba(18, 18, 18, 0.75)', border: '2px solid #F0C020', boxShadow: '2px 2px 0px #121212', borderRadius: 0, p: 0.7, color: '#F0C020', display: 'flex' }}>
+                      <CodeIcon sx={{ fontSize: 20 }} />
+                    </Box>
+                    <Box sx={{ backgroundColor: 'rgba(18, 18, 18, 0.75)', border: '2px solid #00E676', boxShadow: '2px 2px 0px #121212', borderRadius: 0, p: 0.7, color: '#00E676', display: 'flex' }}>
+                      <TerminalIcon sx={{ fontSize: 20 }} />
+                    </Box>
+                    <Box sx={{ backgroundColor: 'rgba(18, 18, 18, 0.75)', border: '2px solid #60A5FA', boxShadow: '2px 2px 0px #121212', borderRadius: 0, p: 0.7, color: '#60A5FA', display: 'flex' }}>
+                      <MemoryIcon sx={{ fontSize: 20 }} />
+                    </Box>
+                  </Box>
+
+                  {/* 4. Right Margin Floating Tech Badges */}
+                  <Box
+                    sx={{
+                      position: 'absolute',
+                      top: 0,
+                      bottom: 0,
+                      right: 16,
+                      display: { xs: 'none', sm: 'flex' },
+                      flexDirection: 'column',
+                      justifyContent: 'space-around',
+                      zIndex: 2,
+                      pointerEvents: 'none',
+                    }}
+                  >
+                    <Box sx={{ backgroundColor: 'rgba(18, 18, 18, 0.75)', border: '2px solid #F0C020', boxShadow: '2px 2px 0px #121212', borderRadius: 0, p: 0.7, color: '#F0C020', display: 'flex' }}>
+                      <SparklesIcon sx={{ fontSize: 20 }} />
+                    </Box>
+                    <Box sx={{ backgroundColor: 'rgba(18, 18, 18, 0.75)', border: '2px solid #60A5FA', boxShadow: '2px 2px 0px #121212', borderRadius: 0, p: 0.7, color: '#60A5FA', display: 'flex' }}>
+                      <CloudIcon sx={{ fontSize: 20 }} />
+                    </Box>
+                    <Box sx={{ backgroundColor: 'rgba(18, 18, 18, 0.75)', border: '2px solid #FF5252', boxShadow: '2px 2px 0px #121212', borderRadius: 0, p: 0.7, color: '#FF5252', display: 'flex' }}>
+                      <SecurityIcon sx={{ fontSize: 20 }} />
+                    </Box>
+                  </Box>
+
+                  {/* 5. Main Image (Uncropped, High Quality Contained) */}
+                  <CardMedia
+                    component="img"
+                    image={blog.coverImage}
+                    alt={`Featured cover illustration for blog article: ${blog.title} - ${blog.category}`}
+                    sx={{
+                      position: 'relative',
+                      zIndex: 1,
+                      maxHeight: 520,
+                      width: '100%',
+                      objectFit: 'contain',
+                      objectPosition: 'center',
+                    }}
+                  />
                 </Paper>
               )}
 
@@ -864,13 +965,29 @@ export default function BlogDetailClient() {
                           },
                         }}
                       >
-                        <CardMedia
-                          component="img"
-                          height="180"
-                          image={rel.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80'}
-                          alt={`Thumbnail image for related blog post: ${rel.title} - ${rel.category}`}
-                          sx={{ borderBottom: '3px solid #121212', objectFit: 'contain', objectPosition: 'center', backgroundColor: '#FAF8F5' }}
-                        />
+                        <Box sx={{ position: 'relative', width: '100%', height: 180, borderBottom: '3px solid #121212', overflow: 'hidden', backgroundColor: '#0E131F' }}>
+                          <Box
+                            sx={{
+                              position: 'absolute',
+                              inset: -10,
+                              backgroundImage: `url(${rel.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80'})`,
+                              backgroundSize: 'cover',
+                              backgroundPosition: 'center',
+                              filter: 'blur(20px) brightness(0.45)',
+                              transform: 'scale(1.15)',
+                              opacity: 0.85,
+                            }}
+                          />
+                          <Box sx={{ position: 'absolute', top: 8, left: 8, zIndex: 2, color: '#F0C020', opacity: 0.7, display: 'flex' }}>
+                            <CodeIcon sx={{ fontSize: 14 }} />
+                          </Box>
+                          <CardMedia
+                            component="img"
+                            image={rel.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80'}
+                            alt={`Thumbnail image for related blog post: ${rel.title} - ${rel.category}`}
+                            sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center', zIndex: 1 }}
+                          />
+                        </Box>
                         <CardContent sx={{ flexGrow: 1, p: 3, display: 'flex', flexDirection: 'column' }}>
                           <Chip
                             label={rel.category}
