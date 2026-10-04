@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getBlogsFromStore } from '@/lib/blogStore';
 import BlogsPageClient from '@/components/views/BlogsPageClient';
 
 export const dynamic = 'force-dynamic';
@@ -36,6 +37,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function BlogsPage() {
-  return <BlogsPageClient />;
+export default async function BlogsPage() {
+  const initialBlogs = await getBlogsFromStore({ includeDrafts: false });
+  return <BlogsPageClient initialBlogs={initialBlogs} />;
 }
+

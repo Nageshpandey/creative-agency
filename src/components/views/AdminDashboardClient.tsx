@@ -138,6 +138,7 @@ export default function AdminDashboardPage() {
   const [loadingInquiries, setLoadingInquiries] = useState<boolean>(true);
 
   // Inquiry Filters
+  const [searchInquiriesQuery, setSearchInquiriesQuery] = useState<string>('');
   const [searchInquiries, setSearchInquiries] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<string>('All');
   const [projectFilter, setProjectFilter] = useState<string>('All');
@@ -151,9 +152,26 @@ export default function AdminDashboardPage() {
   // Blogs State
   const [blogs, setBlogs] = useState<BlogArticle[]>([]);
   const [loadingBlogs, setLoadingBlogs] = useState<boolean>(false);
+  const [searchBlogsQuery, setSearchBlogsQuery] = useState<string>('');
   const [searchBlogs, setSearchBlogs] = useState<string>('');
   const [blogCategoryFilter, setBlogCategoryFilter] = useState<string>('All');
   const [blogStatusFilter, setBlogStatusFilter] = useState<string>('All');
+
+  // Debounce inquiry search typing
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setSearchInquiries(searchInquiriesQuery);
+    }, 300);
+    return () => clearTimeout(handler);
+  }, [searchInquiriesQuery]);
+
+  // Debounce blog search typing
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setSearchBlogs(searchBlogsQuery);
+    }, 300);
+    return () => clearTimeout(handler);
+  }, [searchBlogsQuery]);
 
   // Blog Editor Modal State
   const [editorOpen, setEditorOpen] = useState<boolean>(false);
@@ -202,7 +220,9 @@ export default function AdminDashboardPage() {
 
   // Fetch inquiries
   const fetchInquiries = useCallback(async () => {
-    setLoadingInquiries(true);
+    if (inquiries.length === 0) {
+      setLoadingInquiries(true);
+    }
     try {
       const params = new URLSearchParams();
       if (searchInquiries) params.append('search', searchInquiries);
@@ -228,11 +248,13 @@ export default function AdminDashboardPage() {
     } finally {
       setLoadingInquiries(false);
     }
-  }, [searchInquiries, statusFilter, projectFilter]);
+  }, [searchInquiries, statusFilter, projectFilter, inquiries.length]);
 
   // Fetch blogs
   const fetchBlogs = useCallback(async () => {
-    setLoadingBlogs(true);
+    if (blogs.length === 0) {
+      setLoadingBlogs(true);
+    }
     try {
       const params = new URLSearchParams();
       if (searchBlogs) params.append('search', searchBlogs);
@@ -254,7 +276,7 @@ export default function AdminDashboardPage() {
     } finally {
       setLoadingBlogs(false);
     }
-  }, [searchBlogs, blogCategoryFilter, blogStatusFilter]);
+  }, [searchBlogs, blogCategoryFilter, blogStatusFilter, blogs.length]);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -913,8 +935,8 @@ export default function AdminDashboardPage() {
                   <TextField
                     fullWidth
                     placeholder="Search name, email, company, or message..."
-                    value={searchInquiries}
-                    onChange={(e) => setSearchInquiries(e.target.value)}
+                    value={searchInquiriesQuery}
+                    onChange={(e) => setSearchInquiriesQuery(e.target.value)}
                     sx={{
                       '& .MuiOutlinedInput-root': {
                         backgroundColor: '#121212 !important',
@@ -1205,8 +1227,8 @@ export default function AdminDashboardPage() {
                   <TextField
                     fullWidth
                     placeholder="Search blog title, content, or excerpt..."
-                    value={searchBlogs}
-                    onChange={(e) => setSearchBlogs(e.target.value)}
+                    value={searchBlogsQuery}
+                    onChange={(e) => setSearchBlogsQuery(e.target.value)}
                     sx={{
                       '& .MuiOutlinedInput-root': {
                         backgroundColor: '#121212 !important',

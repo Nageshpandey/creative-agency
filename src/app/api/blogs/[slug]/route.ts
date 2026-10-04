@@ -21,9 +21,10 @@ export async function GET(
       return NextResponse.json({ success: false, message: 'Blog article not found' }, { status: 404 });
     }
 
-    // Increment view count
-    const updatedViews = await incrementBlogViewsInStore(slug);
-    blog.views = updatedViews;
+    // Increment view count in background without blocking response
+    incrementBlogViewsInStore(slug).catch((err) =>
+      console.warn('[API/BLOGS/SLUG] View count increment error:', err)
+    );
 
     return NextResponse.json({
       success: true,

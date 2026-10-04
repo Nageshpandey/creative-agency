@@ -60,17 +60,26 @@ interface BlogArticle {
 
 const categories = ['All', ...BLOG_CATEGORIES];
 
-export default function BlogListingPage() {
+export default function BlogListingPage({ initialBlogs }: { initialBlogs?: BlogArticle[] }) {
   const { heroRef } = useBauhausAnimation();
 
-  const [blogs, setBlogs] = useState<BlogArticle[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [blogs, setBlogs] = useState<BlogArticle[]>(initialBlogs || []);
+  const [loading, setLoading] = useState<boolean>(!initialBlogs || initialBlogs.length === 0);
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [search, setSearch] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const categoryRefs = useRef<{ [key: string]: HTMLButtonElement | null }>({});
   const [showAllGrid, setShowAllGrid] = useState<boolean>(false);
+
+  // Debounce search input typing to avoid hammering the API on every single keystroke
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setSearch(searchQuery);
+    }, 300);
+    return () => clearTimeout(handler);
+  }, [searchQuery]);
 
   const scrollCategories = (direction: 'left' | 'right') => {
     if (scrollRef.current) {
@@ -99,7 +108,10 @@ export default function BlogListingPage() {
   }, [selectedCategory, showAllGrid]);
 
   const fetchBlogs = useCallback(async () => {
-    setLoading(true);
+    // Only show full-screen spinner if we have no blogs to show yet
+    if (blogs.length === 0) {
+      setLoading(true);
+    }
     try {
       const params = new URLSearchParams();
       if (search) params.append('search', search);
@@ -225,8 +237,8 @@ export default function BlogListingPage() {
                   <TextField
                     fullWidth
                     placeholder="Search topics, engineering, design, or keywords..."
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
                       '& .MuiOutlinedInput-root': {
                         backgroundColor: '#ffffff !important',
@@ -264,11 +276,14 @@ export default function BlogListingPage() {
                             </Box>
                           </InputAdornment>
                         ),
-                        endAdornment: search ? (
+                        endAdornment: searchQuery ? (
                           <InputAdornment position="end">
                             <IconButton
                               size="small"
-                              onClick={() => setSearch('')}
+                              onClick={() => {
+                                setSearchQuery('');
+                                setSearch('');
+                              }}
                               sx={{
                                 color: '#121212',
                                 backgroundColor: '#EEEEEE',

@@ -16,10 +16,28 @@ export async function GET(request: Request) {
     const projectType = searchParams.get('projectType') || undefined;
     const status = searchParams.get('status') || undefined;
 
-    const inquiries = await getInquiriesFromStore({ search, projectType, status });
-
-    // Calculate summary statistics
     const allInquiries = await getInquiriesFromStore();
+
+    // Filter inquiries if filters provided
+    let inquiries = allInquiries;
+    if (search) {
+      const s = search.toLowerCase();
+      inquiries = inquiries.filter(
+        (item) =>
+          item.name.toLowerCase().includes(s) ||
+          item.email.toLowerCase().includes(s) ||
+          (item.company && item.company.toLowerCase().includes(s)) ||
+          item.message.toLowerCase().includes(s)
+      );
+    }
+    if (projectType && projectType !== 'All') {
+      inquiries = inquiries.filter((item) => item.projectType === projectType);
+    }
+    if (status && status !== 'All') {
+      inquiries = inquiries.filter((item) => item.status === status);
+    }
+
+    // Calculate summary statistics from allInquiries in memory
     const stats = {
       total: allInquiries.length,
       newCount: allInquiries.filter((i) => i.status === 'New').length,

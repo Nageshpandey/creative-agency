@@ -5,16 +5,6 @@ export const metadata: Metadata = {
   title: 'SaaS Development Agency | Next.js 16 + Node.js + AI Solutions | Code Minerals',
   description:
     'Code Minerals is a premier full-stack software development agency engineering scalable Next.js 16 web applications, multi-tenant SaaS platforms, custom AI systems, and native mobile apps.',
-  keywords: [
-    'SaaS Development Agency',
-    'Next.js 16 Agency',
-    'Custom AI Development',
-    'Node.js Fullstack Engineering',
-    'Stripe SaaS Billing Integration',
-    'Android App Development Kotlin',
-    'Code Minerals',
-    'Generative Engine Optimization GEO',
-  ],
   alternates: {
     canonical: 'https://www.codeminerals.com',
   },

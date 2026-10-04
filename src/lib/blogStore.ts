@@ -55,6 +55,26 @@ export function generateSlug(title: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
+export function autoInjectAltTags(content: string, title: string, category?: string): string {
+  if (!content) return content;
+  const cleanTitle = title.replace(/"/g, '&quot;').trim();
+  const cleanCategory = (category || 'Engineering').replace(/"/g, '&quot;').trim();
+
+  // 1. Replace <img> tags missing alt attribute
+  let processed = content.replace(
+    /<img\s+(?![^>]*\balt=)([^>]*)\/?>/gi,
+    `<img alt="Visual representation for ${cleanTitle} - ${cleanCategory}" $1 />`
+  );
+
+  // 2. Replace empty alt="" or alt='' with title-based descriptive alt
+  processed = processed.replace(
+    /<img([^>]*)\balt=["']\s*["']([^>]*)\/?>/gi,
+    `<img$1 alt="Technical illustration for ${cleanTitle} - ${cleanCategory}"$2 />`
+  );
+
+  return processed;
+}
+
 export async function addBlogToStore(data: {
   title: string;
   slug?: string;
@@ -68,13 +88,14 @@ export async function addBlogToStore(data: {
 }): Promise<BlogItem> {
   const finalSlug = data.slug && data.slug.trim() ? generateSlug(data.slug) : generateSlug(data.title);
   const now = new Date().toISOString();
+  const processedContent = autoInjectAltTags(data.content, data.title, data.category);
 
   const newItem: BlogItem = {
     id: `blog_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
     title: data.title.trim(),
     slug: finalSlug,
     excerpt: data.excerpt.trim(),
-    content: data.content,
+    content: processedContent,
     category: data.category || 'Engineering',
     coverImage: data.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80',
     readTime: data.readTime || '5 min read',
@@ -124,31 +145,40 @@ export async function getBlogsFromStore(filters?: {
   let dbList: BlogItem[] = [];
 
   try {
-    const db = await connectToDatabase();
-    if (db) {
+    const fetchDbBlogsPromise = async (): Promise<BlogItem[]> => {
+      const db = await connectToDatabase();
+      if (!db) return [];
       const query: Record<string, unknown> = {};
       if (!filters?.includeDrafts) {
         query.status = 'Published';
       }
       const dbDocs = await BlogPost.find(query).sort({ publishedAt: -1 }).lean();
-      if (dbDocs && dbDocs.length > 0) {
-        dbList = dbDocs.map((doc: Record<string, unknown>) => ({
-          id: String(doc._id),
-          title: String(doc.title || ''),
-          slug: String(doc.slug || ''),
-          excerpt: String(doc.excerpt || ''),
-          content: String(doc.content || ''),
-          category: String(doc.category || 'Engineering'),
-          coverImage: String(doc.coverImage || ''),
-          readTime: String(doc.readTime || '5 min read'),
-          author: String(doc.author || 'Code Minerals Team'),
-          status: (doc.status as BlogItem['status']) || 'Published',
-          views: Number(doc.views || 0),
-          publishedAt: doc.publishedAt ? new Date(doc.publishedAt as string | Date).toISOString() : new Date().toISOString(),
-          createdAt: doc.createdAt ? new Date(doc.createdAt as string | Date).toISOString() : new Date().toISOString(),
-        }));
-      }
-    }
+      if (!dbDocs || dbDocs.length === 0) return [];
+      return dbDocs.map((doc: Record<string, unknown>) => ({
+        id: String(doc._id),
+        title: String(doc.title || ''),
+        slug: String(doc.slug || ''),
+        excerpt: String(doc.excerpt || ''),
+        content: String(doc.content || ''),
+        category: String(doc.category || 'Engineering'),
+        coverImage: String(doc.coverImage || ''),
+        readTime: String(doc.readTime || '5 min read'),
+        author: String(doc.author || 'Code Minerals Team'),
+        status: (doc.status as BlogItem['status']) || 'Published',
+        views: Number(doc.views || 0),
+        publishedAt: doc.publishedAt ? new Date(doc.publishedAt as string | Date).toISOString() : new Date().toISOString(),
+        createdAt: doc.createdAt ? new Date(doc.createdAt as string | Date).toISOString() : new Date().toISOString(),
+      }));
+    };
+
+    const timeoutPromise = new Promise<BlogItem[]>((resolve) =>
+      setTimeout(() => {
+        console.warn('[BlogStore] MongoDB query timed out (1000ms), falling back to local store');
+        resolve([]);
+      }, 1000)
+    );
+
+    dbList = await Promise.race([fetchDbBlogsPromise(), timeoutPromise]);
   } catch (err) {
     console.warn('[BlogStore] MongoDB fetch fallback to local store:', err);
   }
@@ -214,9 +244,63 @@ export async function getBlogsFromStore(filters?: {
 }
 
 export async function getBlogBySlugFromStore(slug: string): Promise<BlogItem | null> {
-  const allBlogs = await getBlogsFromStore({ includeDrafts: true });
-  const found = allBlogs.find((b) => b.slug === slug.toLowerCase());
-  return found || null;
+  if (!slug) return null;
+  const cleanSlug = slug.toLowerCase().trim();
+
+  // 1. Check local JSON first
+  const localList = getLocalBlogs();
+  const localFound = localList.find((b) => b.slug === cleanSlug || b.id === slug);
+  if (
+    localFound &&
+    localFound.status !== ('Deleted' as any) &&
+    !deletedBlogIds.has(localFound.id) &&
+    !deletedBlogIds.has(localFound.slug)
+  ) {
+    return localFound;
+  }
+
+  // 2. Direct MongoDB findOne by slug with 1s timeout
+  try {
+    const fetchDbSinglePromise = async (): Promise<BlogItem | null> => {
+      const db = await connectToDatabase();
+      if (!db) return null;
+      const isObjectId = Boolean(slug.match(/^[0-9a-fA-F]{24}$/));
+      const queryOr: Record<string, unknown>[] = [{ slug: cleanSlug }, { id: slug }];
+      if (isObjectId) queryOr.push({ _id: slug });
+
+      const doc = await BlogPost.findOne({ $or: queryOr }).lean();
+      if (!doc || doc.status === 'Deleted') return null;
+
+      return {
+        id: String(doc._id),
+        title: String(doc.title || ''),
+        slug: String(doc.slug || ''),
+        excerpt: String(doc.excerpt || ''),
+        content: String(doc.content || ''),
+        category: String(doc.category || 'Engineering'),
+        coverImage: String(doc.coverImage || ''),
+        readTime: String(doc.readTime || '5 min read'),
+        author: String(doc.author || 'Code Minerals Team'),
+        status: (doc.status as BlogItem['status']) || 'Published',
+        views: Number(doc.views || 0),
+        publishedAt: doc.publishedAt ? new Date(doc.publishedAt as string | Date).toISOString() : new Date().toISOString(),
+        createdAt: doc.createdAt ? new Date(doc.createdAt as string | Date).toISOString() : new Date().toISOString(),
+      };
+    };
+
+    const timeoutPromise = new Promise<BlogItem | null>((resolve) =>
+      setTimeout(() => resolve(null), 1000)
+    );
+
+    const dbFound = await Promise.race([fetchDbSinglePromise(), timeoutPromise]);
+    if (dbFound && !deletedBlogIds.has(dbFound.id) && !deletedBlogIds.has(dbFound.slug)) {
+      return dbFound;
+    }
+  } catch (err) {
+    console.warn('[BlogStore] Single blog fetch error:', err);
+  }
+
+  return localFound || null;
 }
 
 export async function updateBlogInStore(
@@ -225,9 +309,14 @@ export async function updateBlogInStore(
 ): Promise<boolean> {
   let updated = false;
 
-  // Local JSON update
   const localList = getLocalBlogs();
   const idx = localList.findIndex((item) => item.id === id || item.slug === id);
+
+  if (updates.content) {
+    const targetTitle = updates.title || (idx !== -1 ? localList[idx].title : 'Code Minerals Blog');
+    const targetCategory = updates.category || (idx !== -1 ? localList[idx].category : 'Engineering');
+    updates.content = autoInjectAltTags(updates.content, targetTitle, targetCategory);
+  }
   if (idx !== -1) {
     localList[idx] = {
       ...localList[idx],

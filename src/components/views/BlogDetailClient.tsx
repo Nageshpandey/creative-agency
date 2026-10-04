@@ -56,18 +56,24 @@ interface BlogArticle {
   publishedAt: string;
 }
 
-export default function BlogDetailClient() {
+export default function BlogDetailClient({
+  initialBlog,
+  initialRelatedBlogs,
+}: {
+  initialBlog?: BlogArticle | null;
+  initialRelatedBlogs?: BlogArticle[];
+}) {
   const params = useParams();
   const slug = params?.slug as string;
 
-  const [blog, setBlog] = useState<BlogArticle | null>(null);
-  const [relatedBlogs, setRelatedBlogs] = useState<BlogArticle[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [blog, setBlog] = useState<BlogArticle | null>(initialBlog || null);
+  const [relatedBlogs, setRelatedBlogs] = useState<BlogArticle[]>(initialRelatedBlogs || []);
+  const [loading, setLoading] = useState<boolean>(initialBlog === undefined);
   const [copied, setCopied] = useState<boolean>(false);
 
   useEffect(() => {
     async function loadArticle() {
-      if (!slug) return;
+      if (!slug || blog || initialBlog !== undefined) return;
       setLoading(true);
       try {
         const res = await fetch(`/api/blogs/${slug}`);
@@ -90,7 +96,7 @@ export default function BlogDetailClient() {
       }
     }
     loadArticle();
-  }, [slug]);
+  }, [slug, blog, initialBlog]);
 
   const getLiveUrl = () => {
     if (!blog) return 'https://www.codeminerals.com/blogs';

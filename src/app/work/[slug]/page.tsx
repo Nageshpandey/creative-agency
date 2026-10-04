@@ -22,7 +22,6 @@ export async function generateMetadata({
   return {
     title: `${project.title} | Code Minerals Case Study`,
     description: project.fullDescription || project.shortDescription,
-    keywords: [project.title, project.category, 'Code Minerals', 'Software Case Study', 'Selected Work'],
     alternates: {
       canonical: `https://www.codeminerals.com/work/${slug}`,
     },

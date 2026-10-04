@@ -31,7 +31,6 @@ export async function generateMetadata({
   return {
     title: `${blog.title} - Code Minerals Journal`,
     description: blog.excerpt,
-    keywords: [blog.category, 'Code Minerals', 'Software Engineering', 'Design Journal', 'Tech Insights', 'UI/UX Design'],
     alternates: {
       canonical: canonicalUrl,
     },
@@ -133,11 +132,18 @@ export default async function SingleBlogPostPage({
       }
     : undefined;
 
+  let relatedBlogs: any[] = [];
+  if (blog) {
+    const { getBlogsFromStore } = await import('@/lib/blogStore');
+    const allCategoryBlogs = await getBlogsFromStore({ category: blog.category, includeDrafts: false });
+    relatedBlogs = allCategoryBlogs.filter((b) => b.slug !== slug).slice(0, 3);
+  }
+
   return (
     <>
       {articleSchema && <StructuredData data={articleSchema} />}
       {breadcrumbSchema && <StructuredData data={breadcrumbSchema} />}
-      <BlogDetailClient />
+      <BlogDetailClient initialBlog={blog} initialRelatedBlogs={relatedBlogs} />
     </>
   );
 }

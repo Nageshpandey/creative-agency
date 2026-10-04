@@ -106,25 +106,34 @@ export async function getInquiriesFromStore(filters?: {
   let dbList: InquiryItem[] = [];
 
   try {
-    const db = await connectToDatabase();
-    if (db) {
+    const fetchDbInquiriesPromise = async (): Promise<InquiryItem[]> => {
+      const db = await connectToDatabase();
+      if (!db) return [];
       const dbDocs = await ContactInquiry.find().sort({ createdAt: -1 }).lean();
-      if (dbDocs && dbDocs.length > 0) {
-        dbList = dbDocs.map((doc: Record<string, unknown>) => ({
-          id: String(doc._id),
-          name: String(doc.name || ''),
-          email: String(doc.email || ''),
-          company: String(doc.company || ''),
-          phone: String(doc.phone || ''),
-          projectType: String(doc.projectType || ''),
-          budget: String(doc.budget || 'To be discussed'),
-          message: String(doc.message || ''),
-          status: (doc.status as InquiryItem['status']) || 'New',
-          notes: String(doc.notes || ''),
-          createdAt: doc.createdAt ? new Date(doc.createdAt as string | Date).toISOString() : new Date().toISOString(),
-        }));
-      }
-    }
+      if (!dbDocs || dbDocs.length === 0) return [];
+      return dbDocs.map((doc: Record<string, unknown>) => ({
+        id: String(doc._id),
+        name: String(doc.name || ''),
+        email: String(doc.email || ''),
+        company: String(doc.company || ''),
+        phone: String(doc.phone || ''),
+        projectType: String(doc.projectType || ''),
+        budget: String(doc.budget || 'To be discussed'),
+        message: String(doc.message || ''),
+        status: (doc.status as InquiryItem['status']) || 'New',
+        notes: String(doc.notes || ''),
+        createdAt: doc.createdAt ? new Date(doc.createdAt as string | Date).toISOString() : new Date().toISOString(),
+      }));
+    };
+
+    const timeoutPromise = new Promise<InquiryItem[]>((resolve) =>
+      setTimeout(() => {
+        console.warn('[InquiryStore] MongoDB query timed out (1000ms), falling back to local store');
+        resolve([]);
+      }, 1000)
+    );
+
+    dbList = await Promise.race([fetchDbInquiriesPromise(), timeoutPromise]);
   } catch (err) {
     console.warn('[InquiryStore] MongoDB fetch fallback to local store:', err);
   }
