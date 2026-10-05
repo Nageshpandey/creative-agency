@@ -135,6 +135,38 @@ export async function addBlogToStore(data: {
 
 const deletedBlogIds = new Set<string>();
 
+async function seedMongoIfEmpty() {
+  try {
+    const db = await connectToDatabase();
+    if (!db) return;
+    const count = await BlogPost.countDocuments({ status: { $ne: 'Deleted' } });
+    if (count === 0) {
+      const localList = getLocalBlogs();
+      if (localList.length > 0) {
+        console.log(`[BlogStore] Auto-seeding MongoDB with ${localList.length} blogs from local JSON...`);
+        const docsToInsert = localList.map((item) => ({
+          title: item.title,
+          slug: item.slug,
+          excerpt: item.excerpt,
+          content: item.content,
+          category: item.category,
+          coverImage: item.coverImage,
+          readTime: item.readTime,
+          author: item.author,
+          status: item.status,
+          views: item.views || 0,
+          publishedAt: item.publishedAt ? new Date(item.publishedAt) : new Date(),
+          createdAt: item.createdAt ? new Date(item.createdAt) : new Date(),
+        }));
+        await BlogPost.insertMany(docsToInsert, { ordered: false });
+        console.log('[BlogStore] MongoDB auto-seeding completed!');
+      }
+    }
+  } catch (err) {
+    console.warn('[BlogStore] Auto-seeding MongoDB warning:', err);
+  }
+}
+
 export async function getBlogsFromStore(filters?: {
   search?: string;
   category?: string;
@@ -148,6 +180,7 @@ export async function getBlogsFromStore(filters?: {
     const fetchDbBlogsPromise = async (): Promise<BlogItem[]> => {
       const db = await connectToDatabase();
       if (!db) return [];
+      await seedMongoIfEmpty();
       const query: Record<string, unknown> = {};
       if (!filters?.includeDrafts) {
         query.status = 'Published';
@@ -173,9 +206,9 @@ export async function getBlogsFromStore(filters?: {
 
     const timeoutPromise = new Promise<BlogItem[]>((resolve) =>
       setTimeout(() => {
-        console.warn('[BlogStore] MongoDB query timed out (1000ms), falling back to local store');
+        console.warn('[BlogStore] MongoDB query timed out (1500ms), falling back to local store');
         resolve([]);
-      }, 1000)
+      }, 1500)
     );
 
     dbList = await Promise.race([fetchDbBlogsPromise(), timeoutPromise]);
@@ -186,19 +219,10 @@ export async function getBlogsFromStore(filters?: {
   // Merge dbList and localList (avoiding duplicates by slug/id)
   const combinedMap = new Map<string, BlogItem>();
 
-  // Add DB items first (excluding any marked as Deleted)
-  for (const item of dbList) {
-    if (item.status !== ('Deleted' as any) && !deletedBlogIds.has(item.id) && !deletedBlogIds.has(item.slug)) {
-      combinedMap.set(item.slug || item.id, item);
-    }
-  }
-
-  // Add Local items (excluding deleted or already tombstoned in DB)
+  // 1. Add Local items first
   for (const item of localList) {
-    const key = item.slug || item.id;
+    const key = (item.slug || item.id).toLowerCase();
     if (
-      !combinedMap.has(key) &&
-      !combinedMap.has(item.id) &&
       !deletedBlogIds.has(item.id) &&
       !deletedBlogIds.has(item.slug) &&
       item.status !== ('Deleted' as any)
@@ -206,6 +230,14 @@ export async function getBlogsFromStore(filters?: {
       if (filters?.includeDrafts || item.status === 'Published') {
         combinedMap.set(key, item);
       }
+    }
+  }
+
+  // 2. Overlay DB items (take priority if present in DB)
+  for (const item of dbList) {
+    const key = (item.slug || item.id).toLowerCase();
+    if (item.status !== ('Deleted' as any) && !deletedBlogIds.has(item.id) && !deletedBlogIds.has(item.slug)) {
+      combinedMap.set(key, item);
     }
   }
 
