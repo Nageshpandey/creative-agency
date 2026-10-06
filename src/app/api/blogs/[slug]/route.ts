@@ -38,3 +38,30 @@ export async function GET(
     );
   }
 }
+
+export async function POST(
+  request: Request,
+  { params }: { params: Promise<{ slug: string }> }
+) {
+  try {
+    const { slug } = await params;
+
+    if (!slug) {
+      return NextResponse.json({ success: false, message: 'Slug is required' }, { status: 400 });
+    }
+
+    const views = await incrementBlogViewsInStore(slug);
+
+    return NextResponse.json({
+      success: true,
+      views,
+    });
+  } catch (error) {
+    console.error('[API/BLOGS/SLUG] POST Error:', error);
+    return NextResponse.json(
+      { success: false, message: 'Failed to increment view count' },
+      { status: 500 }
+    );
+  }
+}
+

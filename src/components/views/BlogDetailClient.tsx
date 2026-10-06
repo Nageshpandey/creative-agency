@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import {
@@ -70,6 +70,31 @@ export default function BlogDetailClient({
   const [relatedBlogs, setRelatedBlogs] = useState<BlogArticle[]>(initialRelatedBlogs || []);
   const [loading, setLoading] = useState<boolean>(initialBlog === undefined);
   const [copied, setCopied] = useState<boolean>(false);
+  const hasIncrementedRef = useRef<string | null>(null);
+
+  // Increment view count when user opens the article
+  useEffect(() => {
+    if (!slug) return;
+    if (hasIncrementedRef.current === slug) return;
+
+    hasIncrementedRef.current = slug;
+
+    let isMounted = true;
+    fetch(`/api/blogs/${slug}`, { method: 'POST' })
+      .then((res) => res.json())
+      .then((data) => {
+        if (isMounted && data.success && typeof data.views === 'number') {
+          setBlog((prev) => (prev ? { ...prev, views: data.views } : prev));
+        }
+      })
+      .catch((err) => {
+        console.warn('[BlogDetailClient] View count increment failed:', err);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [slug]);
 
   useEffect(() => {
     async function loadArticle() {
@@ -97,6 +122,7 @@ export default function BlogDetailClient({
     }
     loadArticle();
   }, [slug, blog, initialBlog]);
+
 
   const getLiveUrl = () => {
     if (!blog) return 'https://www.codeminerals.com/blogs';
@@ -305,7 +331,7 @@ export default function BlogDetailClient({
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <VisibilityIcon sx={{ color: '#1040C0', fontSize: 18 }} />
                   <Typography variant="caption" sx={{ fontWeight: 800, color: '#121212' }}>
-                    {blog.views ? blog.views.toLocaleString() : 1} views
+                    {typeof blog.views === 'number' ? blog.views.toLocaleString() : 0} views
                   </Typography>
                 </Box>
               </Box>
