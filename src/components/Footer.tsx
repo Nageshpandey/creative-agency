@@ -167,8 +167,8 @@ export default function Footer() {
             <Box sx={{ display: 'flex', gap: 1.5 }}>
               {[
                 { icon: <LinkedInIcon />, href: 'https://www.linkedin.com/company/code-minerals/', label: 'LinkedIn', color: '#1040C0' },
-                { icon: <InstagramIcon />, href: 'https://instagram.com', label: 'Instagram', color: '#D02020' },
-                { icon: <GitHubIcon />, href: 'https://github.com', label: 'GitHub', color: '#F0C020' },
+                { icon: <InstagramIcon />, href: 'https://www.instagram.com/code.minerals', label: 'Instagram', color: '#D02020' },
+                // { icon: <GitHubIcon />, href: 'https://github.com', label: 'GitHub', color: '#F0C020' },
               ].map((s) => (
                 <IconButton
                   key={s.label}

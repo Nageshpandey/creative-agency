@@ -48,6 +48,16 @@ export default function AboutPage() {
       url: 'https://www.codeminerals.com',
       logo: 'https://www.codeminerals.com/icon.png',
       slogan: 'Architecting Scalable Software & High-Impact Digital Products',
+      founder: {
+        '@type': 'Person',
+        name: 'Nikita Pandey',
+        jobTitle: 'Founder',
+      },
+      sameAs: [
+        'https://www.wikidata.org/wiki/Q141663979',
+        'https://www.linkedin.com/company/code-minerals/',
+        'https://www.instagram.com/code.minerals',
+      ],
       knowsAbout: [
         'Full-Stack Web Development',
         'Mobile Application Engineering (iOS & Android)',

@@ -12,13 +12,17 @@ export default function StructuredData({ type, data }: StructuredDataProps) {
     '@context': 'https://schema.org',
     '@type': ['Organization', 'ProfessionalService'],
     '@id': 'https://www.codeminerals.com/#organization',
+    legalName: 'Code Minerals',
+    alternateName: ['CodeMinerals', 'Code Minerals Agency', 'Code Minerals Studio'],
     name: 'Code Minerals',
     url: 'https://www.codeminerals.com',
+    foundingDate: '2024',
     logo: {
       '@type': 'ImageObject',
       url: 'https://www.codeminerals.com/icon.png',
       width: '512',
       height: '512',
+      caption: 'Code Minerals Official Logo',
     },
     image: {
       '@type': 'ImageObject',
@@ -30,27 +34,40 @@ export default function StructuredData({ type, data }: StructuredDataProps) {
     },
     description:
       'Code Minerals is a full-stack software development agency engineering scalable web applications, multi-tenant SaaS platforms, custom AI systems, native Android/iOS mobile apps, and visual graphic design collateral.',
+    slogan: 'Architecting Scalable Software & High-Impact Digital Products',
     email: 'hello@codeminerals.com',
     priceRange: '$$$',
     address: {
       '@type': 'PostalAddress',
-      addressCountry: 'US',
+      streetAddress: 'Delhi NCR',
+      addressLocality: 'Delhi',
+      addressRegion: 'Delhi',
+      postalCode: '110096',
+      addressCountry: 'IN',
     },
-    areaServed: ['Worldwide', 'United States', 'India', 'Europe'],
-    datePublished: '2026-08-01T00:00:00.000Z',
+    areaServed: ['Worldwide', 'United States', 'India', 'Europe', 'United Kingdom'],
+    datePublished: '2024-01-01T00:00:00.000Z',
     dateModified: '2026-08-27T00:00:00.000Z',
     sameAs: [
+      'https://www.wikidata.org/wiki/Q141663979',
       'https://www.linkedin.com/company/code-minerals/',
-      'https://github.com/codeminerals',
+      'https://www.linkedin.com/company/code-minerals/services/',
+      'https://www.instagram.com/code.minerals',
     ],
     contactPoint: [
       {
         '@type': 'ContactPoint',
-        contactType: 'technical support & inquiries',
+        contactType: 'customer support & sales',
         email: 'hello@codeminerals.com',
         availableLanguage: ['English', 'Hindi'],
       },
     ],
+    founder: {
+      '@type': 'Person',
+      name: 'Nikita Pandey',
+      jobTitle: 'Founder',
+      url: 'https://www.codeminerals.com/about',
+    },
     aggregateRating: {
       '@type': 'AggregateRating',
       ratingValue: '4.95',
@@ -73,16 +90,14 @@ export default function StructuredData({ type, data }: StructuredDataProps) {
       })),
     },
     knowsAbout: [
-      'Software Engineering',
+      'https://www.wikidata.org/wiki/Q80993', // Software engineering
+      'https://www.wikidata.org/wiki/Q11660', // Artificial intelligence
+      'https://www.wikidata.org/wiki/Q4671277', // SaaS
       'Full Stack Development',
-      'Next.js 16 & React Frameworks',
-      'AI & RAG Machine Learning Systems',
-      'SaaS Multi-Tenant Billing Architecture',
-      'Stripe Subscription Billing Integration',
-      'Android & iOS Mobile Engineering',
-      'Graphic Design Systems',
+      'Next.js & React Frameworks',
+      'AI & Machine Learning Systems',
+      'Mobile App Development',
       'Search Engine Optimization (SEO)',
-      'Generative Engine Optimization (GEO)',
     ],
   };
 
