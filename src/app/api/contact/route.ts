@@ -1,10 +1,23 @@
 import { NextResponse } from 'next/server';
 import { addInquiryToStore } from '@/lib/inquiryStore';
+import { recordVisitorLog, resolveIpGeolocation } from '@/lib/visitorStore';
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
     const { name, email, company, phone, projectType, budget, message } = body;
+
+    // Extract client IP address from x-forwarded-for, cf-connecting-ip, or x-real-ip
+    const forwardedFor = request.headers.get('x-forwarded-for');
+    const cfIp = request.headers.get('cf-connecting-ip');
+    const realIp = request.headers.get('x-real-ip');
+    let clientIp = (forwardedFor ? forwardedFor.split(',')[0].trim() : '') || cfIp || realIp || '127.0.0.1';
+    if (clientIp === '::1' || clientIp === '::ffff:127.0.0.1') {
+      clientIp = '127.0.0.1';
+    }
+
+    const userAgent = request.headers.get('user-agent') || '';
+    const referrer = request.headers.get('referer') || 'Contact Us Form';
 
     // Format projectType if array or string
     let formattedProjectType = '';
@@ -31,7 +44,17 @@ export async function POST(request: Request) {
       );
     }
 
-    // Input sanitization
+    // Resolve IP geolocation for inquiry metadata
+    let locationStr = 'Unknown';
+    try {
+      const geo = await resolveIpGeolocation(clientIp, request.headers);
+      const parts = [geo.city, geo.region, geo.country].filter((p) => p && p !== 'Unknown');
+      locationStr = parts.length > 0 ? parts.join(', ') : geo.country || 'Unknown';
+    } catch {
+      locationStr = 'Unknown';
+    }
+
+    // Input sanitization with IP & Location
     const sanitizedData = {
       name: String(name).trim(),
       email: String(email).trim().toLowerCase(),
@@ -40,10 +63,25 @@ export async function POST(request: Request) {
       projectType: formattedProjectType,
       budget: budget ? String(budget).trim() : 'To be discussed',
       message: String(message).trim(),
+      ip: clientIp,
+      location: locationStr,
     };
 
-    // Save to store (MongoDB + Local JSON fallback)
+    // 1. Save inquiry to store (MongoDB + Local JSON fallback)
     const savedItem = await addInquiryToStore(sanitizedData);
+
+    // 2. Guaranteed server-side visitor log recording (even if client ad-blocker blocked /api/track)
+    try {
+      await recordVisitorLog({
+        ip: clientIp,
+        path: '/contact',
+        referrer,
+        userAgent,
+        headers: request.headers,
+      });
+    } catch (err) {
+      console.warn('[API/CONTACT] Server visitor log error:', err);
+    }
 
     return NextResponse.json({
       success: true,

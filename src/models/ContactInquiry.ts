@@ -8,6 +8,8 @@ export interface IContactInquiry extends Document {
   projectType: string;
   budget: string;
   message: string;
+  ip?: string;
+  location?: string;
   createdAt: Date;
 }
 
@@ -20,6 +22,8 @@ const ContactInquirySchema = new Schema<IContactInquiry>(
     projectType: { type: String, required: true },
     budget: { type: String, required: true },
     message: { type: String, required: true },
+    ip: { type: String, trim: true },
+    location: { type: String, trim: true },
     createdAt: { type: Date, default: Date.now },
   },
   {

@@ -3,7 +3,20 @@ import { recordVisitorLog } from '@/lib/visitorStore';
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json().catch(() => ({}));
+    let body: Record<string, unknown> = {};
+    const contentType = req.headers.get('content-type') || '';
+    if (contentType.includes('application/json')) {
+      body = await req.json().catch(() => ({}));
+    } else {
+      const rawText = await req.text().catch(() => '');
+      if (rawText) {
+        try {
+          body = JSON.parse(rawText);
+        } catch {
+          body = {};
+        }
+      }
+    }
 
     // Extract client IP address from x-forwarded-for, cf-connecting-ip, or x-real-ip
     const forwardedFor = req.headers.get('x-forwarded-for');

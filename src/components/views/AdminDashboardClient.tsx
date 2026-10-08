@@ -81,6 +81,8 @@ interface Inquiry {
   message: string;
   status: 'New' | 'In Progress' | 'Contacted' | 'Closed';
   notes?: string;
+  ip?: string;
+  location?: string;
   createdAt: string;
 }
 
@@ -815,6 +817,17 @@ export default function AdminDashboardPage() {
       } else if (activeTab === 'visitors') {
         fetchVisitorStats();
       }
+
+      // Auto-refresh inquiries and visitors in background every 20 seconds
+      const pollTimer = setInterval(() => {
+        if (activeTab === 'inquiries') {
+          fetchInquiries();
+        } else if (activeTab === 'visitors') {
+          fetchVisitorStats();
+        }
+      }, 20000);
+
+      return () => clearInterval(pollTimer);
     }
   }, [isAuthenticated, activeTab, fetchInquiries, fetchBlogs, fetchVisitorStats]);
 
@@ -1709,6 +1722,11 @@ export default function AdminDashboardPage() {
                             {row.phone && (
                               <Typography variant="caption" sx={{ color: '#AAAAAA', display: 'flex', alignItems: 'center', gap: 0.5 }}>
                                 <PhoneIcon sx={{ fontSize: 12 }} /> {row.phone}
+                              </Typography>
+                            )}
+                            {row.location && row.location !== 'Unknown' && (
+                              <Typography variant="caption" sx={{ color: '#00E676', display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.3, fontWeight: 700 }}>
+                                <LanguageIcon sx={{ fontSize: 11 }} /> {row.location}
                               </Typography>
                             )}
                           </TableCell>
@@ -3863,6 +3881,24 @@ export default function AdminDashboardPage() {
                     </MenuItem>
                   ))}
                 </TextField>
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <Typography variant="caption" sx={{ color: '#888888', fontWeight: 800 }}>
+                  CLIENT IP ADDRESS
+                </Typography>
+                <Typography variant="body1" sx={{ fontWeight: 800, color: '#F0C020', fontFamily: 'monospace' }}>
+                  {selectedInquiry.ip && selectedInquiry.ip !== 'Unknown' ? selectedInquiry.ip : 'Logged via Traffic Session'}
+                </Typography>
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <Typography variant="caption" sx={{ color: '#888888', fontWeight: 800 }}>
+                  CLIENT LOCATION
+                </Typography>
+                <Typography variant="body1" sx={{ fontWeight: 800, color: '#00E676' }}>
+                  {selectedInquiry.location && selectedInquiry.location !== 'Unknown' ? selectedInquiry.location : 'Resolved via ISP'}
+                </Typography>
               </Grid>
             </Grid>
 

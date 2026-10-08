@@ -14,6 +14,8 @@ export interface InquiryItem {
   message: string;
   status: 'New' | 'In Progress' | 'Contacted' | 'Closed';
   notes?: string;
+  ip?: string;
+  location?: string;
   createdAt: string;
 }
 
@@ -52,6 +54,8 @@ export async function addInquiryToStore(data: {
   projectType: string;
   budget?: string;
   message: string;
+  ip?: string;
+  location?: string;
 }): Promise<InquiryItem> {
   const newItem: InquiryItem = {
     id: `inq_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
@@ -64,6 +68,8 @@ export async function addInquiryToStore(data: {
     message: data.message,
     status: 'New',
     notes: '',
+    ip: data.ip || 'Unknown',
+    location: data.location || 'Unknown',
     createdAt: new Date().toISOString(),
   };
 
@@ -86,6 +92,8 @@ export async function addInquiryToStore(data: {
         message: data.message,
         status: 'New',
         notes: '',
+        ip: data.ip || 'Unknown',
+        location: data.location || 'Unknown',
       });
     }
   } catch (err) {
@@ -122,6 +130,8 @@ export async function getInquiriesFromStore(filters?: {
         message: String(doc.message || ''),
         status: (doc.status as InquiryItem['status']) || 'New',
         notes: String(doc.notes || ''),
+        ip: String(doc.ip || 'Unknown'),
+        location: String(doc.location || 'Unknown'),
         createdAt: doc.createdAt ? new Date(doc.createdAt as string | Date).toISOString() : new Date().toISOString(),
       }));
     };
