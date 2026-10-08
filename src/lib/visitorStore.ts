@@ -89,9 +89,18 @@ export async function resolveIpGeolocation(ip: string, headers?: Headers): Promi
     const cfCountry = headers.get('cf-ipcountry');
 
     if (vercelCountry || cfCountry) {
+      const code = (vercelCountry || cfCountry || 'UN').toUpperCase();
+      let countryName = code;
+      try {
+        const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
+        countryName = regionNames.of(code) || code;
+      } catch {
+        countryName = code;
+      }
+
       return {
-        country: vercelCountry || cfCountry || 'Unknown',
-        countryCode: vercelCountry || cfCountry || 'UN',
+        country: countryName,
+        countryCode: code,
         city: vercelCity ? decodeURIComponent(vercelCity) : 'Unknown',
         region: vercelRegion || 'Unknown',
         isp: 'Cloud Edge',
@@ -219,29 +228,50 @@ export async function getVisitorLogsFromStore(limit = 100): Promise<VisitorLogIt
     if (db) {
       const docs = await VisitorLog.find().sort({ createdAt: -1 }).limit(limit).lean();
       if (docs && docs.length > 0) {
-        return docs.map((doc: any) => ({
-          id: doc._id.toString(),
-          ip: doc.ip || 'Unknown',
-          country: doc.country || 'Unknown',
-          countryCode: doc.countryCode || 'UN',
-          city: doc.city || 'Unknown',
-          region: doc.region || 'Unknown',
-          isp: doc.isp || 'Unknown',
-          path: doc.path || '/',
-          referrer: doc.referrer || 'Direct',
-          userAgent: doc.userAgent || '',
-          deviceType: doc.deviceType || 'Desktop',
-          browser: doc.browser || 'Unknown',
-          os: doc.os || 'Unknown',
-          createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : new Date().toISOString(),
-        }));
+        return docs.map((doc: any) => {
+          let country = doc.country || 'Unknown';
+          const countryCode = doc.countryCode || 'UN';
+          if ((country === countryCode || country.length === 2) && countryCode.length === 2 && countryCode !== 'UN' && countryCode !== 'DEV') {
+            try {
+              const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
+              country = regionNames.of(countryCode.toUpperCase()) || country;
+            } catch {}
+          }
+          return {
+            id: doc._id.toString(),
+            ip: doc.ip || 'Unknown',
+            country,
+            countryCode,
+            city: doc.city || 'Unknown',
+            region: doc.region || 'Unknown',
+            isp: doc.isp || 'Unknown',
+            path: doc.path || '/',
+            referrer: doc.referrer || 'Direct',
+            userAgent: doc.userAgent || '',
+            deviceType: doc.deviceType || 'Desktop',
+            browser: doc.browser || 'Unknown',
+            os: doc.os || 'Unknown',
+            createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : new Date().toISOString(),
+          };
+        });
       }
     }
   } catch (err) {
     console.warn('[VisitorStore] MongoDB query failed, reading local JSON:', err);
   }
 
-  return getLocalVisitors().slice(0, limit);
+  const locals = getLocalVisitors().slice(0, limit);
+  return locals.map((l) => {
+    let country = l.country || 'Unknown';
+    const countryCode = l.countryCode || 'UN';
+    if ((country === countryCode || country.length === 2) && countryCode.length === 2 && countryCode !== 'UN' && countryCode !== 'DEV') {
+      try {
+        const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
+        country = regionNames.of(countryCode.toUpperCase()) || country;
+      } catch {}
+    }
+    return { ...l, country };
+  });
 }
 
 export async function getVisitorStats(): Promise<{
@@ -266,9 +296,16 @@ export async function getVisitorStats(): Promise<{
   // Group by Country
   const countryMap: Record<string, { count: number; countryCode: string }> = {};
   logs.forEach((l) => {
-    const c = l.country || 'Unknown';
+    let c = l.country || 'Unknown';
+    const code = l.countryCode || 'UN';
+    if ((c === code || c.length === 2) && code.length === 2 && code !== 'UN' && code !== 'DEV') {
+      try {
+        const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
+        c = regionNames.of(code.toUpperCase()) || c;
+      } catch {}
+    }
     if (!countryMap[c]) {
-      countryMap[c] = { count: 0, countryCode: l.countryCode || 'UN' };
+      countryMap[c] = { count: 0, countryCode: code };
     }
     countryMap[c].count++;
   });
