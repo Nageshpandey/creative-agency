@@ -54,6 +54,14 @@ import LocationOnIcon from '@mui/icons-material/LocationOn';
 import DevicesIcon from '@mui/icons-material/Devices';
 import ClearAllIcon from '@mui/icons-material/ClearAll';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import ComputerIcon from '@mui/icons-material/Computer';
+import SmartphoneIcon from '@mui/icons-material/Smartphone';
+import TabletIcon from '@mui/icons-material/Tablet';
+import LanguageIcon from '@mui/icons-material/Language';
+import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
+import LinkIcon from '@mui/icons-material/Link';
+import ScheduleIcon from '@mui/icons-material/Schedule';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import RichTextEditor from '@/components/RichTextEditor';
@@ -152,14 +160,188 @@ interface VisitorStats {
   recentVisitors: VisitorLogItem[];
 }
 
-const getFlagEmoji = (code: string) => {
-  if (!code || code === 'UN' || code === 'DEV') return '🌐';
+const renderCountryFlag = (code: string, countryName: string) => {
+  if (!code || code === 'UN' || code === 'DEV') {
+    return (
+      <Box
+        sx={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          width: 26,
+          height: 18,
+          backgroundColor: '#2A2A2A',
+          border: '1.5px solid #555555',
+          borderRadius: '3px',
+          fontSize: '0.65rem',
+          fontWeight: 900,
+          color: '#F0C020',
+          flexShrink: 0,
+        }}
+      >
+        LOC
+      </Box>
+    );
+  }
+  return (
+    <Box
+      component="img"
+      src={`https://flagcdn.com/w40/${code.toLowerCase()}.png`}
+      alt={countryName}
+      loading="lazy"
+      sx={{
+        width: 26,
+        height: 18,
+        objectFit: 'cover',
+        borderRadius: '3px',
+        border: '1.5px solid rgba(255, 255, 255, 0.3)',
+        boxShadow: '0 2px 4px rgba(0,0,0,0.5)',
+        display: 'inline-block',
+        flexShrink: 0,
+      }}
+      onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
+        e.currentTarget.style.display = 'none';
+      }}
+    />
+  );
+};
+
+const getRelativeTime = (dateStr: string) => {
   try {
-    return code
-      .toUpperCase()
-      .replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt(0)));
+    const diff = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000);
+    if (diff < 30) return { text: 'Just now', isRecent: true };
+    if (diff < 60) return { text: `${diff}s ago`, isRecent: true };
+    const mins = Math.floor(diff / 60);
+    if (mins < 60) return { text: `${mins}m ago`, isRecent: mins < 10 };
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return { text: `${hours}h ago`, isRecent: false };
+    const days = Math.floor(hours / 24);
+    return { text: `${days}d ago`, isRecent: false };
   } catch {
-    return '🌐';
+    return { text: 'Recent', isRecent: false };
+  }
+};
+
+const formatPagePath = (path: string) => {
+  if (!path || path === '/') {
+    return {
+      label: 'Homepage ( / )',
+      color: '#121212',
+      bg: '#F0C020',
+      icon: '🏠',
+    };
+  }
+  if (path === '/blogs') {
+    return {
+      label: 'Blogs Directory',
+      color: '#ffffff',
+      bg: '#1040C0',
+      icon: '📚',
+    };
+  }
+  if (path.startsWith('/blogs/')) {
+    const slug = path.replace('/blogs/', '');
+    const clean = slug.replace(/-/g, ' ');
+    const display = clean.length > 26 ? clean.substring(0, 26) + '...' : clean;
+    return {
+      label: `Article: "${display}"`,
+      color: '#ffffff',
+      bg: '#D02020',
+      icon: '📄',
+      fullSlug: slug,
+    };
+  }
+  if (path === '/solutions') {
+    return {
+      label: 'Solutions & Calculator',
+      color: '#121212',
+      bg: '#00E676',
+      icon: '⚡',
+    };
+  }
+  if (path === '/contact') {
+    return {
+      label: 'Contact Us',
+      color: '#ffffff',
+      bg: '#E91E63',
+      icon: '✉️',
+    };
+  }
+  if (path === '/work') {
+    return {
+      label: 'Case Studies / Work',
+      color: '#ffffff',
+      bg: '#7C3AED',
+      icon: '💼',
+    };
+  }
+  return {
+    label: path.length > 30 ? path.substring(0, 30) + '...' : path,
+    color: '#ffffff',
+    bg: '#2A2A2A',
+    icon: '🔗',
+  };
+};
+
+const formatReferrerSource = (ref: string) => {
+  if (!ref || ref === 'Direct' || ref === '' || ref === 'None') {
+    return {
+      label: 'Direct Traffic',
+      type: 'direct',
+      badgeBg: 'rgba(255,255,255,0.06)',
+      badgeColor: '#AAAAAA',
+    };
+  }
+  try {
+    const url = new URL(ref);
+    const host = url.hostname.replace('www.', '');
+    if (host.includes('codeminerals.com') || host.includes('localhost')) {
+      return {
+        label: 'Internal Navigation',
+        type: 'internal',
+        badgeBg: 'rgba(240, 192, 32, 0.12)',
+        badgeColor: '#F0C020',
+        detail: url.pathname,
+      };
+    }
+    if (host.includes('google')) {
+      return {
+        label: 'Google Search',
+        type: 'search',
+        badgeBg: 'rgba(66, 133, 244, 0.15)',
+        badgeColor: '#60A5FA',
+      };
+    }
+    if (host.includes('linkedin')) {
+      return {
+        label: 'LinkedIn',
+        type: 'social',
+        badgeBg: 'rgba(10, 102, 194, 0.15)',
+        badgeColor: '#38BDF8',
+      };
+    }
+    if (host.includes('twitter') || host.includes('x.com') || host.includes('t.co')) {
+      return {
+        label: 'X / Twitter',
+        type: 'social',
+        badgeBg: 'rgba(255, 255, 255, 0.1)',
+        badgeColor: '#ffffff',
+      };
+    }
+    return {
+      label: host,
+      type: 'external',
+      badgeBg: 'rgba(0, 230, 118, 0.12)',
+      badgeColor: '#00E676',
+      fullUrl: ref,
+    };
+  } catch {
+    return {
+      label: ref.length > 25 ? ref.substring(0, 25) + '...' : ref,
+      type: 'external',
+      badgeBg: 'rgba(255,255,255,0.06)',
+      badgeColor: '#AAAAAA',
+    };
   }
 };
 
@@ -178,6 +360,7 @@ export default function AdminDashboardPage() {
   const [loadingVisitors, setLoadingVisitors] = useState<boolean>(false);
   const [visitorSearch, setVisitorSearch] = useState<string>('');
   const [clearVisitorsModal, setClearVisitorsModal] = useState<boolean>(false);
+  const [copiedIp, setCopiedIp] = useState<string | null>(null);
 
   // Inquiries State
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
@@ -410,6 +593,15 @@ export default function AdminDashboardPage() {
     document.body.removeChild(link);
 
     setSnackbar({ open: true, message: 'Visitor geo-traffic report exported successfully.', severity: 'success' });
+  };
+
+  const handleCopyIp = (ip: string, id: string) => {
+    if (typeof navigator !== 'undefined') {
+      navigator.clipboard.writeText(ip);
+      setCopiedIp(id);
+      setTimeout(() => setCopiedIp(null), 2000);
+      setSnackbar({ open: true, message: `Copied IP ${ip} to clipboard!`, severity: 'success' });
+    }
   };
 
   useEffect(() => {
@@ -1765,7 +1957,7 @@ export default function AdminDashboardPage() {
                 {
                   label: 'TOP TRAFFIC COUNTRY',
                   value: visitorStats?.topCountries?.[0]
-                    ? `${getFlagEmoji(visitorStats.topCountries[0].countryCode)} ${visitorStats.topCountries[0].country}`
+                    ? `${visitorStats.topCountries[0].country} (${visitorStats.topCountries[0].countryCode})`
                     : 'Awaiting Visits',
                   sub: visitorStats?.topCountries?.[0]
                     ? `${visitorStats.topCountries[0].count} visits (${visitorStats.topCountries[0].percentage}%)`
@@ -1773,6 +1965,8 @@ export default function AdminDashboardPage() {
                   color: '#D02020',
                   border: '#D02020',
                   isCountry: true,
+                  countryCode: visitorStats?.topCountries?.[0]?.countryCode,
+                  countryName: visitorStats?.topCountries?.[0]?.country,
                 },
               ].map((card) => (
                 <Grid key={card.label} size={{ xs: 12, sm: 6, md: 3 }}>
@@ -1792,18 +1986,35 @@ export default function AdminDashboardPage() {
                       <Typography variant="caption" sx={{ fontWeight: 900, color: '#AAAAAA', letterSpacing: '0.1em' }}>
                         {card.label}
                       </Typography>
-                      <Typography
-                        variant={card.isCountry ? 'h4' : 'h2'}
-                        sx={{
-                          fontWeight: 900,
-                          color: card.color,
-                          mt: 1,
-                          fontSize: card.isCountry ? '1.5rem' : '2.5rem',
-                          wordBreak: 'break-word',
-                        }}
-                      >
-                        {card.value}
-                      </Typography>
+                      {card.isCountry && card.countryCode ? (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 1 }}>
+                          {renderCountryFlag(card.countryCode, card.countryName || '')}
+                          <Typography
+                            variant="h4"
+                            sx={{
+                              fontWeight: 900,
+                              color: card.color,
+                              fontSize: '1.4rem',
+                              wordBreak: 'break-word',
+                            }}
+                          >
+                            {card.value}
+                          </Typography>
+                        </Box>
+                      ) : (
+                        <Typography
+                          variant="h2"
+                          sx={{
+                            fontWeight: 900,
+                            color: card.color,
+                            mt: 1,
+                            fontSize: '2.5rem',
+                            wordBreak: 'break-word',
+                          }}
+                        >
+                          {card.value}
+                        </Typography>
+                      )}
                     </Box>
                     <Typography variant="caption" sx={{ color: '#888888', mt: 1, display: 'block' }}>
                       {card.sub}
@@ -1850,15 +2061,13 @@ export default function AdminDashboardPage() {
                       {visitorStats.topCountries.map((tc, idx) => (
                         <Box key={tc.country}>
                           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.8 }}>
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                              <Typography variant="subtitle2" sx={{ fontSize: '1.2rem' }}>
-                                {getFlagEmoji(tc.countryCode)}
-                              </Typography>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
+                              {renderCountryFlag(tc.countryCode, tc.country)}
                               <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#ffffff' }}>
                                 {tc.country}
                               </Typography>
-                              <Typography variant="caption" sx={{ color: '#777777', fontWeight: 700 }}>
-                                ({tc.countryCode})
+                              <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 800, backgroundColor: '#121212', px: 0.6, py: 0.1, border: '1px solid #333333' }}>
+                                {tc.countryCode}
                               </Typography>
                             </Box>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
@@ -2077,15 +2286,27 @@ export default function AdminDashboardPage() {
                   </Button>
                 </Box>
               ) : (
-                <Table sx={{ minWidth: 950 }}>
-                  <TableHead sx={{ backgroundColor: '#121212' }}>
+                <Table sx={{ minWidth: 1050 }}>
+                  <TableHead sx={{ backgroundColor: '#0D1117', borderBottom: '3px solid #F0C020' }}>
                     <TableRow>
-                      <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>VISITOR IP (X-FORWARDED-FOR)</TableCell>
-                      <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>COUNTRY & LOCATION</TableCell>
-                      <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>PAGE VISITED</TableCell>
-                      <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>DEVICE & BROWSER</TableCell>
-                      <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>REFERRER / SOURCE</TableCell>
-                      <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>TIME STAMP</TableCell>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900, py: 2, fontSize: '0.8rem', letterSpacing: '0.05em' }}>
+                        VISITOR IP & ISP
+                      </TableCell>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900, py: 2, fontSize: '0.8rem', letterSpacing: '0.05em' }}>
+                        LOCATION & COUNTRY
+                      </TableCell>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900, py: 2, fontSize: '0.8rem', letterSpacing: '0.05em' }}>
+                        PAGE VISITED
+                      </TableCell>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900, py: 2, fontSize: '0.8rem', letterSpacing: '0.05em' }}>
+                        DEVICE & BROWSER
+                      </TableCell>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900, py: 2, fontSize: '0.8rem', letterSpacing: '0.05em' }}>
+                        TRAFFIC SOURCE
+                      </TableCell>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900, py: 2, fontSize: '0.8rem', letterSpacing: '0.05em' }}>
+                        TIME LOGGED
+                      </TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -2106,135 +2327,327 @@ export default function AdminDashboardPage() {
                       })
                       .map((log) => {
                         const isDev = log.countryCode === 'DEV' || log.ip === '127.0.0.1' || log.ip === 'localhost';
+                        const pageInfo = formatPagePath(log.path);
+                        const refInfo = formatReferrerSource(log.referrer);
+                        const timeInfo = getRelativeTime(log.createdAt);
+                        const isCopied = copiedIp === log.id;
+
                         return (
                           <TableRow
                             key={log.id}
                             hover
                             sx={{
-                              '&:nth-of-type(odd)': { backgroundColor: '#181818' },
-                              '&:hover': { backgroundColor: '#242424 !important' },
-                              borderBottom: '1px solid #2B2B2B',
+                              '&:nth-of-type(odd)': { backgroundColor: '#13171F' },
+                              '&:nth-of-type(even)': { backgroundColor: '#0D1117' },
+                              '&:hover': {
+                                backgroundColor: '#1C212B !important',
+                              },
+                              borderBottom: '1px solid #21262D',
+                              transition: 'background-color 0.15s ease',
                             }}
                           >
-                            {/* IP Column */}
-                            <TableCell>
-                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            {/* IP & ISP Column */}
+                            <TableCell sx={{ py: 2, verticalAlign: 'middle' }}>
+                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
                                 <Typography
                                   variant="subtitle2"
-                                  sx={{ fontWeight: 800, color: '#ffffff', fontFamily: 'monospace', fontSize: '0.95rem' }}
+                                  sx={{
+                                    fontWeight: 900,
+                                    color: '#ffffff',
+                                    fontFamily: 'monospace',
+                                    fontSize: '0.925rem',
+                                    letterSpacing: '0.02em',
+                                  }}
                                 >
                                   {log.ip}
                                 </Typography>
+
+                                <Tooltip title={isCopied ? 'Copied IP!' : 'Copy IP to clipboard'}>
+                                  <IconButton
+                                    size="small"
+                                    onClick={() => handleCopyIp(log.ip, log.id)}
+                                    sx={{
+                                      p: 0.4,
+                                      color: isCopied ? '#00E676' : '#777777',
+                                      backgroundColor: isCopied ? 'rgba(0, 230, 118, 0.15)' : 'rgba(255,255,255,0.05)',
+                                      '&:hover': { color: '#F0C020', backgroundColor: 'rgba(240, 192, 32, 0.15)' },
+                                    }}
+                                  >
+                                    {isCopied ? (
+                                      <CheckCircleIcon sx={{ fontSize: 14, color: '#00E676' }} />
+                                    ) : (
+                                      <ContentCopyIcon sx={{ fontSize: 13 }} />
+                                    )}
+                                  </IconButton>
+                                </Tooltip>
+
                                 {isDev ? (
                                   <Chip
-                                    label="DEV / LOCAL"
+                                    label="DEV"
                                     size="small"
                                     sx={{
-                                      backgroundColor: '#333333',
+                                      backgroundColor: '#262626',
                                       color: '#F0C020',
                                       fontWeight: 900,
-                                      fontSize: '0.65rem',
-                                      height: 20,
+                                      fontSize: '0.62rem',
+                                      height: 18,
+                                      border: '1px solid #444',
                                     }}
                                   />
                                 ) : (
-                                  <Chip
-                                    label="LIVE"
-                                    size="small"
+                                  <Box
                                     sx={{
-                                      backgroundColor: '#00E676',
-                                      color: '#121212',
-                                      fontWeight: 900,
-                                      fontSize: '0.65rem',
-                                      height: 20,
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      gap: 0.5,
+                                      backgroundColor: 'rgba(0, 230, 118, 0.12)',
+                                      border: '1px solid #00E676',
+                                      px: 0.7,
+                                      py: 0.1,
+                                      borderRadius: '2px',
                                     }}
-                                  />
+                                  >
+                                    <Box
+                                      sx={{
+                                        width: 6,
+                                        height: 6,
+                                        borderRadius: '50%',
+                                        backgroundColor: '#00E676',
+                                        boxShadow: '0 0 4px #00E676',
+                                      }}
+                                    />
+                                    <Typography variant="caption" sx={{ color: '#00E676', fontWeight: 900, fontSize: '0.62rem' }}>
+                                      LIVE
+                                    </Typography>
+                                  </Box>
                                 )}
                               </Box>
-                              {log.isp && log.isp !== 'Unknown' && (
-                                <Typography variant="caption" sx={{ color: '#777777', display: 'block', fontSize: '0.75rem' }}>
-                                  ISP: {log.isp}
-                                </Typography>
-                              )}
+
+                              <Typography
+                                variant="caption"
+                                sx={{
+                                  color: '#8B949E',
+                                  display: 'block',
+                                  fontSize: '0.75rem',
+                                  fontWeight: 600,
+                                }}
+                              >
+                                {log.isp && log.isp !== 'Unknown' ? `ISP: ${log.isp}` : 'ISP: Direct Carrier'}
+                              </Typography>
                             </TableCell>
 
                             {/* Geolocation Column */}
-                            <TableCell>
-                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                <Typography variant="subtitle1" sx={{ fontSize: '1.25rem', lineHeight: 1 }}>
-                                  {getFlagEmoji(log.countryCode)}
-                                </Typography>
+                            <TableCell sx={{ py: 2, verticalAlign: 'middle' }}>
+                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                                {renderCountryFlag(log.countryCode, log.country)}
                                 <Box>
-                                  <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#ffffff' }}>
-                                    {log.country}
-                                  </Typography>
-                                  <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 700, display: 'block' }}>
-                                    {log.city !== 'Unknown' ? `${log.city}, ` : ''}{log.region !== 'Unknown' ? log.region : ''}
+                                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
+                                    <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#ffffff', fontSize: '0.9rem' }}>
+                                      {log.country || 'Unknown'}
+                                    </Typography>
+                                    {log.countryCode && log.countryCode !== 'DEV' && log.countryCode !== 'UN' && (
+                                      <Box
+                                        component="span"
+                                        sx={{
+                                          fontSize: '0.65rem',
+                                          fontWeight: 900,
+                                          backgroundColor: '#21262D',
+                                          border: '1px solid #30363D',
+                                          color: '#F0C020',
+                                          px: 0.6,
+                                          py: 0.1,
+                                          borderRadius: '2px',
+                                        }}
+                                      >
+                                        {log.countryCode}
+                                      </Box>
+                                    )}
+                                  </Box>
+                                  <Typography
+                                    variant="caption"
+                                    sx={{
+                                      color: '#E6EDF3',
+                                      fontWeight: 600,
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      gap: 0.4,
+                                      mt: 0.3,
+                                      fontSize: '0.78rem',
+                                    }}
+                                  >
+                                    <LocationOnIcon sx={{ fontSize: 13, color: '#F0C020' }} />
+                                    {log.city !== 'Unknown' && log.city ? `${log.city}, ` : ''}
+                                    {log.region !== 'Unknown' && log.region ? log.region : (log.city === 'Unknown' ? 'Metro Area' : '')}
                                   </Typography>
                                 </Box>
                               </Box>
                             </TableCell>
 
                             {/* Page Visited Column */}
-                            <TableCell>
-                              <Chip
-                                label={log.path}
-                                size="small"
-                                sx={{
-                                  backgroundColor: log.path === '/' ? '#F0C020' : '#2A2A2A',
-                                  color: log.path === '/' ? '#121212' : '#ffffff',
-                                  fontWeight: 900,
-                                  fontFamily: 'monospace',
-                                  fontSize: '0.8rem',
-                                  border: '1px solid #444444',
-                                }}
-                              />
+                            <TableCell sx={{ py: 2, verticalAlign: 'middle' }}>
+                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
+                                <Tooltip title={`Raw URL Path: ${log.path}`}>
+                                  <Chip
+                                    label={pageInfo.label}
+                                    size="small"
+                                    sx={{
+                                      backgroundColor: pageInfo.bg,
+                                      color: pageInfo.color,
+                                      fontWeight: 800,
+                                      fontSize: '0.75rem',
+                                      height: 26,
+                                      border: '1px solid rgba(255,255,255,0.2)',
+                                      boxShadow: '1px 1px 0px #000000',
+                                      maxWidth: 240,
+                                      '& .MuiChip-label': {
+                                        overflow: 'hidden',
+                                        textOverflow: 'ellipsis',
+                                        whiteSpace: 'nowrap',
+                                      },
+                                    }}
+                                  />
+                                </Tooltip>
+                                <Tooltip title="Open page in new tab">
+                                  <IconButton
+                                    component="a"
+                                    href={log.path}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    size="small"
+                                    sx={{
+                                      color: '#8B949E',
+                                      p: 0.5,
+                                      '&:hover': { color: '#F0C020', backgroundColor: 'rgba(240,192,32,0.1)' },
+                                    }}
+                                  >
+                                    <OpenInNewIcon sx={{ fontSize: 13 }} />
+                                  </IconButton>
+                                </Tooltip>
+                              </Box>
                             </TableCell>
 
                             {/* Device & Browser Column */}
-                            <TableCell>
-                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                <Chip
-                                  label={log.deviceType}
-                                  size="small"
-                                  sx={{
-                                    backgroundColor: log.deviceType === 'Mobile' ? '#1040C0' : '#1E1E1E',
-                                    color: '#ffffff',
-                                    fontWeight: 800,
-                                    fontSize: '0.7rem',
-                                    height: 22,
-                                    border: '1px solid #555555',
-                                  }}
-                                />
-                                <Typography variant="caption" sx={{ color: '#DDDDDD', fontWeight: 700 }}>
-                                  {log.browser} on {log.os}
+                            <TableCell sx={{ py: 2, verticalAlign: 'middle' }}>
+                              <Box>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 0.4 }}>
+                                  <Chip
+                                    icon={
+                                      log.deviceType === 'Mobile' ? (
+                                        <SmartphoneIcon sx={{ fontSize: '13px !important', color: '#93C5FD !important' }} />
+                                      ) : log.deviceType === 'Tablet' ? (
+                                        <TabletIcon sx={{ fontSize: '13px !important', color: '#C084FC !important' }} />
+                                      ) : (
+                                        <ComputerIcon sx={{ fontSize: '13px !important', color: '#FDE047 !important' }} />
+                                      )
+                                    }
+                                    label={log.deviceType}
+                                    size="small"
+                                    sx={{
+                                      backgroundColor:
+                                        log.deviceType === 'Mobile'
+                                          ? 'rgba(37, 99, 235, 0.25)'
+                                          : log.deviceType === 'Tablet'
+                                          ? 'rgba(124, 58, 237, 0.25)'
+                                          : 'rgba(240, 192, 32, 0.15)',
+                                      color: '#ffffff',
+                                      fontWeight: 800,
+                                      fontSize: '0.68rem',
+                                      height: 22,
+                                      border: '1px solid',
+                                      borderColor:
+                                        log.deviceType === 'Mobile'
+                                          ? '#3B82F6'
+                                          : log.deviceType === 'Tablet'
+                                          ? '#8B5CF6'
+                                          : '#EAB308',
+                                    }}
+                                  />
+                                  <Typography variant="caption" sx={{ color: '#ffffff', fontWeight: 800, fontSize: '0.8rem' }}>
+                                    {log.browser}
+                                  </Typography>
+                                </Box>
+                                <Typography variant="caption" sx={{ color: '#8B949E', display: 'block', fontWeight: 600, fontSize: '0.72rem' }}>
+                                  OS: {log.os}
                                 </Typography>
                               </Box>
                             </TableCell>
 
-                            {/* Referrer Column */}
-                            <TableCell>
-                              <Typography variant="caption" sx={{ color: '#AAAAAA', fontWeight: 700 }}>
-                                {log.referrer || 'Direct'}
-                              </Typography>
+                            {/* Referrer / Traffic Source Column */}
+                            <TableCell sx={{ py: 2, verticalAlign: 'middle' }}>
+                              <Tooltip title={log.referrer || 'Direct Visit (Typed URL, Bookmark, or App)'}>
+                                <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6 }}>
+                                  <Chip
+                                    label={refInfo.label}
+                                    size="small"
+                                    sx={{
+                                      backgroundColor: refInfo.badgeBg,
+                                      color: refInfo.badgeColor,
+                                      fontWeight: 800,
+                                      fontSize: '0.72rem',
+                                      height: 24,
+                                      border: `1px solid ${refInfo.badgeColor}`,
+                                      maxWidth: 220,
+                                      '& .MuiChip-label': {
+                                        overflow: 'hidden',
+                                        textOverflow: 'ellipsis',
+                                        whiteSpace: 'nowrap',
+                                      },
+                                    }}
+                                  />
+                                  {refInfo.type === 'external' && refInfo.fullUrl && (
+                                    <IconButton
+                                      component="a"
+                                      href={refInfo.fullUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      size="small"
+                                      sx={{ color: '#8B949E', p: 0.4, '&:hover': { color: '#00E676' } }}
+                                    >
+                                      <OpenInNewIcon sx={{ fontSize: 13 }} />
+                                    </IconButton>
+                                  )}
+                                </Box>
+                              </Tooltip>
+                              {refInfo.type === 'internal' && refInfo.detail && (
+                                <Typography variant="caption" sx={{ color: '#6E7681', display: 'block', mt: 0.3, fontSize: '0.68rem', fontFamily: 'monospace' }}>
+                                  from {refInfo.detail.length > 25 ? refInfo.detail.substring(0, 25) + '...' : refInfo.detail}
+                                </Typography>
+                              )}
                             </TableCell>
 
                             {/* Timestamp Column */}
-                            <TableCell>
-                              <Typography variant="caption" sx={{ color: '#DDDDDD', fontWeight: 700, display: 'block' }}>
-                                {new Date(log.createdAt).toLocaleDateString(undefined, {
-                                  month: 'short',
-                                  day: 'numeric',
-                                  year: 'numeric',
-                                })}
-                              </Typography>
-                              <Typography variant="caption" sx={{ color: '#F0C020', fontFamily: 'monospace' }}>
-                                {new Date(log.createdAt).toLocaleTimeString(undefined, {
-                                  hour: '2-digit',
-                                  minute: '2-digit',
-                                  second: '2-digit',
-                                })}
-                              </Typography>
+                            <TableCell sx={{ py: 2, verticalAlign: 'middle' }}>
+                              <Box>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, mb: 0.3 }}>
+                                  {timeInfo.isRecent ? (
+                                    <Box
+                                      sx={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: 0.5,
+                                        backgroundColor: 'rgba(0, 230, 118, 0.15)',
+                                        border: '1px solid #00E676',
+                                        px: 0.7,
+                                        py: 0.1,
+                                        borderRadius: '2px',
+                                      }}
+                                    >
+                                      <FiberManualRecordIcon sx={{ fontSize: 7, color: '#00E676' }} />
+                                      <Typography variant="caption" sx={{ color: '#00E676', fontWeight: 900, fontSize: '0.7rem' }}>
+                                        {timeInfo.text}
+                                      </Typography>
+                                    </Box>
+                                  ) : (
+                                    <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 800, fontSize: '0.75rem' }}>
+                                      {timeInfo.text}
+                                    </Typography>
+                                  )}
+                                </Box>
+                                <Typography variant="caption" sx={{ color: '#8B949E', display: 'block', fontSize: '0.7rem', fontFamily: 'monospace' }}>
+                                  {new Date(log.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} •{' '}
+                                  {new Date(log.createdAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
+                                </Typography>
+                              </Box>
                             </TableCell>
                           </TableRow>
                         );
