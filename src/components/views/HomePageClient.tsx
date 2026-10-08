@@ -145,7 +145,6 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
 
   return (
     <Box ref={heroRef} sx={{ backgroundColor: '#F0F0F0', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <StructuredData type="FAQPage" />
       <Navbar />
 
       <Box component="main" sx={{ flexGrow: 1 }}>

@@ -10,7 +10,7 @@ interface StructuredDataProps {
 export default function StructuredData({ type, data }: StructuredDataProps) {
   const organizationSchema = {
     '@context': 'https://schema.org',
-    '@type': ['Organization', 'ProfessionalService'],
+    '@type': 'ProfessionalService',
     '@id': 'https://www.codeminerals.com/#organization',
     legalName: 'Code Minerals',
     alternateName: ['CodeMinerals', 'codeminerals', 'codeminerals.com', 'Code Minerals Agency', 'Code Minerals Studio'],
@@ -67,13 +67,6 @@ export default function StructuredData({ type, data }: StructuredDataProps) {
       name: 'Nikita Pandey',
       jobTitle: 'Founder',
       url: 'https://www.codeminerals.com/about',
-    },
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.95',
-      reviewCount: '48',
-      bestRating: '5',
-      worstRating: '1',
     },
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
