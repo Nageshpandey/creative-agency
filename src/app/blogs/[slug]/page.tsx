@@ -20,23 +20,39 @@ export async function generateMetadata({
     };
   }
 
-  const coverImg = blog.coverImage
-    ? blog.coverImage.startsWith('http')
-      ? blog.coverImage
-      : `https://www.codeminerals.com${blog.coverImage.startsWith('/') ? '' : '/'}${blog.coverImage}`
+  const rawOgImg = blog.ogImage && blog.ogImage.trim() ? blog.ogImage.trim() : blog.coverImage;
+  const coverImg = rawOgImg
+    ? rawOgImg.startsWith('http')
+      ? rawOgImg
+      : `https://www.codeminerals.com${rawOgImg.startsWith('/') ? '' : '/'}${rawOgImg}`
     : 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&h=630&q=80';
 
-  const canonicalUrl = `https://www.codeminerals.com/blogs/${slug}`;
+  const finalTitle = blog.metaTitle && blog.metaTitle.trim()
+    ? blog.metaTitle.trim()
+    : `${blog.title} - Code Minerals Journal`;
+
+  const finalDescription = blog.metaDescription && blog.metaDescription.trim()
+    ? blog.metaDescription.trim()
+    : blog.excerpt;
+
+  const canonicalUrl = blog.canonicalUrl && blog.canonicalUrl.trim()
+    ? blog.canonicalUrl.trim()
+    : `https://www.codeminerals.com/blogs/${slug}`;
+
+  const keywordsList = blog.keywords && blog.keywords.trim()
+    ? blog.keywords.split(',').map((k) => k.trim()).filter(Boolean)
+    : [blog.category, 'Code Minerals', 'Software Engineering Agency', 'Web Development'];
 
   return {
-    title: `${blog.title} - Code Minerals Journal`,
-    description: blog.excerpt,
+    title: finalTitle,
+    description: finalDescription,
+    keywords: keywordsList,
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: blog.title,
-      description: blog.excerpt,
+      title: finalTitle,
+      description: finalDescription,
       type: 'article',
       url: canonicalUrl,
       siteName: 'Code Minerals',
@@ -48,14 +64,14 @@ export async function generateMetadata({
           url: coverImg,
           width: 1200,
           height: 630,
-          alt: blog.title,
+          alt: finalTitle,
         },
       ],
     },
     twitter: {
       card: 'summary_large_image',
-      title: blog.title,
-      description: blog.excerpt,
+      title: finalTitle,
+      description: finalDescription,
       images: [coverImg],
     },
   };
@@ -79,8 +95,9 @@ export default async function SingleBlogPostPage({
     ? {
         '@context': 'https://schema.org',
         '@type': 'BlogPosting',
-        headline: blog.title,
-        description: blog.excerpt,
+        headline: blog.metaTitle && blog.metaTitle.trim() ? blog.metaTitle.trim() : blog.title,
+        description: blog.metaDescription && blog.metaDescription.trim() ? blog.metaDescription.trim() : blog.excerpt,
+        keywords: blog.keywords && blog.keywords.trim() ? blog.keywords.trim() : undefined,
         image: [coverImg],
         datePublished: blog.publishedAt,
         dateModified: blog.publishedAt,

@@ -13,7 +13,7 @@ export default function StructuredData({ type, data }: StructuredDataProps) {
     '@type': ['Organization', 'ProfessionalService'],
     '@id': 'https://www.codeminerals.com/#organization',
     legalName: 'Code Minerals',
-    alternateName: ['CodeMinerals', 'Code Minerals Agency', 'Code Minerals Studio'],
+    alternateName: ['CodeMinerals', 'codeminerals', 'codeminerals.com', 'Code Minerals Agency', 'Code Minerals Studio'],
     name: 'Code Minerals',
     url: 'https://www.codeminerals.com',
     foundingDate: '2024',
@@ -107,6 +107,7 @@ export default function StructuredData({ type, data }: StructuredDataProps) {
     '@id': 'https://www.codeminerals.com/#website',
     url: 'https://www.codeminerals.com',
     name: 'Code Minerals',
+    alternateName: ['CodeMinerals', 'codeminerals', 'codeminerals.com'],
     datePublished: '2026-08-01T00:00:00.000Z',
     dateModified: '2026-08-27T00:00:00.000Z',
     image: {

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Container, Box, Typography, Grid, Divider, IconButton, Button } from '@mui/material';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
 import InstagramIcon from '@mui/icons-material/Instagram';
@@ -37,6 +38,9 @@ const tenServices = [
 ];
 
 export default function Footer() {
+  const pathname = usePathname();
+  const hideTopCta = pathname === '/' || pathname === '/contact';
+
   const scrollToTop = () => {
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -55,59 +59,61 @@ export default function Footer() {
         position: 'relative',
       }}
     >
-      {/* Top CTA Banner */}
-      <Box
-        sx={{
-          backgroundColor: '#F0C020',
-          color: '#121212',
-          borderBottom: '6px solid #121212',
-          py: 6,
-          px: 2,
-        }}
-      >
-        <Container maxWidth="xl">
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: { xs: 'column', md: 'row' },
-              alignItems: { xs: 'flex-start', md: 'center' },
-              justifyContent: 'space-between',
-              gap: 3,
-            }}
-          >
-            <Box>
-              <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.15em', mb: 1 }}>
-                READY TO BUILD OR DESIGN?
-              </Typography>
-              <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, color: '#121212', lineHeight: 1.1 }}>
-                LET&apos;S BUILD SOMETHING EXTRAORDINARY.
-              </Typography>
+      {/* Top CTA Banner (Shown on subpages that do not already have the contact form) */}
+      {!hideTopCta && (
+        <Box
+          sx={{
+            backgroundColor: '#F0C020',
+            color: '#121212',
+            borderBottom: '6px solid #121212',
+            py: 6,
+            px: 2,
+          }}
+        >
+          <Container maxWidth="xl">
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: { xs: 'column', md: 'row' },
+                alignItems: { xs: 'flex-start', md: 'center' },
+                justifyContent: 'space-between',
+                gap: 3,
+              }}
+            >
+              <Box>
+                <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.15em', mb: 1 }}>
+                  READY TO BUILD OR DESIGN?
+                </Typography>
+                <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, color: '#121212', lineHeight: 1.1 }}>
+                  LET&apos;S BUILD SOMETHING EXTRAORDINARY.
+                </Typography>
+              </Box>
+              <Link href="/contact" style={{ textDecoration: 'none' }}>
+                <Button
+                  variant="contained"
+                  size="large"
+                  endIcon={<ArrowForwardIcon />}
+                  sx={{
+                    backgroundColor: '#D02020',
+                    color: '#ffffff',
+                    px: 4,
+                    py: 2,
+                    fontSize: '1rem',
+                    fontWeight: 900,
+                    border: '4px solid #121212',
+                    boxShadow: '6px 6px 0px #121212',
+                    '&:hover': {
+                      backgroundColor: '#1040C0',
+                    },
+                  }}
+                >
+                  START A PROJECT
+                </Button>
+              </Link>
             </Box>
-            <Link href="/contact" style={{ textDecoration: 'none' }}>
-              <Button
-                variant="contained"
-                size="large"
-                endIcon={<ArrowForwardIcon />}
-                sx={{
-                  backgroundColor: '#D02020',
-                  color: '#ffffff',
-                  px: 4,
-                  py: 2,
-                  fontSize: '1rem',
-                  fontWeight: 900,
-                  border: '4px solid #121212',
-                  boxShadow: '6px 6px 0px #121212',
-                  '&:hover': {
-                    backgroundColor: '#1040C0',
-                  },
-                }}
-              >
-                START A PROJECT
-              </Button>
-            </Link>
-          </Box>
-        </Container>
-      </Box>
+          </Container>
+        </Box>
+      )}
 
       {/* Main Footer Links */}
       <Container maxWidth="xl" sx={{ pt: 8 }}>

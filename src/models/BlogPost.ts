@@ -12,6 +12,11 @@ export interface IBlogPost extends Document {
   status: 'Draft' | 'Published';
   views: number;
   publishedAt: Date;
+  metaTitle?: string;
+  metaDescription?: string;
+  keywords?: string;
+  canonicalUrl?: string;
+  ogImage?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -29,6 +34,11 @@ const BlogPostSchema = new Schema<IBlogPost>(
     status: { type: String, default: 'Published' },
     views: { type: Number, default: 0 },
     publishedAt: { type: Date, default: Date.now },
+    metaTitle: { type: String, default: '' },
+    metaDescription: { type: String, default: '' },
+    keywords: { type: String, default: '' },
+    canonicalUrl: { type: String, default: '' },
+    ogImage: { type: String, default: '' },
   },
   {
     timestamps: true,

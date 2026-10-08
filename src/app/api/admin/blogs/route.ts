@@ -53,7 +53,22 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { title, slug, excerpt, content, category, coverImage, readTime, author, status } = body;
+    const {
+      title,
+      slug,
+      excerpt,
+      content,
+      category,
+      coverImage,
+      readTime,
+      author,
+      status,
+      metaTitle,
+      metaDescription,
+      keywords,
+      canonicalUrl,
+      ogImage,
+    } = body;
 
     if (!title || !excerpt || !content) {
       return NextResponse.json(
@@ -72,6 +87,11 @@ export async function POST(request: Request) {
       readTime,
       author,
       status: status || 'Published',
+      metaTitle,
+      metaDescription,
+      keywords,
+      canonicalUrl,
+      ogImage,
     });
 
     // Revalidate sitemap & blog cache

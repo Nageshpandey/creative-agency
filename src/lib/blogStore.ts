@@ -14,6 +14,11 @@ export interface BlogItem {
   status: 'Draft' | 'Published';
   views?: number;
   publishedAt: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  keywords?: string;
+  canonicalUrl?: string;
+  ogImage?: string;
   createdAt: string;
 }
 
@@ -56,6 +61,11 @@ export async function addBlogToStore(data: {
   readTime?: string;
   author?: string;
   status?: 'Draft' | 'Published';
+  metaTitle?: string;
+  metaDescription?: string;
+  keywords?: string;
+  canonicalUrl?: string;
+  ogImage?: string;
 }): Promise<BlogItem> {
   const finalSlug = data.slug && data.slug.trim() ? generateSlug(data.slug) : generateSlug(data.title);
   const now = new Date().toISOString();
@@ -78,6 +88,11 @@ export async function addBlogToStore(data: {
     status: data.status || 'Published',
     views: 0,
     publishedAt: now,
+    metaTitle: data.metaTitle ? data.metaTitle.trim() : '',
+    metaDescription: data.metaDescription ? data.metaDescription.trim() : '',
+    keywords: data.keywords ? data.keywords.trim() : '',
+    canonicalUrl: data.canonicalUrl ? data.canonicalUrl.trim() : '',
+    ogImage: data.ogImage ? data.ogImage.trim() : '',
     createdAt: now,
   });
 
@@ -94,6 +109,11 @@ export async function addBlogToStore(data: {
     status: doc.status as BlogItem['status'],
     views: Number(doc.views || 0),
     publishedAt: doc.publishedAt ? new Date(doc.publishedAt).toISOString() : now,
+    metaTitle: doc.metaTitle ? String(doc.metaTitle) : '',
+    metaDescription: doc.metaDescription ? String(doc.metaDescription) : '',
+    keywords: doc.keywords ? String(doc.keywords) : '',
+    canonicalUrl: doc.canonicalUrl ? String(doc.canonicalUrl) : '',
+    ogImage: doc.ogImage ? String(doc.ogImage) : '',
     createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : now,
   };
 }
@@ -140,6 +160,11 @@ export async function getBlogsFromStore(filters?: {
       status: (doc.status as BlogItem['status']) || 'Published',
       views: Number(doc.views || 0),
       publishedAt: doc.publishedAt ? new Date(doc.publishedAt as string | Date).toISOString() : new Date().toISOString(),
+      metaTitle: doc.metaTitle ? String(doc.metaTitle) : '',
+      metaDescription: doc.metaDescription ? String(doc.metaDescription) : '',
+      keywords: doc.keywords ? String(doc.keywords) : '',
+      canonicalUrl: doc.canonicalUrl ? String(doc.canonicalUrl) : '',
+      ogImage: doc.ogImage ? String(doc.ogImage) : '',
       createdAt: doc.createdAt ? new Date(doc.createdAt as string | Date).toISOString() : new Date().toISOString(),
     }));
 
@@ -192,6 +217,11 @@ export async function getBlogBySlugFromStore(slug: string): Promise<BlogItem | n
       status: (doc.status as BlogItem['status']) || 'Published',
       views: Number(doc.views || 0),
       publishedAt: doc.publishedAt ? new Date(doc.publishedAt as string | Date).toISOString() : new Date().toISOString(),
+      metaTitle: doc.metaTitle ? String(doc.metaTitle) : '',
+      metaDescription: doc.metaDescription ? String(doc.metaDescription) : '',
+      keywords: doc.keywords ? String(doc.keywords) : '',
+      canonicalUrl: doc.canonicalUrl ? String(doc.canonicalUrl) : '',
+      ogImage: doc.ogImage ? String(doc.ogImage) : '',
       createdAt: doc.createdAt ? new Date(doc.createdAt as string | Date).toISOString() : new Date().toISOString(),
     };
   } catch (err) {

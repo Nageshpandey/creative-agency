@@ -49,6 +49,11 @@ import ArticleIcon from '@mui/icons-material/Article';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import PublishIcon from '@mui/icons-material/Publish';
 import UnpublishedIcon from '@mui/icons-material/Unpublished';
+import PublicIcon from '@mui/icons-material/Public';
+import LocationOnIcon from '@mui/icons-material/LocationOn';
+import DevicesIcon from '@mui/icons-material/Devices';
+import ClearAllIcon from '@mui/icons-material/ClearAll';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import RichTextEditor from '@/components/RichTextEditor';
@@ -88,6 +93,11 @@ interface BlogArticle {
   status: 'Draft' | 'Published';
   views?: number;
   publishedAt: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  keywords?: string;
+  canonicalUrl?: string;
+  ogImage?: string;
   createdAt: string;
 }
 
@@ -116,6 +126,43 @@ const projectTypeOptions = [
 
 const blogCategories = [...BLOG_CATEGORIES];
 
+interface VisitorLogItem {
+  id: string;
+  ip: string;
+  country: string;
+  countryCode: string;
+  city: string;
+  region: string;
+  isp: string;
+  path: string;
+  referrer: string;
+  userAgent: string;
+  deviceType: 'Mobile' | 'Desktop' | 'Tablet';
+  browser: string;
+  os: string;
+  createdAt: string;
+}
+
+interface VisitorStats {
+  totalVisits: number;
+  todayVisits: number;
+  uniqueVisitors: number;
+  topCountries: Array<{ country: string; countryCode: string; count: number; percentage: number }>;
+  topPages: Array<{ path: string; count: number }>;
+  recentVisitors: VisitorLogItem[];
+}
+
+const getFlagEmoji = (code: string) => {
+  if (!code || code === 'UN' || code === 'DEV') return '🌐';
+  try {
+    return code
+      .toUpperCase()
+      .replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt(0)));
+  } catch {
+    return '🌐';
+  }
+};
+
 export default function AdminDashboardPage() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [usernameInput, setUsernameInput] = useState<string>('');
@@ -124,7 +171,13 @@ export default function AdminDashboardPage() {
   const [loginError, setLoginError] = useState<boolean>(false);
 
   // Tab State
-  const [activeTab, setActiveTab] = useState<'inquiries' | 'blogs'>('inquiries');
+  const [activeTab, setActiveTab] = useState<'inquiries' | 'blogs' | 'visitors'>('inquiries');
+
+  // Visitors & Geo Traffic State
+  const [visitorStats, setVisitorStats] = useState<VisitorStats | null>(null);
+  const [loadingVisitors, setLoadingVisitors] = useState<boolean>(false);
+  const [visitorSearch, setVisitorSearch] = useState<string>('');
+  const [clearVisitorsModal, setClearVisitorsModal] = useState<boolean>(false);
 
   // Inquiries State
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
@@ -186,6 +239,11 @@ export default function AdminDashboardPage() {
     readTime: string;
     author: string;
     status: 'Draft' | 'Published';
+    metaTitle: string;
+    metaDescription: string;
+    keywords: string;
+    canonicalUrl: string;
+    ogImage: string;
   }>({
     title: '',
     slug: '',
@@ -196,9 +254,15 @@ export default function AdminDashboardPage() {
     readTime: '5 min read',
     author: 'Code Minerals Team',
     status: 'Published',
+    metaTitle: '',
+    metaDescription: '',
+    keywords: '',
+    canonicalUrl: '',
+    ogImage: '',
   });
   const [editorTab, setEditorTab] = useState<'write' | 'preview'>('write');
   const [savingBlog, setSavingBlog] = useState<boolean>(false);
+  const [generatingSeo, setGeneratingSeo] = useState<boolean>(false);
 
   // Delete Confirmation
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; type: 'inquiry' | 'blog' } | null>(null);
@@ -278,15 +342,87 @@ export default function AdminDashboardPage() {
     }
   }, [searchBlogs, blogCategoryFilter, blogStatusFilter, blogs.length]);
 
+  // Fetch Visitor Geo Stats
+  const fetchVisitorStats = useCallback(async () => {
+    setLoadingVisitors(true);
+    try {
+      const res = await fetch(`/api/admin/visitors?_t=${Date.now()}`, {
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache' },
+      });
+      const data = await res.json();
+      if (data.success && data.stats) {
+        setVisitorStats(data.stats);
+      }
+    } catch {
+      setSnackbar({ open: true, message: 'Error loading visitor traffic logs.', severity: 'error' });
+    } finally {
+      setLoadingVisitors(false);
+    }
+  }, []);
+
+  const handleClearVisitorLogs = async () => {
+    try {
+      const res = await fetch('/api/admin/visitors', { method: 'DELETE' });
+      const data = await res.json();
+      if (data.success) {
+        setSnackbar({ open: true, message: 'All visitor traffic logs cleared.', severity: 'info' });
+        fetchVisitorStats();
+      } else {
+        setSnackbar({ open: true, message: 'Failed to clear logs.', severity: 'error' });
+      }
+    } catch {
+      setSnackbar({ open: true, message: 'Error communicating with server.', severity: 'error' });
+    } finally {
+      setClearVisitorsModal(false);
+    }
+  };
+
+  const handleExportVisitorCSV = () => {
+    if (!visitorStats?.recentVisitors || visitorStats.recentVisitors.length === 0) {
+      setSnackbar({ open: true, message: 'No visitor logs to export.', severity: 'info' });
+      return;
+    }
+
+    const headers = ['IP', 'Country', 'Country Code', 'City', 'Region', 'ISP', 'Page Visited', 'Referrer', 'Device', 'Browser', 'OS', 'Timestamp'];
+    const rows = visitorStats.recentVisitors.map((v) => [
+      `"${v.ip}"`,
+      `"${(v.country || '').replace(/"/g, '""')}"`,
+      `"${v.countryCode || ''}"`,
+      `"${(v.city || '').replace(/"/g, '""')}"`,
+      `"${(v.region || '').replace(/"/g, '""')}"`,
+      `"${(v.isp || '').replace(/"/g, '""')}"`,
+      `"${v.path}"`,
+      `"${(v.referrer || '').replace(/"/g, '""')}"`,
+      `"${v.deviceType}"`,
+      `"${v.browser}"`,
+      `"${v.os}"`,
+      `"${new Date(v.createdAt).toLocaleString()}"`,
+    ]);
+
+    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `Code_Minerals_Visitors_Geo_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    setSnackbar({ open: true, message: 'Visitor geo-traffic report exported successfully.', severity: 'success' });
+  };
+
   useEffect(() => {
     if (isAuthenticated) {
       if (activeTab === 'inquiries') {
         fetchInquiries();
-      } else {
+      } else if (activeTab === 'blogs') {
         fetchBlogs();
+      } else if (activeTab === 'visitors') {
+        fetchVisitorStats();
       }
     }
-  }, [isAuthenticated, activeTab, fetchInquiries, fetchBlogs]);
+  }, [isAuthenticated, activeTab, fetchInquiries, fetchBlogs, fetchVisitorStats]);
 
   // Username & Password Login
   const handleLoginSubmit = (e: React.FormEvent) => {
@@ -412,6 +548,11 @@ export default function AdminDashboardPage() {
         readTime: blogToEdit.readTime || '5 min read',
         author: blogToEdit.author || 'Code Minerals Team',
         status: blogToEdit.status,
+        metaTitle: blogToEdit.metaTitle || '',
+        metaDescription: blogToEdit.metaDescription || '',
+        keywords: blogToEdit.keywords || '',
+        canonicalUrl: blogToEdit.canonicalUrl || '',
+        ogImage: blogToEdit.ogImage || '',
       });
     } else {
       setEditingBlogId(null);
@@ -425,6 +566,11 @@ export default function AdminDashboardPage() {
         readTime: '5 min read',
         author: 'Code Minerals Team',
         status: 'Published',
+        metaTitle: '',
+        metaDescription: '',
+        keywords: '',
+        canonicalUrl: '',
+        ogImage: '',
       });
     }
     setEditorTab('write');
@@ -445,6 +591,47 @@ export default function AdminDashboardPage() {
       title: newTitle,
       slug: editingBlogId ? prev.slug : generatedSlug, // Auto fill slug if creating new
     }));
+  };
+
+  // AI / Heuristic Auto-generate SEO Metadata & Keywords
+  const handleGenerateSeo = async () => {
+    if (!blogFormData.title && !blogFormData.content) {
+      setSnackbar({ open: true, message: 'Please write a title or some article content first.', severity: 'error' });
+      return;
+    }
+    setGeneratingSeo(true);
+    try {
+      const res = await fetch('/api/admin/blogs/seo-helper', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: blogFormData.title,
+          content: blogFormData.content,
+          excerpt: blogFormData.excerpt,
+          category: blogFormData.category,
+        }),
+      });
+      const data = await res.json();
+      if (data.success && data.data) {
+        setBlogFormData((prev) => ({
+          ...prev,
+          metaTitle: data.data.metaTitle || prev.metaTitle,
+          metaDescription: data.data.metaDescription || prev.metaDescription,
+          keywords: data.data.keywords || prev.keywords,
+        }));
+        setSnackbar({
+          open: true,
+          message: data.source === 'ai-gemini' ? '✨ AI SEO Metadata & Keywords generated!' : '⚡ SEO Keywords & Meta tags auto-generated successfully!',
+          severity: 'success',
+        });
+      } else {
+        setSnackbar({ open: true, message: data.message || 'Failed to generate SEO', severity: 'error' });
+      }
+    } catch {
+      setSnackbar({ open: true, message: 'Network error generating SEO.', severity: 'error' });
+    } finally {
+      setGeneratingSeo(false);
+    }
   };
 
   // Toggle Blog Status (Publish / Unpublish)
@@ -808,7 +995,7 @@ export default function AdminDashboardPage() {
             )}
 
             <Button
-              onClick={activeTab === 'inquiries' ? fetchInquiries : fetchBlogs}
+              onClick={activeTab === 'inquiries' ? fetchInquiries : activeTab === 'blogs' ? fetchBlogs : fetchVisitorStats}
               variant="contained"
               startIcon={<RefreshIcon />}
               sx={{
@@ -841,6 +1028,39 @@ export default function AdminDashboardPage() {
               </Button>
             )}
 
+            {activeTab === 'visitors' && (
+              <>
+                <Button
+                  onClick={handleExportVisitorCSV}
+                  variant="contained"
+                  startIcon={<DownloadIcon />}
+                  sx={{
+                    backgroundColor: '#F0C020',
+                    color: '#121212',
+                    fontWeight: 900,
+                    border: '2px solid #121212',
+                    boxShadow: '4px 4px 0px #00E676',
+                    '&:hover': { backgroundColor: '#ffffff', color: '#121212' },
+                  }}
+                >
+                  EXPORT LOGS CSV
+                </Button>
+                <Button
+                  onClick={() => setClearVisitorsModal(true)}
+                  variant="outlined"
+                  startIcon={<ClearAllIcon />}
+                  sx={{
+                    color: '#D02020',
+                    borderColor: '#D02020',
+                    fontWeight: 900,
+                    '&:hover': { backgroundColor: '#D02020', color: '#ffffff' },
+                  }}
+                >
+                  CLEAR LOGS
+                </Button>
+              </>
+            )}
+
             <Button
               onClick={handleLogout}
               variant="contained"
@@ -860,7 +1080,7 @@ export default function AdminDashboardPage() {
         </Box>
 
         {/* TABS NAVIGATION */}
-        <Box sx={{ display: 'flex', gap: 2, mb: 4, borderBottom: '3px solid #333333', pb: 0 }}>
+        <Box sx={{ display: 'flex', gap: 2, mb: 4, borderBottom: '3px solid #333333', pb: 0, flexWrap: 'wrap' }}>
           <Button
             onClick={() => setActiveTab('inquiries')}
             sx={{
@@ -894,6 +1114,24 @@ export default function AdminDashboardPage() {
             }}
           >
             BLOG POSTS & EDITOR
+          </Button>
+
+          <Button
+            onClick={() => setActiveTab('visitors')}
+            startIcon={<PublicIcon />}
+            sx={{
+              py: 1.5,
+              px: 3,
+              fontSize: '1rem',
+              fontWeight: 900,
+              color: activeTab === 'visitors' ? '#121212' : '#ffffff',
+              backgroundColor: activeTab === 'visitors' ? '#F0C020' : 'transparent',
+              border: activeTab === 'visitors' ? '3px solid #ffffff' : '3px solid transparent',
+              boxShadow: activeTab === 'visitors' ? '4px 4px 0px #00E676' : 'none',
+              '&:hover': { backgroundColor: activeTab === 'visitors' ? '#F0C020' : '#2A2A2A' },
+            }}
+          >
+            TRAFFIC & GEO LOCATIONS {visitorStats ? `(${visitorStats.totalVisits})` : ''}
           </Button>
         </Box>
 
@@ -1496,6 +1734,517 @@ export default function AdminDashboardPage() {
             </TableContainer>
           </>
         )}
+
+        {/* TAB 3: VISITOR TRAFFIC & GEO LOCATIONS */}
+        {activeTab === 'visitors' && (
+          <>
+            {/* Top Stat Cards */}
+            <Grid container spacing={3} sx={{ mb: 5 }}>
+              {[
+                {
+                  label: 'TOTAL WEBSITE VISITS',
+                  value: visitorStats?.totalVisits ?? 0,
+                  sub: 'All recorded sessions',
+                  color: '#ffffff',
+                  border: '#F0C020',
+                },
+                {
+                  label: "TODAY'S VISITS",
+                  value: visitorStats?.todayVisits ?? 0,
+                  sub: 'Traffic since 00:00 UTC',
+                  color: '#00E676',
+                  border: '#00E676',
+                },
+                {
+                  label: 'UNIQUE IP VISITORS',
+                  value: visitorStats?.uniqueVisitors ?? 0,
+                  sub: 'Distinct client IPs detected',
+                  color: '#F0C020',
+                  border: '#1040C0',
+                },
+                {
+                  label: 'TOP TRAFFIC COUNTRY',
+                  value: visitorStats?.topCountries?.[0]
+                    ? `${getFlagEmoji(visitorStats.topCountries[0].countryCode)} ${visitorStats.topCountries[0].country}`
+                    : 'Awaiting Visits',
+                  sub: visitorStats?.topCountries?.[0]
+                    ? `${visitorStats.topCountries[0].count} visits (${visitorStats.topCountries[0].percentage}%)`
+                    : 'No data yet',
+                  color: '#D02020',
+                  border: '#D02020',
+                  isCountry: true,
+                },
+              ].map((card) => (
+                <Grid key={card.label} size={{ xs: 12, sm: 6, md: 3 }}>
+                  <Box
+                    sx={{
+                      backgroundColor: '#1E1E1E',
+                      border: `3px solid ${card.border}`,
+                      boxShadow: `4px 4px 0px ${card.border}`,
+                      p: 3,
+                      height: '100%',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                    }}
+                  >
+                    <Box>
+                      <Typography variant="caption" sx={{ fontWeight: 900, color: '#AAAAAA', letterSpacing: '0.1em' }}>
+                        {card.label}
+                      </Typography>
+                      <Typography
+                        variant={card.isCountry ? 'h4' : 'h2'}
+                        sx={{
+                          fontWeight: 900,
+                          color: card.color,
+                          mt: 1,
+                          fontSize: card.isCountry ? '1.5rem' : '2.5rem',
+                          wordBreak: 'break-word',
+                        }}
+                      >
+                        {card.value}
+                      </Typography>
+                    </Box>
+                    <Typography variant="caption" sx={{ color: '#888888', mt: 1, display: 'block' }}>
+                      {card.sub}
+                    </Typography>
+                  </Box>
+                </Grid>
+              ))}
+            </Grid>
+
+            {/* Middle Row: Global Reach Breakdown & Top Visited Pages */}
+            <Grid container spacing={3} sx={{ mb: 5 }}>
+              {/* Left Column: Top Countries with Visual Percentage Bars */}
+              <Grid size={{ xs: 12, md: 7 }}>
+                <Paper
+                  elevation={0}
+                  sx={{
+                    backgroundColor: '#1E1E1E',
+                    border: '3px solid #F0C020',
+                    boxShadow: '6px 6px 0px #F0C020',
+                    p: 3.5,
+                    height: '100%',
+                  }}
+                >
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                      <PublicIcon sx={{ color: '#F0C020', fontSize: '1.8rem' }} />
+                      <Typography variant="h6" sx={{ fontWeight: 900, color: '#ffffff' }}>
+                        GLOBAL VISITOR DISTRIBUTION (COUNTRIES)
+                      </Typography>
+                    </Box>
+                    <Chip
+                      label={`${visitorStats?.topCountries?.length || 0} COUNTRIES`}
+                      size="small"
+                      sx={{ backgroundColor: '#121212', color: '#F0C020', border: '1px solid #F0C020', fontWeight: 900 }}
+                    />
+                  </Box>
+
+                  {(!visitorStats?.topCountries || visitorStats.topCountries.length === 0) ? (
+                    <Box sx={{ p: 4, textAlign: 'center', color: '#888888' }}>
+                      <Typography variant="body2">No country data recorded yet. Browse the site to register logs.</Typography>
+                    </Box>
+                  ) : (
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                      {visitorStats.topCountries.map((tc, idx) => (
+                        <Box key={tc.country}>
+                          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.8 }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                              <Typography variant="subtitle2" sx={{ fontSize: '1.2rem' }}>
+                                {getFlagEmoji(tc.countryCode)}
+                              </Typography>
+                              <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#ffffff' }}>
+                                {tc.country}
+                              </Typography>
+                              <Typography variant="caption" sx={{ color: '#777777', fontWeight: 700 }}>
+                                ({tc.countryCode})
+                              </Typography>
+                            </Box>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                              <Typography variant="caption" sx={{ fontWeight: 800, color: '#F0C020' }}>
+                                {tc.count} {tc.count === 1 ? 'visit' : 'visits'}
+                              </Typography>
+                              <Chip
+                                label={`${tc.percentage}%`}
+                                size="small"
+                                sx={{
+                                  backgroundColor: idx === 0 ? '#D02020' : '#121212',
+                                  color: '#ffffff',
+                                  fontWeight: 900,
+                                  fontSize: '0.75rem',
+                                  height: 22,
+                                  border: '1px solid #444444',
+                                }}
+                              />
+                            </Box>
+                          </Box>
+                          {/* Progress bar */}
+                          <Box sx={{ width: '100%', height: 10, backgroundColor: '#121212', border: '1px solid #333333' }}>
+                            <Box
+                              sx={{
+                                width: `${Math.min(100, Math.max(tc.percentage, 4))}%`,
+                                height: '100%',
+                                backgroundColor: idx === 0 ? '#F0C020' : idx === 1 ? '#1040C0' : idx === 2 ? '#00E676' : '#888888',
+                                transition: 'width 0.4s ease-in-out',
+                              }}
+                            />
+                          </Box>
+                        </Box>
+                      ))}
+                    </Box>
+                  )}
+                </Paper>
+              </Grid>
+
+              {/* Right Column: Top Visited Pages */}
+              <Grid size={{ xs: 12, md: 5 }}>
+                <Paper
+                  elevation={0}
+                  sx={{
+                    backgroundColor: '#1E1E1E',
+                    border: '3px solid #1040C0',
+                    boxShadow: '6px 6px 0px #1040C0',
+                    p: 3.5,
+                    height: '100%',
+                  }}
+                >
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                      <ArticleIcon sx={{ color: '#1040C0', fontSize: '1.8rem' }} />
+                      <Typography variant="h6" sx={{ fontWeight: 900, color: '#ffffff' }}>
+                        TOP VIEWED ROUTES
+                      </Typography>
+                    </Box>
+                    <Typography variant="caption" sx={{ color: '#AAAAAA', fontWeight: 700 }}>
+                      URL HITS
+                    </Typography>
+                  </Box>
+
+                  {(!visitorStats?.topPages || visitorStats.topPages.length === 0) ? (
+                    <Box sx={{ p: 4, textAlign: 'center', color: '#888888' }}>
+                      <Typography variant="body2">No page visits logged yet.</Typography>
+                    </Box>
+                  ) : (
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                      {visitorStats.topPages.map((pg, idx) => (
+                        <Box
+                          key={pg.path}
+                          sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            p: 1.5,
+                            backgroundColor: '#121212',
+                            border: '1px solid #333333',
+                          }}
+                        >
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, overflow: 'hidden' }}>
+                            <Typography variant="caption" sx={{ fontWeight: 900, color: '#F0C020', minWidth: 26 }}>
+                              #{String(idx + 1).padStart(2, '0')}
+                            </Typography>
+                            <Typography
+                              variant="body2"
+                              sx={{
+                                fontWeight: 700,
+                                color: '#ffffff',
+                                fontFamily: 'monospace',
+                                textOverflow: 'ellipsis',
+                                overflow: 'hidden',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              {pg.path}
+                            </Typography>
+                          </Box>
+                          <Chip
+                            label={`${pg.count} views`}
+                            size="small"
+                            sx={{
+                              backgroundColor: '#1E1E1E',
+                              color: '#00E676',
+                              fontWeight: 900,
+                              border: '1px solid #00E676',
+                              height: 24,
+                            }}
+                          />
+                        </Box>
+                      ))}
+                    </Box>
+                  )}
+                </Paper>
+              </Grid>
+            </Grid>
+
+            {/* Search and Filters Bar */}
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: { xs: 'column', sm: 'row' },
+                justifyContent: 'space-between',
+                alignItems: { xs: 'stretch', sm: 'center' },
+                gap: 2,
+                mb: 3,
+              }}
+            >
+              <TextField
+                placeholder="Search visitor logs by IP, Country, City, URL Path, Browser, Device..."
+                size="small"
+                value={visitorSearch}
+                onChange={(e) => setVisitorSearch(e.target.value)}
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <SearchIcon sx={{ color: '#F0C020' }} />
+                      </InputAdornment>
+                    ),
+                  },
+                }}
+                sx={{
+                  flexGrow: 1,
+                  maxWidth: { sm: 600 },
+                  '& .MuiOutlinedInput-root': {
+                    backgroundColor: '#1E1E1E !important',
+                    color: '#ffffff !important',
+                    border: '2px solid #333333',
+                    '&:hover fieldset': { borderColor: '#F0C020 !important' },
+                  },
+                }}
+              />
+
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                <Chip
+                  label={`SHOWING ${(visitorStats?.recentVisitors || []).filter((v) => {
+                    if (!visitorSearch.trim()) return true;
+                    const q = visitorSearch.toLowerCase();
+                    return (
+                      v.ip.toLowerCase().includes(q) ||
+                      v.country.toLowerCase().includes(q) ||
+                      v.city.toLowerCase().includes(q) ||
+                      v.region.toLowerCase().includes(q) ||
+                      v.path.toLowerCase().includes(q) ||
+                      v.browser.toLowerCase().includes(q) ||
+                      v.os.toLowerCase().includes(q) ||
+                      v.deviceType.toLowerCase().includes(q)
+                    );
+                  }).length} OF ${visitorStats?.totalVisits || 0} LOGS`}
+                  sx={{
+                    backgroundColor: '#1E1E1E',
+                    color: '#ffffff',
+                    fontWeight: 900,
+                    border: '1px solid #444444',
+                  }}
+                />
+              </Box>
+            </Box>
+
+            {/* LIVE VISITOR LOGS TABLE */}
+            <TableContainer
+              component={Paper}
+              elevation={0}
+              sx={{
+                backgroundColor: '#1E1E1E',
+                border: '3px solid #333333',
+                borderRadius: 0,
+                boxShadow: '8px 8px 0px #121212',
+                overflowX: 'auto',
+                mb: 4,
+              }}
+            >
+              {loadingVisitors ? (
+                <Box sx={{ p: 8, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+                  <CircularProgress sx={{ color: '#F0C020' }} />
+                  <Typography variant="body2" sx={{ color: '#AAAAAA', fontWeight: 800 }}>
+                    RESOLVING IP GEOLOCATIONS & RECENT VISITOR RECORDS...
+                  </Typography>
+                </Box>
+              ) : (!visitorStats?.recentVisitors || visitorStats.recentVisitors.length === 0) ? (
+                <Box sx={{ p: 8, textAlign: 'center' }}>
+                  <Typography variant="h6" sx={{ color: '#DDDDDD', fontWeight: 800, mb: 1 }}>
+                    No Visitor Traffic Recorded Yet
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: '#888888', mb: 3 }}>
+                    Every time a user visits www.codeminerals.com from anywhere in the world, their IP (via x-forwarded-for), country, city, and device will appear here instantly.
+                  </Typography>
+                  <Button
+                    onClick={fetchVisitorStats}
+                    variant="contained"
+                    startIcon={<RefreshIcon />}
+                    sx={{ backgroundColor: '#F0C020', color: '#121212', fontWeight: 900 }}
+                  >
+                    CHECK AGAIN
+                  </Button>
+                </Box>
+              ) : (
+                <Table sx={{ minWidth: 950 }}>
+                  <TableHead sx={{ backgroundColor: '#121212' }}>
+                    <TableRow>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>VISITOR IP (X-FORWARDED-FOR)</TableCell>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>COUNTRY & LOCATION</TableCell>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>PAGE VISITED</TableCell>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>DEVICE & BROWSER</TableCell>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>REFERRER / SOURCE</TableCell>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900 }}>TIME STAMP</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {(visitorStats?.recentVisitors || [])
+                      .filter((v) => {
+                        if (!visitorSearch.trim()) return true;
+                        const q = visitorSearch.toLowerCase();
+                        return (
+                          v.ip.toLowerCase().includes(q) ||
+                          v.country.toLowerCase().includes(q) ||
+                          v.city.toLowerCase().includes(q) ||
+                          v.region.toLowerCase().includes(q) ||
+                          v.path.toLowerCase().includes(q) ||
+                          v.browser.toLowerCase().includes(q) ||
+                          v.os.toLowerCase().includes(q) ||
+                          v.deviceType.toLowerCase().includes(q)
+                        );
+                      })
+                      .map((log) => {
+                        const isDev = log.countryCode === 'DEV' || log.ip === '127.0.0.1' || log.ip === 'localhost';
+                        return (
+                          <TableRow
+                            key={log.id}
+                            hover
+                            sx={{
+                              '&:nth-of-type(odd)': { backgroundColor: '#181818' },
+                              '&:hover': { backgroundColor: '#242424 !important' },
+                              borderBottom: '1px solid #2B2B2B',
+                            }}
+                          >
+                            {/* IP Column */}
+                            <TableCell>
+                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                <Typography
+                                  variant="subtitle2"
+                                  sx={{ fontWeight: 800, color: '#ffffff', fontFamily: 'monospace', fontSize: '0.95rem' }}
+                                >
+                                  {log.ip}
+                                </Typography>
+                                {isDev ? (
+                                  <Chip
+                                    label="DEV / LOCAL"
+                                    size="small"
+                                    sx={{
+                                      backgroundColor: '#333333',
+                                      color: '#F0C020',
+                                      fontWeight: 900,
+                                      fontSize: '0.65rem',
+                                      height: 20,
+                                    }}
+                                  />
+                                ) : (
+                                  <Chip
+                                    label="LIVE"
+                                    size="small"
+                                    sx={{
+                                      backgroundColor: '#00E676',
+                                      color: '#121212',
+                                      fontWeight: 900,
+                                      fontSize: '0.65rem',
+                                      height: 20,
+                                    }}
+                                  />
+                                )}
+                              </Box>
+                              {log.isp && log.isp !== 'Unknown' && (
+                                <Typography variant="caption" sx={{ color: '#777777', display: 'block', fontSize: '0.75rem' }}>
+                                  ISP: {log.isp}
+                                </Typography>
+                              )}
+                            </TableCell>
+
+                            {/* Geolocation Column */}
+                            <TableCell>
+                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                <Typography variant="subtitle1" sx={{ fontSize: '1.25rem', lineHeight: 1 }}>
+                                  {getFlagEmoji(log.countryCode)}
+                                </Typography>
+                                <Box>
+                                  <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#ffffff' }}>
+                                    {log.country}
+                                  </Typography>
+                                  <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 700, display: 'block' }}>
+                                    {log.city !== 'Unknown' ? `${log.city}, ` : ''}{log.region !== 'Unknown' ? log.region : ''}
+                                  </Typography>
+                                </Box>
+                              </Box>
+                            </TableCell>
+
+                            {/* Page Visited Column */}
+                            <TableCell>
+                              <Chip
+                                label={log.path}
+                                size="small"
+                                sx={{
+                                  backgroundColor: log.path === '/' ? '#F0C020' : '#2A2A2A',
+                                  color: log.path === '/' ? '#121212' : '#ffffff',
+                                  fontWeight: 900,
+                                  fontFamily: 'monospace',
+                                  fontSize: '0.8rem',
+                                  border: '1px solid #444444',
+                                }}
+                              />
+                            </TableCell>
+
+                            {/* Device & Browser Column */}
+                            <TableCell>
+                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                <Chip
+                                  label={log.deviceType}
+                                  size="small"
+                                  sx={{
+                                    backgroundColor: log.deviceType === 'Mobile' ? '#1040C0' : '#1E1E1E',
+                                    color: '#ffffff',
+                                    fontWeight: 800,
+                                    fontSize: '0.7rem',
+                                    height: 22,
+                                    border: '1px solid #555555',
+                                  }}
+                                />
+                                <Typography variant="caption" sx={{ color: '#DDDDDD', fontWeight: 700 }}>
+                                  {log.browser} on {log.os}
+                                </Typography>
+                              </Box>
+                            </TableCell>
+
+                            {/* Referrer Column */}
+                            <TableCell>
+                              <Typography variant="caption" sx={{ color: '#AAAAAA', fontWeight: 700 }}>
+                                {log.referrer || 'Direct'}
+                              </Typography>
+                            </TableCell>
+
+                            {/* Timestamp Column */}
+                            <TableCell>
+                              <Typography variant="caption" sx={{ color: '#DDDDDD', fontWeight: 700, display: 'block' }}>
+                                {new Date(log.createdAt).toLocaleDateString(undefined, {
+                                  month: 'short',
+                                  day: 'numeric',
+                                  year: 'numeric',
+                                })}
+                              </Typography>
+                              <Typography variant="caption" sx={{ color: '#F0C020', fontFamily: 'monospace' }}>
+                                {new Date(log.createdAt).toLocaleTimeString(undefined, {
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                  second: '2-digit',
+                                })}
+                              </Typography>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                  </TableBody>
+                </Table>
+              )}
+            </TableContainer>
+          </>
+        )}
       </Container>
 
       {/* RICH BLOG POST EDITOR MODAL */}
@@ -1798,6 +2547,227 @@ export default function AdminDashboardPage() {
                 />
               </Grid>
 
+              {/* SEO & META DATA CONFIGURATION SECTION (HEAD TAGS ONLY - HIDDEN IN UI) */}
+              <Grid size={{ xs: 12 }}>
+                <Box
+                  sx={{
+                    p: 2.5,
+                    backgroundColor: '#161616',
+                    border: '2px solid #F0C020',
+                    boxShadow: '4px 4px 0px #121212',
+                    mb: 1,
+                  }}
+                >
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2, flexWrap: 'wrap', gap: 1.5 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Box sx={{ width: 10, height: 10, backgroundColor: '#00E676', border: '1px solid #ffffff' }} />
+                      <Typography variant="subtitle1" sx={{ fontWeight: 900, color: '#F0C020', fontSize: '1rem' }}>
+                        SEO & SEARCH ENGINE META DATA (GOOGLE HEAD TAGS)
+                      </Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                      <Button
+                        size="small"
+                        onClick={handleGenerateSeo}
+                        disabled={generatingSeo}
+                        startIcon={generatingSeo ? <CircularProgress size={16} sx={{ color: '#121212' }} /> : <AutoAwesomeIcon />}
+                        sx={{
+                          backgroundColor: '#00E676',
+                          color: '#121212',
+                          fontWeight: 900,
+                          fontSize: '0.75rem',
+                          px: 2,
+                          py: 0.6,
+                          border: '2px solid #ffffff',
+                          boxShadow: '3px 3px 0px #121212',
+                          '&:hover': { backgroundColor: '#F0C020' },
+                        }}
+                      >
+                        {generatingSeo ? 'GENERATING WITH AI...' : '✨ AUTO-GENERATE SEO WITH AI'}
+                      </Button>
+                      <Chip
+                        label="HIDDEN FROM PUBLIC UI BODY"
+                        size="small"
+                        sx={{
+                          backgroundColor: '#1E1E1E',
+                          color: '#00E676',
+                          border: '1px solid #00E676',
+                          fontWeight: 900,
+                          fontSize: '0.7rem',
+                        }}
+                      />
+                    </Box>
+                  </Box>
+
+                  <Typography variant="caption" sx={{ color: '#AAAAAA', mb: 2.5, display: 'block', lineHeight: 1.5 }}>
+                    💡 Yeh saara data (Keywords, Meta Title, Meta Description) direct HTML <code>&lt;head&gt;</code> meta tags me inject hoga Google search ranking ke liye. Yeh visitor ke samne blog ke visual design me <strong>nahi dikhega</strong>.
+                  </Typography>
+
+                  <Grid container spacing={2}>
+                    <Grid size={{ xs: 12 }}>
+                      <TextField
+                        fullWidth
+                        label="SEO Keywords & Search Tags (Comma Separated)"
+                        value={blogFormData.keywords}
+                        onChange={(e) => setBlogFormData({ ...blogFormData, keywords: e.target.value })}
+                        placeholder="e.g. web development, saas platform, custom software, nextjs agency, ai solutions"
+                        helperText="Separate multiple keywords with commas. Injected into meta keywords tag & schema.org."
+                        sx={{
+                          '& .MuiInputLabel-root': { color: '#00E676 !important', fontWeight: 800 },
+                          '& .MuiOutlinedInput-root': {
+                            backgroundColor: '#121212 !important',
+                            color: '#ffffff !important',
+                            '& fieldset': { borderColor: '#444444 !important' },
+                            '&:hover fieldset': { borderColor: '#00E676 !important' },
+                            '&.Mui-focused fieldset': { borderColor: '#00E676 !important' },
+                          },
+                          '& .MuiInputBase-input': { color: '#ffffff !important', fontWeight: 700 },
+                          '& .MuiFormHelperText-root': { color: '#888888 !important' },
+                        }}
+                      />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 6 }}>
+                      <TextField
+                        fullWidth
+                        label="Custom SEO Meta Title (Optional)"
+                        value={blogFormData.metaTitle}
+                        onChange={(e) => setBlogFormData({ ...blogFormData, metaTitle: e.target.value })}
+                        placeholder="Leave blank to automatically use Article Title"
+                        helperText={blogFormData.metaTitle ? `${blogFormData.metaTitle.length}/60 characters` : 'Defaults to Article Title'}
+                        sx={{
+                          '& .MuiInputLabel-root': { color: '#F0C020 !important', fontWeight: 800 },
+                          '& .MuiOutlinedInput-root': {
+                            backgroundColor: '#121212 !important',
+                            color: '#ffffff !important',
+                            '& fieldset': { borderColor: '#444444 !important' },
+                            '&:hover fieldset': { borderColor: '#F0C020 !important' },
+                            '&.Mui-focused fieldset': { borderColor: '#F0C020 !important' },
+                          },
+                          '& .MuiInputBase-input': { color: '#ffffff !important' },
+                          '& .MuiFormHelperText-root': { color: '#888888 !important' },
+                        }}
+                      />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, md: 6 }}>
+                      <TextField
+                        fullWidth
+                        label="Canonical URL (Optional)"
+                        value={blogFormData.canonicalUrl}
+                        onChange={(e) => setBlogFormData({ ...blogFormData, canonicalUrl: e.target.value })}
+                        placeholder="https://www.codeminerals.com/blogs/..."
+                        helperText="Defaults to standard blog page URL"
+                        sx={{
+                          '& .MuiInputLabel-root': { color: '#F0C020 !important', fontWeight: 800 },
+                          '& .MuiOutlinedInput-root': {
+                            backgroundColor: '#121212 !important',
+                            color: '#ffffff !important',
+                            '& fieldset': { borderColor: '#444444 !important' },
+                            '&:hover fieldset': { borderColor: '#F0C020 !important' },
+                            '&.Mui-focused fieldset': { borderColor: '#F0C020 !important' },
+                          },
+                          '& .MuiInputBase-input': { color: '#ffffff !important' },
+                          '& .MuiFormHelperText-root': { color: '#888888 !important' },
+                        }}
+                      />
+                    </Grid>
+
+                    <Grid size={{ xs: 12 }}>
+                      <TextField
+                        fullWidth
+                        multiline
+                        rows={2}
+                        label="Custom SEO Meta Description (Optional)"
+                        value={blogFormData.metaDescription}
+                        onChange={(e) => setBlogFormData({ ...blogFormData, metaDescription: e.target.value })}
+                        placeholder="Leave blank to automatically use Article Excerpt"
+                        helperText={blogFormData.metaDescription ? `${blogFormData.metaDescription.length}/160 characters` : 'Defaults to Article Excerpt for search engine snippets'}
+                        sx={{
+                          '& .MuiInputLabel-root': { color: '#F0C020 !important', fontWeight: 800 },
+                          '& .MuiOutlinedInput-root': {
+                            backgroundColor: '#121212 !important',
+                            color: '#ffffff !important',
+                            '& fieldset': { borderColor: '#444444 !important' },
+                            '&:hover fieldset': { borderColor: '#F0C020 !important' },
+                            '&.Mui-focused fieldset': { borderColor: '#F0C020 !important' },
+                          },
+                          '& .MuiInputBase-input': { color: '#ffffff !important' },
+                          '& .MuiFormHelperText-root': { color: '#888888 !important' },
+                        }}
+                      />
+                    </Grid>
+                  </Grid>
+
+                  {/* Google Search Result Live Preview Box */}
+                  <Box
+                    sx={{
+                      mt: 3,
+                      p: 2.5,
+                      backgroundColor: '#121212',
+                      border: '2px solid #333333',
+                      boxShadow: '3px 3px 0px #000000',
+                    }}
+                  >
+                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
+                      <Typography variant="caption" sx={{ color: '#00E676', fontWeight: 900, letterSpacing: '0.05em' }}>
+                        GOOGLE SEARCH SNIPPET (LIVE SERP PREVIEW)
+                      </Typography>
+                      <Chip
+                        label="REAL-TIME GOOGLE PREVIEW"
+                        size="small"
+                        sx={{ height: 20, fontSize: '0.65rem', backgroundColor: '#1E1E1E', color: '#BDC1C6', border: '1px solid #444444' }}
+                      />
+                    </Box>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.6 }}>
+                      <Box
+                        sx={{
+                          width: 20,
+                          height: 20,
+                          borderRadius: '50%',
+                          backgroundColor: '#F0C020',
+                          color: '#121212',
+                          fontWeight: 900,
+                          fontSize: '0.65rem',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        CM
+                      </Box>
+                      <Typography variant="caption" sx={{ color: '#BDC1C6', fontFamily: 'monospace', fontSize: '0.8rem' }}>
+                        https://www.codeminerals.com › blogs › {blogFormData.slug || 'article-slug'}
+                      </Typography>
+                    </Box>
+                    <Typography
+                      variant="subtitle1"
+                      sx={{
+                        color: '#8AB4F8',
+                        fontWeight: 600,
+                        fontSize: '1.1rem',
+                        lineHeight: 1.3,
+                        cursor: 'pointer',
+                        '&:hover': { textDecoration: 'underline' },
+                      }}
+                    >
+                      {blogFormData.metaTitle || blogFormData.title || 'Your Article Title'} | Code Minerals
+                    </Typography>
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        color: '#BDC1C6',
+                        fontSize: '0.88rem',
+                        mt: 0.6,
+                        lineHeight: 1.45,
+                      }}
+                    >
+                      {blogFormData.metaDescription || blogFormData.excerpt || 'Article summary description that appears in Google search engine snippets for visitors...'}
+                    </Typography>
+                  </Box>
+                </Box>
+              </Grid>
+
               <Grid size={{ xs: 12 }}>
                 <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 900, mb: 1, display: 'block' }}>
                   ARTICLE CONTENT (WYSIWYG RICH TEXT EDITOR) *
@@ -2051,6 +3021,32 @@ export default function AdminDashboardPage() {
           </Button>
           <Button onClick={handleConfirmDelete} variant="contained" color="error" sx={{ fontWeight: 900 }}>
             DELETE PERMANENTLY
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Clear Visitor Logs Confirmation Dialog */}
+      <Dialog
+        open={clearVisitorsModal}
+        onClose={() => setClearVisitorsModal(false)}
+        slotProps={{
+          paper: {
+            sx: { backgroundColor: '#1E1E1E', color: '#ffffff', border: '3px solid #D02020', p: 1 },
+          },
+        }}
+      >
+        <DialogTitle sx={{ fontWeight: 900, color: '#D02020' }}>CLEAR VISITOR TRAFFIC LOGS</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" sx={{ color: '#DDDDDD' }}>
+            Are you sure you want to erase all recorded visitor IP and geolocation logs? New visitor sessions will continue being tracked automatically.
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ p: 2 }}>
+          <Button onClick={() => setClearVisitorsModal(false)} sx={{ color: '#ffffff' }}>
+            CANCEL
+          </Button>
+          <Button onClick={handleClearVisitorLogs} variant="contained" color="error" sx={{ fontWeight: 900 }}>
+            YES, CLEAR ALL LOGS
           </Button>
         </DialogActions>
       </Dialog>

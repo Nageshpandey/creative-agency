@@ -117,13 +117,13 @@ export default function ContactPage() {
                   fontWeight: 900,
                 }}
               >
-                12 / START A PROJECT
+                GET IN TOUCH • CODE MINERALS
               </Box>
               <Typography className="gsap-hero-title" variant="h1" sx={{ fontSize: { xs: '2.5rem', md: '4rem' }, mb: 3 }}>
-                HAVE AN IDEA? LET&apos;S BUILD IT.
+                LET&apos;S TALK ABOUT YOUR PROJECT
               </Typography>
               <Typography className="gsap-hero-text" variant="body1" sx={{ fontSize: '1.2rem', color: '#444444', mb: 5, lineHeight: 1.7 }}>
-                Whether you are launching a new digital product, building a SaaS platform, integrating AI, modernizing an existing system, requesting graphic design collateral, or automating your business, Code Minerals can help turn the idea into a scalable solution.
+                Have an upcoming product launch, legacy system to modernize, or need a dedicated software engineering and design team? Tell us about your goals and we&apos;ll schedule a roadmap alignment call.
               </Typography>
 
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -141,6 +141,33 @@ export default function ContactPage() {
                   </Typography>
                   <Typography variant="h6" component="div" sx={{ fontWeight: 800 }}>
                     Under 24 Business Hours
+                  </Typography>
+                </Box>
+
+                <Box
+                  component="a"
+                  href="/solutions#estimator"
+                  sx={{
+                    p: 2.5,
+                    border: '4px solid #121212',
+                    backgroundColor: '#121212',
+                    color: '#ffffff',
+                    boxShadow: '4px 4px 0px #D02020',
+                    textDecoration: 'none',
+                    display: 'block',
+                    transition: 'all 0.2s ease',
+                    '&:hover': {
+                      backgroundColor: '#222222',
+                      transform: 'translate(-2px, -2px)',
+                      boxShadow: '6px 6px 0px #D02020',
+                    },
+                  }}
+                >
+                  <Typography variant="subtitle2" sx={{ color: '#F0C020', fontWeight: 900, display: 'flex', alignItems: 'center', gap: 1 }}>
+                    ⚡ INSTANT BUDGET & TIMELINE CALCULATOR
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: '#E0E0E0', fontWeight: 600, mt: 0.5 }}>
+                    Want a quick breakdown? Try our interactive project cost estimator →
                   </Typography>
                 </Box>
               </Box>

@@ -38,6 +38,8 @@ import MemoryIcon from '@mui/icons-material/Memory';
 import CloudIcon from '@mui/icons-material/CloudQueue';
 import SecurityIcon from '@mui/icons-material/Security';
 import SparklesIcon from '@mui/icons-material/AutoAwesome';
+import MenuBookIcon from '@mui/icons-material/MenuBook';
+import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import StructuredData from '@/components/StructuredData';
@@ -71,6 +73,12 @@ export default function BlogDetailClient({
   const [loading, setLoading] = useState<boolean>(initialBlog === undefined);
   const [copied, setCopied] = useState<boolean>(false);
   const hasIncrementedRef = useRef<string | null>(null);
+
+  // Reading progress and Table of Contents (TOC)
+  const [readingProgress, setReadingProgress] = useState<number>(0);
+  const [toc, setToc] = useState<{ id: string; text: string; level: number }[]>([]);
+  const [activeHeadingId, setActiveHeadingId] = useState<string>('');
+  const contentRef = useRef<HTMLDivElement>(null);
 
   // Increment view count when user opens the article
   useEffect(() => {
@@ -122,6 +130,91 @@ export default function BlogDetailClient({
     }
     loadArticle();
   }, [slug, blog, initialBlog]);
+
+  // Track scroll position for reading progress bar and active TOC heading
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (scrollHeight > 0) {
+        const current = window.scrollY;
+        const pct = Math.min(100, Math.max(0, (current / scrollHeight) * 100));
+        setReadingProgress(pct);
+      }
+
+      if (toc.length > 0) {
+        const headingElements = toc
+          .map((item) => document.getElementById(item.id))
+          .filter(Boolean) as HTMLElement[];
+
+        let activeId = '';
+        for (let i = 0; i < headingElements.length; i++) {
+          const el = headingElements[i];
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= 180) {
+            activeId = el.id;
+          }
+        }
+        if (activeId) {
+          setActiveHeadingId(activeId);
+        }
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [toc]);
+
+  // Extract h2 and h3 headings from article HTML
+  useEffect(() => {
+    if (!contentRef.current || !blog?.content) return;
+
+    const headings = contentRef.current.querySelectorAll('h2, h3');
+    const items: { id: string; text: string; level: number }[] = [];
+
+    headings.forEach((heading, idx) => {
+      const text = heading.textContent?.trim() || '';
+      if (!text) return;
+
+      let id = heading.id;
+      if (!id) {
+        id =
+          text
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '') || `section-${idx + 1}`;
+        heading.id = id;
+      }
+
+      items.push({
+        id,
+        text,
+        level: heading.tagName.toLowerCase() === 'h3' ? 3 : 2,
+      });
+    });
+
+    setToc(items);
+    if (items.length > 0 && !activeHeadingId) {
+      setActiveHeadingId(items[0].id);
+    }
+  }, [blog?.content, activeHeadingId]);
+
+  const scrollToHeading = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      const offset = 100;
+      const bodyRect = document.body.getBoundingClientRect().top;
+      const elementRect = el.getBoundingClientRect().top;
+      const elementPosition = elementRect - bodyRect;
+      const offsetPosition = elementPosition - offset;
+
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: 'smooth',
+      });
+      setActiveHeadingId(id);
+    }
+  };
 
 
   const getLiveUrl = () => {
@@ -237,6 +330,30 @@ export default function BlogDetailClient({
   return (
     <Box sx={{ backgroundColor: '#F0F0F0', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <StructuredData data={blogPostingSchema} />
+
+      {/* Brutalist Reading Progress Bar */}
+      <Box
+        sx={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          height: '6px',
+          zIndex: 9999,
+          backgroundColor: 'rgba(18, 18, 18, 0.08)',
+        }}
+      >
+        <Box
+          sx={{
+            height: '100%',
+            width: `${readingProgress}%`,
+            backgroundImage: 'linear-gradient(90deg, #F0C020 0%, #D02020 60%, #00E676 100%)',
+            transition: 'width 0.1s ease-out',
+            boxShadow: '0 0 10px rgba(240, 192, 32, 0.7)',
+          }}
+        />
+      </Box>
+
       <Navbar />
 
       <Box component="main" sx={{ flexGrow: 1 }}>
@@ -800,6 +917,7 @@ export default function BlogDetailClient({
                 </Box>
 
                 <div
+                  ref={contentRef}
                   dangerouslySetInnerHTML={{
                     __html: blog.content.replace(
                       /<img\s+(?![^>]*\balt=)([^>]*)\/?>/gi,
@@ -945,7 +1063,97 @@ export default function BlogDetailClient({
 
             {/* SIDEBAR CTA & METADATA */}
             <Grid size={{ xs: 12, lg: 3.5 }}>
-              <Box sx={{ position: 'sticky', top: 100, display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <Box sx={{ position: 'sticky', top: 90, display: 'flex', flexDirection: 'column', gap: 3.5 }}>
+                {/* TABLE OF CONTENTS CARD */}
+                {toc.length > 0 && (
+                  <Box
+                    sx={{
+                      backgroundColor: '#ffffff',
+                      border: '4px solid #121212',
+                      boxShadow: '6px 6px 0px #121212',
+                      p: 3,
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        mb: 2,
+                        pb: 1.5,
+                        borderBottom: '3px solid #121212',
+                      }}
+                    >
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <MenuBookIcon sx={{ color: '#D02020', fontSize: 20 }} />
+                        <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#121212', letterSpacing: '0.04em' }}>
+                          TABLE OF CONTENTS
+                        </Typography>
+                      </Box>
+                      <Chip
+                        label={`${Math.round(readingProgress)}%`}
+                        size="small"
+                        sx={{
+                          fontWeight: 900,
+                          fontSize: '0.72rem',
+                          backgroundColor: readingProgress > 80 ? '#00E676' : '#F0C020',
+                          color: '#121212',
+                          border: '1.5px solid #121212',
+                          borderRadius: 0,
+                        }}
+                      />
+                    </Box>
+
+                    <Box
+                      component="nav"
+                      sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 0.75,
+                        maxHeight: '380px',
+                        overflowY: 'auto',
+                        pr: 0.5,
+                        '&::-webkit-scrollbar': { width: '5px' },
+                        '&::-webkit-scrollbar-thumb': { backgroundColor: '#121212', borderRadius: '2px' },
+                      }}
+                    >
+                      {toc.map((item) => {
+                        const isActive = activeHeadingId === item.id;
+                        return (
+                          <Box
+                            key={item.id}
+                            component="button"
+                            onClick={() => scrollToHeading(item.id)}
+                            sx={{
+                              width: '100%',
+                              textAlign: 'left',
+                              py: 0.8,
+                              px: 1.2,
+                              pl: item.level === 3 ? 2.5 : 1.2,
+                              backgroundColor: isActive ? '#FFF9C4' : 'transparent',
+                              border: 'none',
+                              borderLeft: isActive ? '4px solid #D02020' : '3px solid transparent',
+                              cursor: 'pointer',
+                              fontFamily: 'inherit',
+                              fontSize: item.level === 3 ? '0.8rem' : '0.86rem',
+                              fontWeight: isActive ? 800 : 600,
+                              color: isActive ? '#121212' : '#444444',
+                              transition: 'all 0.15s ease',
+                              '&:hover': {
+                                backgroundColor: '#F5F5F5',
+                                color: '#D02020',
+                                borderLeftColor: '#F0C020',
+                              },
+                            }}
+                          >
+                            {item.level === 3 ? '↳ ' : ''}{item.text}
+                          </Box>
+                        );
+                      })}
+                    </Box>
+                  </Box>
+                )}
+
                 <Box
                   sx={{
                     backgroundColor: '#F0C020',

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Space_Grotesk, Plus_Jakarta_Sans } from 'next/font/google';
 import ThemeRegistry from '@/components/ThemeRegistry';
 import StructuredData from '@/components/StructuredData';
+import VisitorTracker from '@/components/VisitorTracker';
 import './globals.css';
 
 const spaceGrotesk = Space_Grotesk({
@@ -26,6 +27,17 @@ export const metadata: Metadata = {
   },
   description:
     'Code Minerals is a full-stack software development agency building scalable web applications, SaaS platforms, custom AI systems, and mobile apps.',
+  keywords: [
+    'Code Minerals',
+    'CodeMinerals',
+    'codeminerals',
+    'codeminerals.com',
+    'Software Engineering Agency',
+    'SaaS Development Agency',
+    'AI Development Studio',
+    'Full-Stack Web Applications',
+    'Mobile App Development',
+  ],
   applicationName: 'Code Minerals',
   authors: [{ name: 'Code Minerals', url: 'https://www.codeminerals.com' }],
   generator: 'Next.js',
@@ -115,7 +127,10 @@ export default function RootLayout({
         <meta name="dcterms.modified" content="2026-08-26" />
       </head>
       <body className={plusJakartaSans.className}>
-        <ThemeRegistry>{children}</ThemeRegistry>
+        <ThemeRegistry>
+          <VisitorTracker />
+          {children}
+        </ThemeRegistry>
       </body>
     </html>
   );

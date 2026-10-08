@@ -415,92 +415,12 @@ export default function Home() {
           </Container>
         </Box>
 
-        {/* EXPERTISE */}
-        <Box component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, borderBottom: '6px solid #121212' }}>
-          <Container maxWidth="xl">
-            <Box sx={{ mb: 6 }} data-gsap-title>
-              <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.1em' }}>
-                03 / OUR EXPERTISE
-              </Typography>
-              <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, mt: 1 }}>
-                TECHNOLOGY & GRAPHIC DESIGN WITH PURPOSE.
-              </Typography>
-            </Box>
-
-            <Grid container spacing={3} component="ul" sx={{ p: 0, m: 0, listStyle: 'none' }}>
-                {[
-                  { title: 'Graphic Design', tag: 'DESIGN', desc: 'Brand Visuals • Marketing Collateral • Vector Art', bg: '#D02020', color: '#ffffff' },
-                  { title: 'Web Development', tag: 'DEV', desc: 'Next.js • React • High-Performance Web Apps', bg: '#1040C0', color: '#ffffff' },
-                  { title: 'Mobile App Development', tag: 'MOBILE', desc: 'Cross-Platform iOS & Android Native Solutions', bg: '#F0C020', color: '#121212' },
-                  { title: 'Android Development', tag: 'ANDROID', desc: 'Kotlin • Google Play Publishing • Native APIs', bg: '#ffffff', color: '#121212' },
-                  { title: 'SEO & Search Growth', tag: 'SEO', desc: 'Technical SEO • Core Web Vitals • Rankings', bg: '#121212', color: '#ffffff' },
-                  { title: 'User Experience (UED)', tag: 'UX/UI', desc: 'User Research • Wireframes • Interactive Flows', bg: '#D02020', color: '#ffffff' },
-                  { title: 'Web Design', tag: 'DESIGN', desc: 'Custom Layouts • Design Tokens • Atomic Systems', bg: '#ffffff', color: '#121212' },
-                  { title: 'Logo & Identity', tag: 'BRAND', desc: 'Vector Logos • Typography • Brand Guidelines', bg: '#1040C0', color: '#ffffff' },
-                  { title: 'Enterprise Apps', tag: 'ENTERPRISE', desc: 'Custom Software • Admin Panels • Databases', bg: '#F0C020', color: '#121212' },
-                  { title: 'SaaS Platforms', tag: 'SAAS', desc: 'Multi-Tenant Architecture • Stripe Billing', bg: '#ffffff', color: '#121212' },
-                  { title: 'Artificial Intelligence', tag: 'AI', desc: 'LLM Integrations • AI Agents • Automation', bg: '#D02020', color: '#ffffff' },
-                  { title: 'Cloud & DevOps', tag: 'CLOUD', desc: 'AWS • Docker Containers • CI/CD Pipelines', bg: '#1040C0', color: '#ffffff' },
-                  { title: 'Business Automation', tag: 'WORKFLOW', desc: 'Process Automation • Webhooks • Internal Tools', bg: '#F0C020', color: '#121212' },
-                  { title: 'API & Integrations', tag: 'INTEGRATION', desc: 'REST Gateways • Payment Systems • CRMs', bg: '#121212', color: '#ffffff' },
-                  { title: 'Digital Product Studio', tag: 'STUDIO', desc: '0 to 1 Product Strategy • Engineering • Scale', bg: '#D02020', color: '#ffffff' },
-                ].map((exp) => (
-                  <Grid size={{ xs: 12, sm: 6, md: 4 }} key={exp.title} data-gsap-block component="li">
-                  <Box
-                    className="bauhaus-press"
-                    sx={{
-                      backgroundColor: exp.bg,
-                      color: exp.color,
-                      border: '4px solid #121212',
-                      boxShadow: '6px 6px 0px #121212',
-                      p: 3,
-                      height: '100%',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'space-between',
-                      position: 'relative',
-                    }}
-                  >
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                      <Box
-                        sx={{
-                          backgroundColor: exp.color === '#ffffff' ? '#ffffff' : '#121212',
-                          color: exp.color === '#ffffff' ? '#121212' : '#ffffff',
-                          px: 1.2,
-                          py: 0.3,
-                          fontWeight: 900,
-                          fontSize: '0.7rem',
-                          border: '2px solid #121212',
-                          letterSpacing: '0.05em',
-                        }}
-                      >
-                        [{exp.tag}]
-                      </Box>
-                      <Typography variant="caption" sx={{ fontWeight: 900, opacity: 0.85, color: 'inherit' }}>
-                        ●
-                      </Typography>
-                    </Box>
-
-                    <Typography variant="h5" component="h3" sx={{ fontWeight: 900, color: 'inherit', mb: 1, fontSize: '1.25rem', lineHeight: 1.25 }}>
-                      {exp.title}
-                    </Typography>
-
-                    <Typography variant="caption" sx={{ fontWeight: 700, color: 'inherit', opacity: 0.9, fontSize: '0.775rem' }}>
-                      {exp.desc}
-                    </Typography>
-                  </Box>
-                </Grid>
-              ))}
-            </Grid>
-          </Container>
-        </Box>
-
         {/* TECHNOLOGY STACK */}
         <Box component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, borderBottom: '6px solid #121212', backgroundColor: '#ffffff' }}>
           <Container maxWidth="xl">
             <Box sx={{ mb: 6 }} data-gsap-title>
               <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#1040C0', letterSpacing: '0.1em' }}>
-                04 / TECHNOLOGY & DESIGN STACK
+                03 / TECHNOLOGY & DESIGN STACK
               </Typography>
               <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, mt: 1 }}>
                 BUILT WITH MODERN TECH & DESIGN TOOLS.
@@ -558,28 +478,28 @@ export default function Home() {
           <Container maxWidth="xl">
             <Box sx={{ mb: 6 }} data-gsap-title>
               <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.1em' }}>
-                05 / DIGITAL SOLUTIONS
+                04 / DIGITAL SOLUTIONS
               </Typography>
               <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, mt: 1 }}>
                 SOLUTIONS FOR REAL BUSINESS NEEDS.
               </Typography>
             </Box>
 
-            <Grid container spacing={4}>
-              {solutionsData.map((sol) => (
+            <Grid container spacing={4} sx={{ mb: 5 }}>
+              {solutionsData.slice(0, 4).map((sol) => (
                 <Grid size={{ xs: 12, sm: 6, md: 3 }} key={sol.id} data-gsap-card>
                   <Card sx={{ height: '100%', p: 1 }}>
-                    <CardContent sx={{ p: 3 }}>
+                    <CardContent sx={{ p: 3, display: 'flex', flexDirection: 'column', height: '100%' }}>
                       <Typography variant="h5" component="h3" sx={{ mb: 1, color: '#1040C0' }}>
                         {sol.title}
                       </Typography>
                       <Typography variant="subtitle2" sx={{ color: '#D02020', mb: 2, fontWeight: 700 }}>
                         {sol.subtitle}
                       </Typography>
-                      <Typography variant="body2" sx={{ color: '#444444', mb: 3 }}>
+                      <Typography variant="body2" sx={{ color: '#444444', mb: 3, flexGrow: 1 }}>
                         {sol.description}
                       </Typography>
-                      <Box component="ul" sx={{ p: 0, m: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+                      <Box component="ul" sx={{ p: 0, m: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 0.5, mb: 3 }}>
                         {sol.features.map((f) => (
                           <Box component="li" key={f}>
                             <Typography variant="caption" sx={{ display: 'block', fontWeight: 600, color: '#121212' }}>
@@ -588,11 +508,43 @@ export default function Home() {
                           </Box>
                         ))}
                       </Box>
+                      <Link href="/solutions" style={{ textDecoration: 'none', marginTop: 'auto' }}>
+                        <Button variant="outlined" size="small" fullWidth endIcon={<ArrowForwardIcon />}>
+                          EXPLORE ARCHITECTURE
+                        </Button>
+                      </Link>
                     </CardContent>
                   </Card>
                 </Grid>
               ))}
             </Grid>
+
+            {/* View All Solutions CTA Button */}
+            <Box sx={{ textAlign: 'center' }}>
+              <Link href="/solutions" style={{ textDecoration: 'none' }}>
+                <Button
+                  variant="contained"
+                  size="large"
+                  endIcon={<ArrowForwardIcon />}
+                  sx={{
+                    px: 4,
+                    py: 1.5,
+                    fontSize: '0.95rem',
+                    fontWeight: 900,
+                    backgroundColor: '#1040C0',
+                    color: '#ffffff',
+                    border: '3px solid #121212',
+                    boxShadow: '5px 5px 0px #121212',
+                    '&:hover': {
+                      backgroundColor: '#121212',
+                      boxShadow: '6px 6px 0px #F0C020',
+                    },
+                  }}
+                >
+                  VIEW ALL 8 ARCHITECTURAL SOLUTIONS
+                </Button>
+              </Link>
+            </Box>
           </Container>
         </Box>
 
@@ -610,7 +562,7 @@ export default function Home() {
           <Container maxWidth="xl">
             <Box sx={{ mb: 6 }} data-gsap-title>
               <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#F0C020', letterSpacing: '0.1em' }}>
-                06 / WHY CODE MINERALS
+                05 / WHY CODE MINERALS
               </Typography>
               <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, color: '#ffffff', mt: 1 }}>
                 MORE THAN CODE. WE BUILD & DESIGN SOLUTIONS.
@@ -650,46 +602,68 @@ export default function Home() {
           </Container>
         </Box>
 
-        {/* OUR PROCESS */}
+        {/* OUR DELIVERY PIPELINE / PROCESS */}
         <Box component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, borderBottom: '6px solid #121212', backgroundColor: '#ffffff' }}>
           <Container maxWidth="xl">
             <Box sx={{ mb: 6 }} data-gsap-title>
               <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#1040C0', letterSpacing: '0.1em' }}>
-                07 / HOW WE WORK
+                06 / HOW WE WORK
               </Typography>
               <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, mt: 1 }}>
-                FROM IDEA TO DIGITAL PRODUCT.
+                OUR 4-STAGE PRODUCT DELIVERY PIPELINE.
               </Typography>
             </Box>
 
             <Grid container spacing={3}>
               {[
-                { num: '01', title: 'DISCOVER', desc: 'Understand your business, users, requirements, and goals.' },
-                { num: '02', title: 'STRATEGIZE', desc: 'Define product scope, technical architecture, features, and roadmap.' },
-                { num: '03', title: 'GRAPHIC & UI DESIGN', desc: 'Create wireframes, graphic collateral, and interactive product experience.' },
-                { num: '04', title: 'BUILD', desc: 'Develop frontend, backend, APIs, integrations, and infrastructure.' },
-                { num: '05', title: 'TEST', desc: 'Validate functionality, usability, performance, and reliability.' },
-                { num: '06', title: 'LAUNCH', desc: 'Deploy the product and prepare it for real users.' },
-                { num: '07', title: 'SCALE', desc: 'Improve, optimize, automate, and evolve the product as business grows.' },
-              ].map((step) => (
-                <Grid size={{ xs: 12, sm: 6, md: 1.71 }} key={step.num} data-gsap-card>
+                { step: '01', title: 'THINK', subtitle: 'Discovery & Scope', desc: 'Deconstruct business requirements, user journeys, architecture roadmap, and technical stack.', bg: '#D02020', color: '#ffffff' },
+                { step: '02', title: 'DESIGN', subtitle: 'Graphic & UI/UX', desc: 'Craft high-converting interfaces, interactive prototypes, design systems, and brand assets.', bg: '#1040C0', color: '#ffffff' },
+                { step: '03', title: 'BUILD', subtitle: 'Agile Engineering', desc: 'Engineer scalable APIs, Next.js frontend, secure databases, cloud services, and AI modules.', bg: '#F0C020', color: '#121212' },
+                { step: '04', title: 'SCALE', subtitle: 'Cloud & Growth', desc: 'Deploy on cloud, automate CI/CD pipelines, optimize technical SEO, monitor, and evolve.', bg: '#121212', color: '#ffffff' },
+              ].map((item, idx) => (
+                <Grid size={{ xs: 12, sm: 6, md: 3 }} key={item.step} data-gsap-card>
                   <Box
                     sx={{
-                      backgroundColor: '#F0F0F0',
+                      backgroundColor: item.bg,
+                      color: item.color,
                       border: '4px solid #121212',
-                      boxShadow: '4px 4px 0px #121212',
-                      p: 2.5,
+                      boxShadow: '6px 6px 0px #121212',
+                      p: 3.5,
                       height: '100%',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      position: 'relative',
                     }}
                   >
-                    <Typography variant="h3" component="span" sx={{ color: '#D02020', mb: 1, display: 'block' }}>
-                      {step.num}
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                      <Box
+                        sx={{
+                          backgroundColor: item.color === '#ffffff' ? '#ffffff' : '#121212',
+                          color: item.color === '#ffffff' ? '#121212' : '#ffffff',
+                          px: 1.5,
+                          py: 0.4,
+                          fontWeight: 900,
+                          fontSize: '0.75rem',
+                          border: '2px solid #121212',
+                        }}
+                      >
+                        STAGE {item.step}
+                      </Box>
+                      {idx < 3 && (
+                        <Typography variant="h5" sx={{ fontWeight: 900, color: 'inherit' }}>
+                          →
+                        </Typography>
+                      )}
+                    </Box>
+                    <Typography variant="h3" sx={{ fontWeight: 900, color: 'inherit', mb: 0.5, fontSize: '2rem' }}>
+                      {item.title}
                     </Typography>
-                    <Typography variant="h6" component="h3" sx={{ fontSize: '0.95rem', mb: 1 }}>
-                      {step.title}
+                    <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'inherit', mb: 1.5 }}>
+                      {item.subtitle}
                     </Typography>
-                    <Typography variant="body2" sx={{ color: '#555555', fontSize: '0.8rem' }}>
-                      {step.desc}
+                    <Typography variant="body2" sx={{ color: 'inherit', opacity: 0.9, fontSize: '0.875rem', lineHeight: 1.6 }}>
+                      {item.desc}
                     </Typography>
                   </Box>
                 </Grid>
@@ -703,7 +677,7 @@ export default function Home() {
           <Container maxWidth="xl">
             <Box sx={{ mb: 4, textAlign: 'center' }} data-gsap-title>
               <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.1em', mb: 1 }}>
-                08 / SELECTED WORK
+                07 / SELECTED WORK
               </Typography>
               <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' } }}>
                 PRODUCTS
@@ -826,14 +800,14 @@ export default function Home() {
           <Container maxWidth="xl">
             <Box sx={{ mb: 6 }} data-gsap-title>
               <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#1040C0', letterSpacing: '0.1em' }}>
-                09 / ABOUT
+                08 / ABOUT OUR STUDIO
               </Typography>
               <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, mt: 1 }}>
                 WE TURN COMPLEX IDEAS INTO PRACTICAL DIGITAL PRODUCTS.
               </Typography>
             </Box>
 
-            <Grid container spacing={6} sx={{ alignItems: 'flex-start', mb: 8 }}>
+            <Grid container spacing={6} sx={{ alignItems: 'flex-start' }}>
               <Grid size={{ xs: 12, md: 5 }} data-gsap-card>
                 <Typography variant="body1" sx={{ fontSize: '1.2rem', color: '#444444', mb: 4, lineHeight: 1.75 }}>
                   Code Minerals is a modern software development, graphic design, and AI solutions studio focused on building scalable digital products and solving real business problems. We bring together strategy, graphic design, product engineering, AI, automation, and modern technology to help businesses create new digital products and improve existing systems.
@@ -845,6 +819,7 @@ export default function Home() {
                     backgroundColor: '#F0C020',
                     border: '4px solid #121212',
                     boxShadow: '6px 6px 0px #121212',
+                    mb: 4,
                   }}
                 >
                   <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#121212', mb: 0.5 }}>
@@ -854,6 +829,29 @@ export default function Home() {
                     ENGINEERING & DESIGNING SOFTWARE THAT DRIVES REAL BUSINESS GROWTH.
                   </Typography>
                 </Box>
+
+                <Link href="/about" style={{ textDecoration: 'none' }}>
+                  <Button
+                    variant="contained"
+                    size="large"
+                    endIcon={<ArrowForwardIcon />}
+                    sx={{
+                      backgroundColor: '#121212',
+                      color: '#ffffff',
+                      fontWeight: 900,
+                      px: 3.5,
+                      py: 1.5,
+                      border: '3px solid #121212',
+                      boxShadow: '4px 4px 0px #D02020',
+                      '&:hover': {
+                        backgroundColor: '#1040C0',
+                        color: '#ffffff',
+                      },
+                    }}
+                  >
+                    LEARN MORE ABOUT OUR GUILD
+                  </Button>
+                </Link>
               </Grid>
 
               <Grid size={{ xs: 12, md: 7 }} data-gsap-card>
@@ -890,68 +888,6 @@ export default function Home() {
                 </Grid>
               </Grid>
             </Grid>
-
-            {/* FULL-WIDTH 4-STEP METHODOLOGY PIPELINE */}
-            <Box data-gsap-card sx={{ mt: 4 }}>
-              <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#1040C0', mb: 3, letterSpacing: '0.1em' }}>
-                OUR 4-STEP DIGITAL PRODUCT METHODOLOGY
-              </Typography>
-              <Grid container spacing={3}>
-                {[
-                  { step: '01', title: 'THINK', subtitle: 'Discovery & Strategy', desc: 'Deconstruct business requirements, user journeys, and technical scope.', bg: '#D02020', color: '#ffffff' },
-                  { step: '02', title: 'DESIGN', subtitle: 'Graphic & UI/UX', desc: 'Craft graphic collateral, wireframes, prototypes, and design tokens.', bg: '#1040C0', color: '#ffffff' },
-                  { step: '03', title: 'BUILD', subtitle: 'Full-Stack Code', desc: 'Engineer scalable APIs, Next.js frontend, databases, and AI modules.', bg: '#F0C020', color: '#121212' },
-                  { step: '04', title: 'SCALE', subtitle: 'Cloud & Growth', desc: 'Deploy on cloud, automate CI/CD pipelines, optimize SEO, and evolve.', bg: '#121212', color: '#ffffff' },
-                ].map((item, idx) => (
-                  <Grid size={{ xs: 12, sm: 6, md: 3 }} key={item.step}>
-                    <Box
-                      sx={{
-                        backgroundColor: item.bg,
-                        color: item.color,
-                        border: '4px solid #121212',
-                        boxShadow: '6px 6px 0px #121212',
-                        p: 3,
-                        height: '100%',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        justifyContent: 'space-between',
-                        position: 'relative',
-                      }}
-                    >
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                        <Box
-                          sx={{
-                            backgroundColor: item.color === '#ffffff' ? '#ffffff' : '#121212',
-                            color: item.color === '#ffffff' ? '#121212' : '#ffffff',
-                            px: 1.5,
-                            py: 0.4,
-                            fontWeight: 900,
-                            fontSize: '0.75rem',
-                            border: '2px solid #121212',
-                          }}
-                        >
-                          STEP {item.step}
-                        </Box>
-                        {idx < 3 && (
-                          <Typography variant="h5" sx={{ fontWeight: 900, color: 'inherit' }}>
-                            →
-                          </Typography>
-                        )}
-                      </Box>
-                      <Typography variant="h3" sx={{ fontWeight: 900, color: 'inherit', mb: 0.5, fontSize: '2rem' }}>
-                        {item.title}
-                      </Typography>
-                      <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'inherit', mb: 1.5 }}>
-                        {item.subtitle}
-                      </Typography>
-                      <Typography variant="body2" sx={{ color: 'inherit', opacity: 0.9, fontSize: '0.85rem', lineHeight: 1.5 }}>
-                        {item.desc}
-                      </Typography>
-                    </Box>
-                  </Grid>
-                ))}
-              </Grid>
-            </Box>
           </Container>
         </Box>
 
@@ -960,7 +896,7 @@ export default function Home() {
           <Container maxWidth="xl">
             <Box sx={{ mb: 6 }} data-gsap-title>
               <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.1em' }}>
-                10 / WHO WE HELP
+                09 / WHO WE HELP
               </Typography>
               <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, mt: 1 }}>
                 BUILT FOR BUSINESSES READY TO BUILD.
@@ -996,7 +932,7 @@ export default function Home() {
           <Container maxWidth="xl">
             <Box sx={{ mb: 6, textAlign: 'center' }} data-gsap-title>
               <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#1040C0', letterSpacing: '0.1em' }}>
-                11 / FAQ
+                10 / FAQ
               </Typography>
               <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, mt: 1 }}>
                 QUESTIONS, ANSWERED.
@@ -1013,7 +949,7 @@ export default function Home() {
             <Grid container spacing={6} sx={{ alignItems: 'center' }}>
               <Grid size={{ xs: 12, md: 5 }} data-gsap-card>
                 <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#121212', letterSpacing: '0.1em' }}>
-                  12 / START A PROJECT
+                  11 / START A PROJECT
                 </Typography>
                 <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, mt: 1, mb: 3 }}>
                   HAVE AN IDEA? LET&apos;S BUILD IT.

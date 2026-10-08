@@ -8,6 +8,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { solutionsData } from '@/data/solutionsData';
 import { useBauhausAnimation } from '@/hooks/useBauhausAnimation';
+import ProjectCostEstimator from '@/components/ProjectCostEstimator';
 
 export default function SolutionsPage() {
   const { heroRef } = useBauhausAnimation();
@@ -60,6 +61,53 @@ export default function SolutionsPage() {
               </Grid>
             ))}
           </Grid>
+
+          {/* Interactive Project Cost & Timeline Estimator */}
+          <Box id="estimator" sx={{ mt: { xs: 8, md: 12 }, mb: { xs: 8, md: 12 } }}>
+            <ProjectCostEstimator />
+          </Box>
+
+          {/* Architectural Comparison & Capabilities Banner */}
+          <Box sx={{ mt: 10, p: { xs: 4, md: 6 }, backgroundColor: '#121212', color: '#ffffff', border: '5px solid #121212', boxShadow: '8px 8px 0px #F0C020' }}>
+            <Grid container spacing={4} sx={{ alignItems: 'center' }}>
+              <Grid size={{ xs: 12, md: 8 }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#F0C020', letterSpacing: '0.12em', mb: 1 }}>
+                  ENTERPRISE-GRADE ARCHITECTURE STANDARDS
+                </Typography>
+                <Typography variant="h3" sx={{ color: '#ffffff', fontWeight: 900, mb: 2, fontSize: { xs: '1.8rem', md: '2.5rem' } }}>
+                  ENGINEERED FOR SCALE, CONCURRENCY & ZERO TECHNICAL DEBT
+                </Typography>
+                <Typography variant="body1" sx={{ color: '#CCCCCC', lineHeight: 1.7, maxWidth: '750px' }}>
+                  Every solution we engineer includes strict TypeScript type safety, automated CI/CD deployments, role-based access control (RBAC), multi-region database redundancy, and sub-second response times.
+                </Typography>
+              </Grid>
+              <Grid size={{ xs: 12, md: 4 }} sx={{ textAlign: { xs: 'left', md: 'right' } }}>
+                <Link href="/contact" style={{ textDecoration: 'none' }}>
+                  <Button
+                    variant="contained"
+                    size="large"
+                    endIcon={<ArrowForwardIcon />}
+                    sx={{
+                      backgroundColor: '#D02020',
+                      color: '#ffffff',
+                      fontWeight: 900,
+                      px: 4,
+                      py: 1.8,
+                      fontSize: '1rem',
+                      border: '3px solid #ffffff',
+                      boxShadow: '4px 4px 0px #F0C020',
+                      '&:hover': {
+                        backgroundColor: '#F0C020',
+                        color: '#121212',
+                      },
+                    }}
+                  >
+                    DISCUSS YOUR ARCHITECTURE
+                  </Button>
+                </Link>
+              </Grid>
+            </Grid>
+          </Box>
         </Container>
       </Box>
       <Footer />
