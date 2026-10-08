@@ -390,6 +390,16 @@ export default function AdminDashboardPage() {
   const [visitorCountryFilter, setVisitorCountryFilter] = useState<string>('all');
   const [visitorDeviceFilter, setVisitorDeviceFilter] = useState<string>('all');
   const [visitorPageFilter, setVisitorPageFilter] = useState<string>('all');
+  const [visitorUniqueOnly, setVisitorUniqueOnly] = useState<boolean>(false);
+
+  // Total visit counts per IP address (to identify repeat vs first-time visitors)
+  const ipVisitCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    (visitorStats?.recentVisitors || []).forEach((v) => {
+      counts[v.ip] = (counts[v.ip] || 0) + 1;
+    });
+    return counts;
+  }, [visitorStats?.recentVisitors]);
 
   // Available Countries list for the dropdown filter
   const availableCountries = useMemo(() => {
@@ -408,7 +418,7 @@ export default function AdminDashboardPage() {
   }, [visitorStats?.recentVisitors]);
 
   // Filtered visitor logs based on Date Range, Country, Device, Route, and Search
-  const filteredVisitors = useMemo(() => {
+  const filteredVisitors: VisitorLogItem[] = useMemo(() => {
     if (!visitorStats?.recentVisitors) return [];
 
     const now = new Date();
@@ -417,7 +427,7 @@ export default function AdminDashboardPage() {
     const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
     const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
 
-    return visitorStats.recentVisitors.filter((v) => {
+    const list = visitorStats.recentVisitors.filter((v: VisitorLogItem) => {
       const itemTime = new Date(v.createdAt).getTime();
 
       // 1. Date Preset & Custom Range Filtering
@@ -482,6 +492,21 @@ export default function AdminDashboardPage() {
 
       return true;
     });
+
+    // 6. Unique Visitor Filter (Deduplicate so each IP appears only once)
+    if (visitorUniqueOnly) {
+      const seenIps = new Set<string>();
+      const uniqueList: typeof list = [];
+      for (const v of list) {
+        if (!seenIps.has(v.ip)) {
+          seenIps.add(v.ip);
+          uniqueList.push(v);
+        }
+      }
+      return uniqueList;
+    }
+
+    return list;
   }, [
     visitorStats?.recentVisitors,
     visitorDatePreset,
@@ -491,6 +516,7 @@ export default function AdminDashboardPage() {
     visitorDeviceFilter,
     visitorPageFilter,
     visitorSearch,
+    visitorUniqueOnly,
   ]);
 
   // Recalculated dynamic metrics for active filtered selection
@@ -551,6 +577,7 @@ export default function AdminDashboardPage() {
     visitorCountryFilter !== 'all' ||
     visitorDeviceFilter !== 'all' ||
     visitorPageFilter !== 'all' ||
+    visitorUniqueOnly ||
     Boolean(visitorSearch.trim()) ||
     Boolean(visitorCustomStart) ||
     Boolean(visitorCustomEnd);
@@ -563,6 +590,7 @@ export default function AdminDashboardPage() {
     setVisitorDeviceFilter('all');
     setVisitorPageFilter('all');
     setVisitorSearch('');
+    setVisitorUniqueOnly(false);
   };
 
   // Inquiries State
@@ -2221,13 +2249,17 @@ export default function AdminDashboardPage() {
                     </Button>
                   )}
                   <Chip
-                    label={`FILTERED: ${filteredVisitors.length} OF ${visitorStats?.totalVisits ?? 0} SESSIONS`}
+                    label={
+                      visitorUniqueOnly
+                        ? `★ SHOWING: ${filteredVisitors.length} UNIQUE VISITORS (1 PER IP)`
+                        : `FILTERED: ${filteredVisitors.length} OF ${visitorStats?.totalVisits ?? 0} SESSIONS`
+                    }
                     sx={{
-                      backgroundColor: isAnyVisitorFilterActive ? 'rgba(0, 230, 118, 0.15)' : '#1E1E1E',
-                      color: isAnyVisitorFilterActive ? '#00E676' : '#E6EDF3',
+                      backgroundColor: visitorUniqueOnly ? 'rgba(0, 230, 118, 0.2)' : isAnyVisitorFilterActive ? 'rgba(0, 230, 118, 0.15)' : '#1E1E1E',
+                      color: visitorUniqueOnly ? '#00E676' : isAnyVisitorFilterActive ? '#00E676' : '#E6EDF3',
                       fontWeight: 900,
                       border: '1.5px solid',
-                      borderColor: isAnyVisitorFilterActive ? '#00E676' : '#444444',
+                      borderColor: visitorUniqueOnly ? '#00E676' : isAnyVisitorFilterActive ? '#00E676' : '#444444',
                       fontSize: '0.75rem',
                       borderRadius: 0,
                     }}
@@ -2235,45 +2267,77 @@ export default function AdminDashboardPage() {
                 </Box>
               </Box>
 
-              {/* Row 1: Date Range Presets */}
-              <Box sx={{ mb: 2.5 }}>
-                <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 900, letterSpacing: '0.05em', display: 'block', mb: 1 }}>
-                  DATE RANGE PRESET:
-                </Typography>
-                <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                  {[
-                    { id: 'all', label: 'ALL TIME' },
-                    { id: 'today', label: 'TODAY' },
-                    { id: 'yesterday', label: 'YESTERDAY' },
-                    { id: '7days', label: 'LAST 7 DAYS' },
-                    { id: '30days', label: 'LAST 30 DAYS' },
-                    { id: 'custom', label: 'CUSTOM RANGE' },
-                  ].map((preset) => {
-                    const isSelected = visitorDatePreset === preset.id;
-                    return (
-                      <Button
-                        key={preset.id}
-                        size="small"
-                        onClick={() => setVisitorDatePreset(preset.id as any)}
-                        sx={{
-                          backgroundColor: isSelected ? '#F0C020' : '#1E232F',
-                          color: isSelected ? '#121212' : '#E6EDF3',
-                          fontWeight: 900,
-                          fontSize: '0.75rem',
-                          px: 1.8,
-                          py: 0.6,
-                          borderRadius: 0,
-                          border: isSelected ? '2px solid #ffffff' : '1px solid #30363D',
-                          boxShadow: isSelected ? '2px 2px 0px #000' : 'none',
-                          '&:hover': {
-                            backgroundColor: isSelected ? '#F0C020' : '#2A3142',
-                          },
-                        }}
-                      >
-                        {preset.label}
-                      </Button>
-                    );
-                  })}
+              {/* Row 1: Date Range Presets & Unique Visitors Filter Toggle */}
+              <Box sx={{ mb: 2.5, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
+                <Box>
+                  <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 900, letterSpacing: '0.05em', display: 'block', mb: 1 }}>
+                    DATE RANGE PRESET:
+                  </Typography>
+                  <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                    {[
+                      { id: 'all', label: 'ALL TIME' },
+                      { id: 'today', label: 'TODAY' },
+                      { id: 'yesterday', label: 'YESTERDAY' },
+                      { id: '7days', label: 'LAST 7 DAYS' },
+                      { id: '30days', label: 'LAST 30 DAYS' },
+                      { id: 'custom', label: 'CUSTOM RANGE' },
+                    ].map((preset) => {
+                      const isSelected = visitorDatePreset === preset.id;
+                      return (
+                        <Button
+                          key={preset.id}
+                          size="small"
+                          onClick={() => setVisitorDatePreset(preset.id as any)}
+                          sx={{
+                            backgroundColor: isSelected ? '#F0C020' : '#1E232F',
+                            color: isSelected ? '#121212' : '#E6EDF3',
+                            fontWeight: 900,
+                            fontSize: '0.75rem',
+                            px: 1.8,
+                            py: 0.6,
+                            borderRadius: 0,
+                            border: isSelected ? '2px solid #ffffff' : '1px solid #30363D',
+                            boxShadow: isSelected ? '2px 2px 0px #000' : 'none',
+                            '&:hover': {
+                              backgroundColor: isSelected ? '#F0C020' : '#2A3142',
+                            },
+                          }}
+                        >
+                          {preset.label}
+                        </Button>
+                      );
+                    })}
+                  </Box>
+                </Box>
+
+                {/* Unique Visitors Filter Switch */}
+                <Box>
+                  <Typography variant="caption" sx={{ color: visitorUniqueOnly ? '#00E676' : '#8B949E', fontWeight: 900, letterSpacing: '0.05em', display: 'block', mb: 1 }}>
+                    VISITOR DEDUPLICATION:
+                  </Typography>
+                  <Button
+                    size="small"
+                    onClick={() => setVisitorUniqueOnly((prev) => !prev)}
+                    startIcon={visitorUniqueOnly ? <CheckCircleIcon sx={{ fontSize: 16 }} /> : <FiberManualRecordIcon sx={{ fontSize: 12, color: '#F0C020' }} />}
+                    sx={{
+                      backgroundColor: visitorUniqueOnly ? '#00E676' : '#1E232F',
+                      color: visitorUniqueOnly ? '#121212' : '#ffffff',
+                      fontWeight: 900,
+                      fontSize: '0.75rem',
+                      px: 2,
+                      py: 0.6,
+                      borderRadius: 0,
+                      border: visitorUniqueOnly ? '2px solid #ffffff' : '1.5px solid #F0C020',
+                      boxShadow: visitorUniqueOnly ? '3px 3px 0px #000' : 'none',
+                      transition: 'all 0.15s ease',
+                      '&:hover': {
+                        backgroundColor: visitorUniqueOnly ? '#00c865' : '#2A3142',
+                        borderColor: '#00E676',
+                      },
+                    }}
+                  >
+                    {visitorUniqueOnly ? '★ UNIQUE VISITORS ONLY (ON)' : 'SHOW UNIQUE VISITORS ONLY'}
+                  </Button>
                 </Box>
               </Box>
 
@@ -2550,9 +2614,13 @@ export default function AdminDashboardPage() {
                 {
                   label: 'UNIQUE IP VISITORS',
                   value: filteredMetrics.uniqueIPs,
-                  sub: `${filteredMetrics.uniqueIPs} distinct client IPs in selection`,
+                  sub: visitorUniqueOnly
+                    ? '★ Active: Deduplicated by IP (Click to show all)'
+                    : 'Click to filter unique visitors only',
                   color: '#F0C020',
-                  border: '#1040C0',
+                  border: visitorUniqueOnly ? '#00E676' : '#1040C0',
+                  isUniqueCard: true,
+                  onClick: () => setVisitorUniqueOnly((prev) => !prev),
                 },
                 {
                   label: 'TOP TRAFFIC COUNTRY',
@@ -2573,21 +2641,46 @@ export default function AdminDashboardPage() {
               ].map((card) => (
                 <Grid key={card.label} size={{ xs: 12, sm: 6, md: 3 }}>
                   <Box
+                    onClick={card.onClick}
                     sx={{
                       backgroundColor: '#1E1E1E',
                       border: `3px solid ${card.border}`,
-                      boxShadow: `4px 4px 0px ${card.border}`,
+                      boxShadow: card.isUniqueCard && visitorUniqueOnly ? '6px 6px 0px #00E676' : `4px 4px 0px ${card.border}`,
                       p: 3,
                       height: '100%',
                       display: 'flex',
                       flexDirection: 'column',
                       justifyContent: 'space-between',
+                      cursor: card.isUniqueCard ? 'pointer' : 'default',
+                      transition: 'all 0.2s ease',
+                      '&:hover': card.isUniqueCard
+                        ? {
+                            transform: 'translateY(-2px)',
+                            boxShadow: '6px 6px 0px #F0C020',
+                          }
+                        : {},
                     }}
                   >
                     <Box>
-                      <Typography variant="caption" sx={{ fontWeight: 900, color: '#AAAAAA', letterSpacing: '0.1em' }}>
-                        {card.label}
-                      </Typography>
+                      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <Typography variant="caption" sx={{ fontWeight: 900, color: '#AAAAAA', letterSpacing: '0.1em' }}>
+                          {card.label}
+                        </Typography>
+                        {card.isUniqueCard && (
+                          <Chip
+                            label={visitorUniqueOnly ? 'FILTER ON' : 'FILTER'}
+                            size="small"
+                            sx={{
+                              backgroundColor: visitorUniqueOnly ? '#00E676' : '#1040C0',
+                              color: visitorUniqueOnly ? '#121212' : '#ffffff',
+                              fontWeight: 900,
+                              fontSize: '0.62rem',
+                              height: 18,
+                              borderRadius: 0,
+                            }}
+                          />
+                        )}
+                      </Box>
                       {card.isCountry && card.countryCode ? (
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 1 }}>
                           {renderCountryFlag(card.countryCode, card.countryName || '')}
@@ -2618,7 +2711,7 @@ export default function AdminDashboardPage() {
                         </Typography>
                       )}
                     </Box>
-                    <Typography variant="caption" sx={{ color: '#888888', mt: 1, display: 'block' }}>
+                    <Typography variant="caption" sx={{ color: card.isUniqueCard && visitorUniqueOnly ? '#00E676' : '#888888', mt: 1, display: 'block', fontWeight: card.isUniqueCard ? 700 : 400 }}>
                       {card.sub}
                     </Typography>
                   </Box>
@@ -2972,6 +3065,23 @@ export default function AdminDashboardPage() {
                                     </Typography>
                                   </Box>
                                 )}
+
+                                <Tooltip title={`This IP has visited ${ipVisitCounts[log.ip] || 1} session(s)`}>
+                                  <Chip
+                                    label={`${ipVisitCounts[log.ip] || 1} ${(ipVisitCounts[log.ip] || 1) === 1 ? 'visit' : 'visits'}`}
+                                    size="small"
+                                    sx={{
+                                      backgroundColor: (ipVisitCounts[log.ip] || 1) > 1 ? 'rgba(240, 192, 32, 0.15)' : '#1F242C',
+                                      color: (ipVisitCounts[log.ip] || 1) > 1 ? '#F0C020' : '#8B949E',
+                                      fontWeight: 800,
+                                      fontSize: '0.62rem',
+                                      height: 18,
+                                      border: (ipVisitCounts[log.ip] || 1) > 1 ? '1px solid #F0C020' : '1px solid #30363D',
+                                      borderRadius: 0,
+                                      cursor: 'default',
+                                    }}
+                                  />
+                                </Tooltip>
                               </Box>
 
                               <Typography

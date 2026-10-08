@@ -338,7 +338,7 @@ export async function getVisitorStats(): Promise<{
     uniqueVisitors,
     topCountries,
     topPages,
-    recentVisitors: logs.slice(0, 50),
+    recentVisitors: logs.slice(0, 200),
   };
 }
 
