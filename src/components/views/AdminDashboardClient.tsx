@@ -2295,6 +2295,13 @@ export default function AdminDashboardPage() {
                           fontWeight: 700,
                           borderRadius: 0,
                           '& fieldset': { borderColor: '#444444 !important' },
+                          '&:hover fieldset': { borderColor: '#F0C020 !important' },
+                          '&.Mui-focused fieldset': { borderColor: '#F0C020 !important' },
+                        },
+                        '& .MuiInputBase-input': {
+                          color: '#ffffff !important',
+                          colorScheme: 'dark',
+                          fontWeight: 700,
                         },
                       }}
                     />
@@ -2318,6 +2325,13 @@ export default function AdminDashboardPage() {
                           fontWeight: 700,
                           borderRadius: 0,
                           '& fieldset': { borderColor: '#444444 !important' },
+                          '&:hover fieldset': { borderColor: '#F0C020 !important' },
+                          '&.Mui-focused fieldset': { borderColor: '#F0C020 !important' },
+                        },
+                        '& .MuiInputBase-input': {
+                          color: '#ffffff !important',
+                          colorScheme: 'dark',
+                          fontWeight: 700,
                         },
                       }}
                     />
@@ -2476,13 +2490,22 @@ export default function AdminDashboardPage() {
                     }}
                     sx={{
                       '& .MuiOutlinedInput-root': {
-                        backgroundColor: '#1E232F !important',
+                        backgroundColor: '#121212 !important',
                         color: '#ffffff !important',
                         borderRadius: 0,
-                        '& fieldset': { borderColor: '#30363D !important' },
+                        '& fieldset': { borderColor: '#444444 !important' },
                         '&:hover fieldset': { borderColor: '#F0C020 !important' },
+                        '&.Mui-focused fieldset': { borderColor: '#F0C020 !important' },
                       },
-                      '& .MuiInputBase-input': { fontSize: '0.85rem' },
+                      '& .MuiInputBase-input': {
+                        color: '#ffffff !important',
+                        fontWeight: 700,
+                        fontSize: '0.88rem',
+                      },
+                      '& .MuiInputBase-input::placeholder': {
+                        color: '#BDC1C6 !important',
+                        opacity: '1 !important',
+                      },
                     }}
                   />
                 </Grid>
