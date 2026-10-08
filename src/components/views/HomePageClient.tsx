@@ -54,7 +54,23 @@ const projectTypeOptions = [
 
 const workCategories = ['ALL', 'SAAS', 'WEB APPLICATION', 'MOBILE APP', 'AI SOLUTION', 'DASHBOARD'] as const;
 
-export default function Home() {
+export interface HomePageBlogItem {
+  id?: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  category?: string;
+  coverImage?: string;
+  readTime?: string;
+  author?: string;
+  publishedAt?: string;
+}
+
+export interface HomePageClientProps {
+  latestBlogs?: HomePageBlogItem[];
+}
+
+export default function Home({ latestBlogs = [] }: HomePageClientProps) {
   const { heroRef } = useBauhausAnimation();
   const [bookingOpen, setBookingOpen] = useState(false);
   const [leadMagnetOpen, setLeadMagnetOpen] = useState(false);
@@ -943,13 +959,150 @@ export default function Home() {
           </Container>
         </Box>
 
+        {/* 11 / TECH JOURNAL & INSIGHTS */}
+        {latestBlogs && latestBlogs.length > 0 && (
+          <Box component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, borderBottom: '6px solid #121212', backgroundColor: '#121212', color: '#ffffff' }}>
+            <Container maxWidth="xl">
+              <Box sx={{ mb: 6, display: 'flex', flexDirection: { xs: 'column', md: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', md: 'flex-end' }, gap: 3 }} data-gsap-title>
+                <Box>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#F0C020', letterSpacing: '0.1em' }}>
+                    11 / TECH JOURNAL &amp; INSIGHTS
+                  </Typography>
+                  <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, mt: 1, color: '#ffffff' }}>
+                    ENGINEERING PERSPECTIVES &amp; GUIDES.
+                  </Typography>
+                </Box>
+                <Button
+                  component={Link}
+                  href="/blogs"
+                  variant="outlined"
+                  endIcon={<ArrowForwardIcon />}
+                  sx={{
+                    color: '#F0C020',
+                    borderColor: '#F0C020',
+                    borderWidth: '2px',
+                    fontWeight: 900,
+                    fontSize: '0.9rem',
+                    px: 3,
+                    py: 1.2,
+                    borderRadius: 0,
+                    '&:hover': {
+                      backgroundColor: '#F0C020',
+                      color: '#121212',
+                      borderColor: '#F0C020',
+                    },
+                  }}
+                >
+                  EXPLORE ALL ARTICLES
+                </Button>
+              </Box>
+
+              <Grid container spacing={4}>
+                {latestBlogs.map((b) => (
+                  <Grid size={{ xs: 12, md: 4 }} key={b.id || b.slug} data-gsap-card>
+                    <Card
+                      component={Link}
+                      href={`/blogs/${b.slug}`}
+                      sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        height: '100%',
+                        backgroundColor: '#1E1E1E',
+                        color: '#ffffff',
+                        border: '3px solid #333333',
+                        borderRadius: 0,
+                        textDecoration: 'none',
+                        transition: 'transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease',
+                        '&:hover': {
+                          transform: 'translateY(-6px)',
+                          borderColor: '#F0C020',
+                          boxShadow: '6px 6px 0px #F0C020',
+                        },
+                      }}
+                    >
+                      {b.coverImage && (
+                        <Box
+                          sx={{
+                            width: '100%',
+                            height: 200,
+                            backgroundImage: `url(${b.coverImage})`,
+                            backgroundSize: 'cover',
+                            backgroundPosition: 'center',
+                            borderBottom: '3px solid #333333',
+                          }}
+                        />
+                      )}
+                      <CardContent sx={{ p: 3, display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
+                          <Chip
+                            label={b.category?.toUpperCase() || 'ENGINEERING'}
+                            size="small"
+                            sx={{
+                              backgroundColor: '#F0C020',
+                              color: '#121212',
+                              fontWeight: 900,
+                              fontSize: '0.7rem',
+                              borderRadius: 0,
+                            }}
+                          />
+                          <Typography variant="caption" sx={{ color: '#888888', fontWeight: 700 }}>
+                            {b.readTime || '5 min read'}
+                          </Typography>
+                        </Box>
+
+                        <Typography
+                          variant="h5"
+                          sx={{
+                            fontWeight: 900,
+                            color: '#ffffff',
+                            lineHeight: 1.3,
+                            mb: 1.5,
+                            fontSize: '1.25rem',
+                          }}
+                        >
+                          {b.title}
+                        </Typography>
+
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            color: '#AAAAAA',
+                            lineHeight: 1.6,
+                            mb: 3,
+                            flexGrow: 1,
+                            display: '-webkit-box',
+                            WebkitLineClamp: 3,
+                            WebkitBoxOrient: 'vertical',
+                            overflow: 'hidden',
+                          }}
+                        >
+                          {b.excerpt}
+                        </Typography>
+
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pt: 2, borderTop: '1px solid #333333' }}>
+                          <Typography variant="caption" sx={{ color: '#666666', fontWeight: 700 }}>
+                            {b.publishedAt ? new Date(b.publishedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recent'}
+                          </Typography>
+                          <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 900, display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                            READ ARTICLE <ArrowForwardIcon sx={{ fontSize: 13 }} />
+                          </Typography>
+                        </Box>
+                      </CardContent>
+                    </Card>
+                  </Grid>
+                ))}
+              </Grid>
+            </Container>
+          </Box>
+        )}
+
         {/* CONTACT */}
         <Box id="contact" component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, backgroundColor: '#F0C020', borderBottom: '6px solid #121212' }}>
           <Container maxWidth="xl">
             <Grid container spacing={6} sx={{ alignItems: 'center' }}>
               <Grid size={{ xs: 12, md: 5 }} data-gsap-card>
                 <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#121212', letterSpacing: '0.1em' }}>
-                  11 / START A PROJECT
+                  12 / START A PROJECT
                 </Typography>
                 <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, mt: 1, mb: 3 }}>
                   HAVE AN IDEA? LET&apos;S BUILD IT.

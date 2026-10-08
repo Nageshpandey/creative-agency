@@ -14,7 +14,9 @@ function purgeBlogCache(slug?: string) {
   try {
     revalidatePath('/sitemap.xml');
     revalidatePath('/sitemap');
+    revalidatePath('/feed.xml');
     revalidatePath('/blogs');
+    revalidatePath('/');
     if (slug) {
       revalidatePath(`/blogs/${slug}`);
     }

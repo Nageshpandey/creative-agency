@@ -51,6 +51,9 @@ export const metadata: Metadata = {
   },
   alternates: {
     canonical: 'https://www.codeminerals.com',
+    types: {
+      'application/rss+xml': 'https://www.codeminerals.com/feed.xml',
+    },
   },
   icons: {
     icon: [

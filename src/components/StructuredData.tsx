@@ -122,6 +122,66 @@ export default function StructuredData({ type, data }: StructuredDataProps) {
       '@id': 'https://www.codeminerals.com/#organization',
     },
     inLanguage: 'en-US',
+    hasPart: [
+      {
+        '@type': 'WebPage',
+        name: 'Tech Insights & Engineering Journal',
+        url: 'https://www.codeminerals.com/blogs',
+        description: 'Technical articles, architectural case studies, and engineering guides published by Code Minerals.',
+      },
+    ],
+  };
+
+  const siteNavigationSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    '@id': 'https://www.codeminerals.com/#sitenavigation',
+    name: 'Primary Site Navigation',
+    description: 'Code Minerals official site sections and technical resources',
+    itemListElement: [
+      {
+        '@type': 'SiteNavigationElement',
+        position: 1,
+        name: 'Tech Insights & Blogs',
+        description: 'Engineering articles, SaaS architecture deep-dives, and AI automation guides.',
+        url: 'https://www.codeminerals.com/blogs',
+      },
+      {
+        '@type': 'SiteNavigationElement',
+        position: 2,
+        name: 'Engineering & Design Services',
+        description: 'Explore Code Minerals core engineering services: Next.js, SaaS, AI, and Mobile.',
+        url: 'https://www.codeminerals.com/services',
+      },
+      {
+        '@type': 'SiteNavigationElement',
+        position: 3,
+        name: 'Digital Solutions & Cost Calculator',
+        description: 'Modernize systems, develop MVPs, and estimate project pricing with our interactive calculator.',
+        url: 'https://www.codeminerals.com/solutions',
+      },
+      {
+        '@type': 'SiteNavigationElement',
+        position: 4,
+        name: 'Selected Work & Case Studies',
+        description: 'Featured digital products, SaaS applications, and enterprise systems built by Code Minerals.',
+        url: 'https://www.codeminerals.com/work',
+      },
+      {
+        '@type': 'SiteNavigationElement',
+        position: 5,
+        name: 'About Our Software & Design Studio',
+        description: 'Discover Code Minerals engineering standards, mission, and leadership.',
+        url: 'https://www.codeminerals.com/about',
+      },
+      {
+        '@type': 'SiteNavigationElement',
+        position: 6,
+        name: 'Contact & Project Inquiries',
+        description: 'Connect with Code Minerals engineers to launch scalable software products.',
+        url: 'https://www.codeminerals.com/contact',
+      },
+    ],
   };
 
   const faqSchema = {
@@ -139,7 +199,7 @@ export default function StructuredData({ type, data }: StructuredDataProps) {
 
   const defaultGraphSchema = {
     '@context': 'https://schema.org',
-    '@graph': [organizationSchema, websiteSchema, faqSchema],
+    '@graph': [organizationSchema, websiteSchema, siteNavigationSchema, faqSchema],
   };
 
   const schemaToRender =

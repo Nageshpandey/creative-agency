@@ -37,8 +37,48 @@ export const metadata: Metadata = {
   },
 };
 
+import StructuredData from '@/components/StructuredData';
+
 export default async function BlogsPage() {
   const initialBlogs = await getBlogsFromStore({ includeDrafts: false });
-  return <BlogsPageClient initialBlogs={initialBlogs} />;
+
+  const blogCollectionSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    '@id': 'https://www.codeminerals.com/blogs/#blog',
+    name: 'Code Minerals Journal & Technical Insights',
+    description: 'Engineering articles, SaaS architecture deep-dives, and AI automation guides by Code Minerals.',
+    url: 'https://www.codeminerals.com/blogs',
+    publisher: {
+      '@type': 'Organization',
+      name: 'Code Minerals',
+      url: 'https://www.codeminerals.com',
+      logo: {
+        '@type': 'ImageObject',
+        url: 'https://www.codeminerals.com/icon.png',
+      },
+    },
+    blogPost: initialBlogs.slice(0, 10).map((blog, idx) => ({
+      '@type': 'BlogPosting',
+      position: idx + 1,
+      headline: blog.title,
+      description: blog.excerpt,
+      url: `https://www.codeminerals.com/blogs/${blog.slug}`,
+      datePublished: blog.publishedAt,
+      dateModified: blog.publishedAt,
+      image: blog.coverImage || 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=1200&h=630&q=80',
+      author: {
+        '@type': 'Organization',
+        name: blog.author || 'Code Minerals Team',
+      },
+    })),
+  };
+
+  return (
+    <>
+      <StructuredData data={blogCollectionSchema} />
+      <BlogsPageClient initialBlogs={initialBlogs} />
+    </>
+  );
 }
 

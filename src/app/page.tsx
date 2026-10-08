@@ -34,6 +34,19 @@ export const metadata: Metadata = {
   },
 };
 
-export default function HomePage() {
-  return <HomePageClient />;
+import { getBlogsFromStore } from '@/lib/blogStore';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+export default async function HomePage() {
+  let latestBlogs: any[] = [];
+  try {
+    const all = await getBlogsFromStore({ includeDrafts: false });
+    latestBlogs = all.slice(0, 3);
+  } catch (err) {
+    console.error('[HomePage] Error loading latest blogs:', err);
+  }
+
+  return <HomePageClient latestBlogs={latestBlogs} />;
 }
