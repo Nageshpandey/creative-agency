@@ -39,7 +39,7 @@ export default function StructuredData({ type, data }: StructuredDataProps) {
     priceRange: '$$$',
     address: {
       '@type': 'PostalAddress',
-      streetAddress: 'Delhi NCR',
+      streetAddress: '287, New Ashok Nagar Rd, Block B, Ashok Nagar Extension, New Ashok Nagar',
       addressLocality: 'Delhi',
       addressRegion: 'Delhi',
       postalCode: '110096',
