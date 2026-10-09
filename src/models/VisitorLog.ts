@@ -1,6 +1,7 @@
 import mongoose, { Schema, Document } from 'mongoose';
 
 export interface IVisitorLog extends Document {
+  sessionId?: string;
   ip: string;
   country: string;
   countryCode: string;
@@ -13,11 +14,14 @@ export interface IVisitorLog extends Document {
   deviceType: 'Mobile' | 'Desktop' | 'Tablet';
   browser: string;
   os: string;
+  duration?: number;
   createdAt: Date;
+  updatedAt?: Date;
 }
 
 const VisitorLogSchema = new Schema<IVisitorLog>(
   {
+    sessionId: { type: String, index: true },
     ip: { type: String, required: true, index: true },
     country: { type: String, default: 'Unknown', index: true },
     countryCode: { type: String, default: 'UN' },
@@ -30,6 +34,7 @@ const VisitorLogSchema = new Schema<IVisitorLog>(
     deviceType: { type: String, enum: ['Mobile', 'Desktop', 'Tablet'], default: 'Desktop' },
     browser: { type: String, default: 'Unknown' },
     os: { type: String, default: 'Unknown' },
+    duration: { type: Number, default: 0 },
     createdAt: { type: Date, default: Date.now, index: true },
   },
   {

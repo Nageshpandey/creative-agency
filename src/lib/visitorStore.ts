@@ -5,6 +5,7 @@ import VisitorLog from '@/models/VisitorLog';
 
 export interface VisitorLogItem {
   id: string;
+  sessionId?: string;
   ip: string;
   country: string;
   countryCode: string;
@@ -17,7 +18,9 @@ export interface VisitorLogItem {
   deviceType: 'Mobile' | 'Desktop' | 'Tablet';
   browser: string;
   os: string;
+  duration?: number;
   createdAt: string;
+  updatedAt?: string;
 }
 
 const LOCAL_VISITORS_PATH = path.join(process.cwd(), 'src', 'data', 'visitors.json');
@@ -163,18 +166,23 @@ export async function resolveIpGeolocation(ip: string, headers?: Headers): Promi
 }
 
 export async function recordVisitorLog(params: {
+  sessionId?: string;
   ip: string;
   path: string;
   referrer?: string;
   userAgent?: string;
   headers?: Headers;
+  duration?: number;
 }): Promise<VisitorLogItem> {
-  const { ip, path: reqPath, referrer = 'Direct', userAgent = '', headers } = params;
+  const { sessionId, ip, path: reqPath, referrer = 'Direct', userAgent = '', headers, duration = 0 } = params;
   const { deviceType, browser, os } = parseUserAgent(userAgent);
   const geo = await resolveIpGeolocation(ip, headers);
 
+  const finalId = sessionId || `vis_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+
   const newLog: VisitorLogItem = {
-    id: `vis_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+    id: finalId,
+    sessionId: finalId,
     ip: ip || '127.0.0.1',
     country: geo.country,
     countryCode: geo.countryCode,
@@ -187,7 +195,9 @@ export async function recordVisitorLog(params: {
     deviceType,
     browser,
     os,
+    duration: Math.max(0, Math.round(Number(duration) || 0)),
     createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   };
 
   // Try saving to MongoDB if connected
@@ -195,6 +205,7 @@ export async function recordVisitorLog(params: {
     const db = await connectToDatabase();
     if (db) {
       await VisitorLog.create({
+        sessionId: newLog.sessionId,
         ip: newLog.ip,
         country: newLog.country,
         countryCode: newLog.countryCode,
@@ -207,7 +218,9 @@ export async function recordVisitorLog(params: {
         deviceType: newLog.deviceType,
         browser: newLog.browser,
         os: newLog.os,
+        duration: newLog.duration,
         createdAt: new Date(),
+        updatedAt: new Date(),
       });
     }
   } catch (err) {
@@ -220,6 +233,47 @@ export async function recordVisitorLog(params: {
   saveLocalVisitors(localList);
 
   return newLog;
+}
+
+export async function updateVisitorLogDuration(idOrSessionId: string, duration: number): Promise<boolean> {
+  const safeDuration = Math.max(0, Math.round(Number(duration) || 0));
+  if (!idOrSessionId || safeDuration < 0) return false;
+
+  // 1. Update in MongoDB if available
+  try {
+    const db = await connectToDatabase();
+    if (db) {
+      const isObjectId = /^[0-9a-fA-F]{24}$/.test(idOrSessionId);
+      const query = isObjectId
+        ? { $or: [{ sessionId: idOrSessionId }, { _id: idOrSessionId }] }
+        : { sessionId: idOrSessionId };
+
+      await VisitorLog.updateOne(query, {
+        $max: { duration: safeDuration },
+        $set: { updatedAt: new Date() },
+      });
+    }
+  } catch (err) {
+    console.error('[VisitorStore] Failed to update duration in DB:', err);
+  }
+
+  // 2. Update in local JSON fallback
+  try {
+    const list = getLocalVisitors();
+    const index = list.findIndex(
+      (item) => item.id === idOrSessionId || item.sessionId === idOrSessionId
+    );
+    if (index !== -1) {
+      list[index].duration = Math.max(list[index].duration || 0, safeDuration);
+      list[index].updatedAt = new Date().toISOString();
+      saveLocalVisitors(list);
+      return true;
+    }
+  } catch (err) {
+    console.error('[VisitorStore] Failed to update duration in local JSON:', err);
+  }
+
+  return false;
 }
 
 export async function getVisitorLogsFromStore(limit = 100): Promise<VisitorLogItem[]> {
@@ -238,7 +292,8 @@ export async function getVisitorLogsFromStore(limit = 100): Promise<VisitorLogIt
             } catch {}
           }
           return {
-            id: doc._id.toString(),
+            id: doc.sessionId || doc._id.toString(),
+            sessionId: doc.sessionId || doc._id.toString(),
             ip: doc.ip || 'Unknown',
             country,
             countryCode,
@@ -251,7 +306,9 @@ export async function getVisitorLogsFromStore(limit = 100): Promise<VisitorLogIt
             deviceType: doc.deviceType || 'Desktop',
             browser: doc.browser || 'Unknown',
             os: doc.os || 'Unknown',
+            duration: typeof doc.duration === 'number' ? doc.duration : 0,
             createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : new Date().toISOString(),
+            updatedAt: doc.updatedAt ? new Date(doc.updatedAt).toISOString() : undefined,
           };
         });
       }

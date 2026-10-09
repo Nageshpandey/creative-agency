@@ -142,6 +142,7 @@ const blogCategories = [...BLOG_CATEGORIES];
 
 interface VisitorLogItem {
   id: string;
+  sessionId?: string;
   ip: string;
   country: string;
   countryCode: string;
@@ -154,8 +155,35 @@ interface VisitorLogItem {
   deviceType: 'Mobile' | 'Desktop' | 'Tablet';
   browser: string;
   os: string;
+  duration?: number;
   createdAt: string;
+  updatedAt?: string;
 }
+
+const formatDuration = (seconds?: number) => {
+  if (!seconds || seconds <= 0) {
+    return { text: '< 5 sec', isShort: true, full: 'Just landed / Less than 5 seconds' };
+  }
+  if (seconds < 60) {
+    return { text: `${seconds}s`, isShort: false, full: `${seconds} seconds` };
+  }
+  const mins = Math.floor(seconds / 60);
+  const remSec = seconds % 60;
+  if (mins < 60) {
+    return {
+      text: remSec > 0 ? `${mins}m ${remSec}s` : `${mins}m`,
+      isShort: false,
+      full: `${mins} min ${remSec > 0 ? `${remSec}s` : ''}`,
+    };
+  }
+  const hrs = Math.floor(mins / 60);
+  const remMin = mins % 60;
+  return {
+    text: `${hrs}h ${remMin}m`,
+    isShort: false,
+    full: `${hrs} hr ${remMin}m`,
+  };
+};
 
 interface VisitorStats {
   totalVisits: number;
@@ -562,12 +590,19 @@ export default function AdminDashboardPage() {
       .sort((a, b) => b.count - a.count)
       .slice(0, 6);
 
+    const validDurations = list.filter((v) => (v.duration || 0) > 0);
+    const avgDurationSeconds =
+      validDurations.length > 0
+        ? Math.round(validDurations.reduce((acc, v) => acc + (v.duration || 0), 0) / validDurations.length)
+        : 0;
+
     return {
       total,
       todayCount,
       uniqueIPs,
       topCountries,
       topPages,
+      avgDurationSeconds,
     };
   }, [filteredVisitors]);
 
@@ -2596,49 +2631,60 @@ export default function AdminDashboardPage() {
 
             {/* Top Stat Cards (Dynamically Recalculated from Filtered Metrics) */}
             <Grid container spacing={3} sx={{ mb: 5 }}>
-              {[
-                {
-                  label: isAnyVisitorFilterActive ? 'FILTERED SESSIONS' : 'TOTAL WEBSITE VISITS',
-                  value: filteredMetrics.total,
-                  sub: isAnyVisitorFilterActive ? `Out of ${visitorStats?.totalVisits ?? 0} total recorded` : 'All recorded sessions',
-                  color: '#ffffff',
-                  border: '#F0C020',
-                },
-                {
-                  label: "TODAY'S VISITS",
-                  value: filteredMetrics.todayCount,
-                  sub: 'Traffic since 00:00 UTC',
-                  color: '#00E676',
-                  border: '#00E676',
-                },
-                {
-                  label: 'UNIQUE IP VISITORS',
-                  value: filteredMetrics.uniqueIPs,
-                  sub: visitorUniqueOnly
-                    ? '★ Active: Deduplicated by IP (Click to show all)'
-                    : 'Click to filter unique visitors only',
-                  color: '#F0C020',
-                  border: visitorUniqueOnly ? '#00E676' : '#1040C0',
-                  isUniqueCard: true,
-                  onClick: () => setVisitorUniqueOnly((prev) => !prev),
-                },
-                {
-                  label: 'TOP TRAFFIC COUNTRY',
-                  value: filteredMetrics.topCountries?.[0]
-                    ? `${getCountryDisplayName(filteredMetrics.topCountries[0].country, filteredMetrics.topCountries[0].countryCode)} (${filteredMetrics.topCountries[0].countryCode})`
-                    : 'No visits match',
-                  sub: filteredMetrics.topCountries?.[0]
-                    ? `${filteredMetrics.topCountries[0].count} visits (${filteredMetrics.topCountries[0].percentage}%)`
-                    : 'No data yet',
-                  color: '#D02020',
-                  border: '#D02020',
-                  isCountry: true,
-                  countryCode: filteredMetrics.topCountries?.[0]?.countryCode,
-                  countryName: filteredMetrics.topCountries?.[0]
-                    ? getCountryDisplayName(filteredMetrics.topCountries[0].country, filteredMetrics.topCountries[0].countryCode)
-                    : '',
-                },
-              ].map((card) => (
+              {(
+                [
+                  {
+                    label: isAnyVisitorFilterActive ? 'FILTERED SESSIONS' : 'TOTAL WEBSITE VISITS',
+                    value: filteredMetrics.total,
+                    sub: isAnyVisitorFilterActive ? `Out of ${visitorStats?.totalVisits ?? 0} total recorded` : 'All recorded sessions',
+                    color: '#ffffff',
+                    border: '#F0C020',
+                  },
+                  {
+                    label: "TODAY'S VISITS",
+                    value: filteredMetrics.todayCount,
+                    sub: 'Traffic since 00:00 UTC',
+                    color: '#00E676',
+                    border: '#00E676',
+                  },
+                  {
+                    label: 'UNIQUE IP VISITORS',
+                    value: filteredMetrics.uniqueIPs,
+                    sub: visitorUniqueOnly
+                      ? '★ Active: Deduplicated by IP (Click to show all)'
+                      : 'Click to filter unique visitors only',
+                    color: '#F0C020',
+                    border: visitorUniqueOnly ? '#00E676' : '#1040C0',
+                    isUniqueCard: true,
+                    onClick: () => setVisitorUniqueOnly((prev) => !prev),
+                  },
+                  {
+                    label: 'AVG. TIME SPENT (DURATION)',
+                    value: filteredMetrics.avgDurationSeconds > 0
+                      ? formatDuration(filteredMetrics.avgDurationSeconds).text
+                      : '< 5 sec',
+                    sub: filteredMetrics.topCountries?.[0]
+                      ? `Top: ${getCountryDisplayName(filteredMetrics.topCountries[0].country, filteredMetrics.topCountries[0].countryCode)} (${filteredMetrics.topCountries[0].percentage}%)`
+                      : 'Real-time session duration tracker',
+                    color: '#D02020',
+                    border: '#D02020',
+                    isCountry: false,
+                    countryCode: undefined,
+                    countryName: undefined,
+                  },
+                ] as Array<{
+                  label: string;
+                  value: string | number;
+                  sub: string;
+                  color: string;
+                  border: string;
+                  isUniqueCard?: boolean;
+                  onClick?: () => void;
+                  isCountry?: boolean;
+                  countryCode?: string;
+                  countryName?: string;
+                }>
+              ).map((card) => (
                 <Grid key={card.label} size={{ xs: 12, sm: 6, md: 3 }}>
                   <Box
                     onClick={card.onClick}
@@ -2944,7 +2990,7 @@ export default function AdminDashboardPage() {
                   )}
                 </Box>
               ) : (
-                <Table sx={{ minWidth: 1050 }}>
+                <Table sx={{ minWidth: 1150 }}>
                   <TableHead sx={{ backgroundColor: '#0D1117', borderBottom: '3px solid #F0C020' }}>
                     <TableRow>
                       <TableCell sx={{ color: '#F0C020', fontWeight: 900, py: 2, fontSize: '0.8rem', letterSpacing: '0.05em' }}>
@@ -2961,6 +3007,9 @@ export default function AdminDashboardPage() {
                       </TableCell>
                       <TableCell sx={{ color: '#F0C020', fontWeight: 900, py: 2, fontSize: '0.8rem', letterSpacing: '0.05em' }}>
                         TRAFFIC SOURCE
+                      </TableCell>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900, py: 2, fontSize: '0.8rem', letterSpacing: '0.05em' }}>
+                        TIME SPENT / DURATION
                       </TableCell>
                       <TableCell sx={{ color: '#F0C020', fontWeight: 900, py: 2, fontSize: '0.8rem', letterSpacing: '0.05em' }}>
                         TIME LOGGED
@@ -3274,6 +3323,52 @@ export default function AdminDashboardPage() {
                                   from {refInfo.detail.length > 25 ? refInfo.detail.substring(0, 25) + '...' : refInfo.detail}
                                 </Typography>
                               )}
+                            </TableCell>
+
+                            {/* Duration / Time Spent Column */}
+                            <TableCell sx={{ py: 2, verticalAlign: 'middle' }}>
+                              {(() => {
+                                const durInfo = formatDuration(log.duration);
+                                const isLiveNow =
+                                  log.updatedAt &&
+                                  (Date.now() - new Date(log.updatedAt).getTime()) < 45000;
+
+                                return (
+                                  <Box>
+                                    <Tooltip title={`Session time spent on page: ${durInfo.full}`}>
+                                      <Chip
+                                        icon={<ScheduleIcon sx={{ fontSize: '13px !important', color: isLiveNow ? '#00E676 !important' : '#F0C020 !important' }} />}
+                                        label={durInfo.text}
+                                        size="small"
+                                        sx={{
+                                          backgroundColor: isLiveNow ? 'rgba(0, 230, 118, 0.15)' : 'rgba(240, 192, 32, 0.12)',
+                                          color: isLiveNow ? '#00E676' : '#F0C020',
+                                          fontWeight: 800,
+                                          fontSize: '0.74rem',
+                                          height: 24,
+                                          border: `1px solid ${isLiveNow ? '#00E676' : '#F0C020'}`,
+                                          borderRadius: 0,
+                                        }}
+                                      />
+                                    </Tooltip>
+                                    {isLiveNow && (
+                                      <Typography
+                                        variant="caption"
+                                        sx={{
+                                          color: '#00E676',
+                                          display: 'block',
+                                          mt: 0.3,
+                                          fontSize: '0.65rem',
+                                          fontWeight: 800,
+                                          letterSpacing: '0.02em',
+                                        }}
+                                      >
+                                        ● Active now
+                                      </Typography>
+                                    )}
+                                  </Box>
+                                );
+                              })()}
                             </TableCell>
 
                             {/* Timestamp Column */}

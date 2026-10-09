@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { recordVisitorLog } from '@/lib/visitorStore';
+import { recordVisitorLog, updateVisitorLogDuration } from '@/lib/visitorStore';
 
 export async function POST(req: NextRequest) {
   try {
@@ -15,6 +15,26 @@ export async function POST(req: NextRequest) {
         } catch {
           body = {};
         }
+      }
+    }
+
+    const action = typeof body.action === 'string' ? body.action : 'visit';
+    const sessionId =
+      (typeof body.sessionId === 'string' && body.sessionId.trim()) ||
+      (typeof body.logId === 'string' && body.logId.trim()) ||
+      undefined;
+    const duration =
+      typeof body.duration === 'number'
+        ? body.duration
+        : typeof body.duration === 'string'
+        ? parseFloat(body.duration)
+        : undefined;
+
+    // Handle session duration heartbeat / exit update
+    if (action === 'heartbeat' || action === 'duration' || (sessionId && typeof duration === 'number' && !body.path)) {
+      if (sessionId && typeof duration === 'number' && !isNaN(duration)) {
+        await updateVisitorLogDuration(sessionId, duration);
+        return NextResponse.json({ success: true, updated: true, sessionId, duration });
       }
     }
 
@@ -42,14 +62,16 @@ export async function POST(req: NextRequest) {
 
     // Record visit asynchronously
     const log = await recordVisitorLog({
+      sessionId,
       ip: clientIp,
       path,
       referrer,
       userAgent,
       headers: req.headers,
+      duration: typeof duration === 'number' && !isNaN(duration) ? duration : 0,
     });
 
-    return NextResponse.json({ success: true, logId: log.id });
+    return NextResponse.json({ success: true, logId: log.id, sessionId: log.sessionId || log.id });
   } catch (error) {
     console.error('[API/TRACK] Error recording visitor:', error);
     return NextResponse.json({ success: false, message: 'Failed to record tracking' }, { status: 500 });
