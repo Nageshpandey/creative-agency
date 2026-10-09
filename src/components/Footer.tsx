@@ -227,6 +227,7 @@ export default function Footer() {
                 { label: 'Digital Solutions', href: '/solutions' },
                 { label: 'Selected Work', href: '/work' },
                 { label: 'Blog & Insights', href: '/blogs' },
+                { label: 'Our Latest Blog', href: '/blogs/latest' },
                 { label: 'FAQ & Help', href: '/faq' },
                 { label: 'Start a Project', href: '/contact' },
               ].map((link) => (

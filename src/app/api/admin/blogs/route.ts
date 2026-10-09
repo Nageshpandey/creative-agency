@@ -25,6 +25,7 @@ async function notifySearchEngines(slug?: string) {
       'https://www.codeminerals.com/sitemap.xml',
       'https://www.codeminerals.com/feed.xml',
       'https://www.codeminerals.com/blogs',
+      'https://www.codeminerals.com/blogs/latest',
       'https://www.codeminerals.com/',
     ];
     if (slug) {
@@ -52,6 +53,7 @@ function purgeBlogCache(slug?: string) {
     revalidatePath('/sitemap');
     revalidatePath('/feed.xml');
     revalidatePath('/blogs');
+    revalidatePath('/blogs/latest');
     revalidatePath('/');
     if (slug) {
       revalidatePath(`/blogs/${slug}`);
