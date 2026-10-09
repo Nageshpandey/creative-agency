@@ -152,7 +152,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
         <Box
           component="section"
           sx={{
-            py: { xs: 8, md: 12 },
+            py: { xs: 4, sm: 5, md: 4.5, lg: 5.5 },
             position: 'relative',
             borderBottom: '6px solid #121212',
             backgroundColor: '#ffffff',
@@ -160,78 +160,136 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
           className="bauhaus-grid-pattern"
         >
           <Container maxWidth="xl">
-            <Grid container spacing={5} sx={{ alignItems: 'center' }}>
+            <Grid container spacing={{ xs: 4, md: 4, lg: 5 }} sx={{ alignItems: 'center' }}>
               <Grid size={{ xs: 12, md: 6.5 }}>
+                {/* TOP BADGES ROW (INLINE COMPACT) */}
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.5, mb: { xs: 1.8, md: 2 } }}>
+                  <Box
+                    className="gsap-hero-badge"
+                    sx={{
+                      display: 'inline-block',
+                      backgroundColor: '#1040C0',
+                      color: '#ffffff',
+                      border: '2.5px solid #121212',
+                      boxShadow: '3px 3px 0px #121212',
+                      px: 1.6,
+                      py: 0.5,
+                    }}
+                  >
+                    <Typography variant="body2" sx={{ fontWeight: 900, letterSpacing: '0.08em', fontSize: { xs: '0.72rem', md: '0.75rem' } }}>
+                      SOFTWARE • DESIGN • AI SOLUTIONS
+                    </Typography>
+                  </Box>
 
-                <Box
-                  className="gsap-hero-badge"
-                  sx={{
-                    display: 'inline-block',
-                    backgroundColor: '#1040C0',
-                    color: '#ffffff',
-                    border: '3px solid #121212',
-                    boxShadow: '4px 4px 0px #121212',
-                    px: 2,
-                    py: 0.8,
-                    mb: 3,
-                  }}
-                >
-                  <Typography variant="body2" sx={{ fontWeight: 900, letterSpacing: '0.1em' }}>
-                    SOFTWARE DEVELOPMENT • GRAPHIC DESIGN • AI SOLUTIONS
-                  </Typography>
+                  {latestBlogs && latestBlogs.length > 0 && (
+                    <Box
+                      component={Link}
+                      href={`/blogs/${latestBlogs[0].slug}`}
+                      sx={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 1,
+                        backgroundColor: '#FFF9E6',
+                        border: '2.5px solid #121212',
+                        boxShadow: '3px 3px 0px #121212',
+                        px: 1.4,
+                        py: 0.4,
+                        textDecoration: 'none',
+                        color: '#121212',
+                        transition: 'transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease',
+                        '&:hover': {
+                          transform: 'translate(-1px, -1px)',
+                          boxShadow: '4px 4px 0px #121212',
+                          borderColor: '#D02020',
+                        },
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          backgroundColor: '#D02020',
+                          color: '#ffffff',
+                          px: 0.8,
+                          py: 0.15,
+                          fontSize: '0.625rem',
+                          fontWeight: 900,
+                          letterSpacing: '0.05em',
+                        }}
+                      >
+                        NEW INSIGHT
+                      </Box>
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          fontWeight: 800,
+                          fontSize: '0.78rem',
+                          maxWidth: { xs: '180px', sm: '240px', lg: '280px' },
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                      >
+                        {latestBlogs[0].title}
+                      </Typography>
+                      <ArrowForwardIcon sx={{ fontSize: 13, color: '#D02020' }} />
+                    </Box>
+                  )}
                 </Box>
 
                 <Typography
                   className="gsap-hero-title"
                   variant="h1"
                   sx={{
-                    fontSize: { xs: '2.4rem', sm: '3.5rem', md: '4rem' },
-                    lineHeight: 1.05,
-                    mb: 3,
+                    fontSize: { xs: '2.1rem', sm: '2.6rem', md: '2.95rem', lg: '3.25rem' },
+                    lineHeight: { xs: '1.0 !important', md: '0.92 !important' },
+                    letterSpacing: '-0.03em',
+                    mb: { xs: 1.5, md: 2 },
                   }}
                 >
-                  WE BUILD DIGITAL PRODUCTS THAT SOLVE <span style={{ color: '#D02020' }}>REAL BUSINESS PROBLEMS.</span>
+                  WE BUILD DIGITAL PRODUCTS THAT SOLVE{' '}
+                  <Box component="span" sx={{ color: '#D02020', lineHeight: 'inherit !important', display: 'inline' }}>
+                    REAL BUSINESS PROBLEMS.
+                  </Box>
                 </Typography>
 
                 <Typography
                   className="gsap-hero-text"
                   variant="body1"
                   sx={{
-                    fontSize: { xs: '1.05rem', md: '1.2rem' },
+                    fontSize: { xs: '0.95rem', md: '1.05rem' },
                     color: '#444444',
-                    mb: 4,
+                    mb: { xs: 2.5, md: 2.8 },
                     maxWidth: '680px',
                     fontWeight: 500,
-                    lineHeight: 1.65,
+                    lineHeight: 1.55,
                   }}
                 >
                   From web applications, SaaS platforms, and mobile apps to custom graphic design, brand identity, and AI automation, Code Minerals turns ideas into scalable digital products.
                 </Typography>
 
-                <Box className="gsap-hero-buttons" sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mb: 5 }}>
+                <Box className="gsap-hero-buttons" sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mb: { xs: 2.5, md: 2.8 } }}>
                   <Link href="/contact" style={{ textDecoration: 'none' }}>
-                    <Button variant="contained" color="primary" size="large" endIcon={<ArrowForwardIcon />}>
+                    <Button variant="contained" color="primary" size="medium" sx={{ py: 1.1, px: 3, fontWeight: 900 }} endIcon={<ArrowForwardIcon />}>
                       START A PROJECT
                     </Button>
                   </Link>
-                  <Button variant="outlined" size="large" onClick={() => scrollToSection('services')}>
+                  <Button variant="outlined" size="medium" sx={{ py: 1.1, px: 2.8, fontWeight: 900 }} onClick={() => scrollToSection('services')}>
                     EXPLORE SERVICES
                   </Button>
                 </Box>
 
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.2 }}>
                   {['GRAPHIC DESIGN', 'WEB DEVELOPMENT', 'MOBILE APPS', 'ANDROID', 'SEO & GROWTH', 'UI/UX DESIGN', 'SAAS PLATFORMS'].map((label, idx) => (
                     <Box
                       key={label}
                       sx={{
                         backgroundColor: idx % 2 === 0 ? '#F0C020' : '#F0F0F0',
-                        border: '3px solid #121212',
-                        boxShadow: '3px 3px 0px #121212',
-                        px: 1.8,
-                        py: 0.5,
+                        border: '2.5px solid #121212',
+                        boxShadow: '2.5px 2.5px 0px #121212',
+                        px: 1.4,
+                        py: 0.4,
                         fontWeight: 900,
-                        fontSize: '0.725rem',
-                        letterSpacing: '0.05em',
+                        fontSize: '0.7rem',
+                        letterSpacing: '0.04em',
                       }}
                     >
                       {label}

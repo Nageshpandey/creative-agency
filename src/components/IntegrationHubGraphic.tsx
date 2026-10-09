@@ -87,7 +87,7 @@ export default function IntegrationHubGraphic() {
       sx={{
         position: 'relative',
         width: '100%',
-        height: { xs: 460, sm: 520, md: 540 },
+        height: { xs: 400, sm: 460, md: 470, lg: 500 },
         borderRadius: '16px',
         backgroundColor: '#121212',
         border: '5px solid #121212',
