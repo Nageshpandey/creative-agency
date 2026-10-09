@@ -162,61 +162,6 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
           <Container maxWidth="xl">
             <Grid container spacing={5} sx={{ alignItems: 'center' }}>
               <Grid size={{ xs: 12, md: 6.5 }}>
-                {/* LATEST ARTICLE SPOTLIGHT PILL */}
-                {latestBlogs && latestBlogs.length > 0 && (
-                  <Box sx={{ mb: 2 }}>
-                    <Box
-                      component={Link}
-                      href={`/blogs/${latestBlogs[0].slug}`}
-                      sx={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 1.5,
-                        backgroundColor: '#FFF9E6',
-                        border: '3px solid #121212',
-                        boxShadow: '3px 3px 0px #121212',
-                        px: 1.8,
-                        py: 0.6,
-                        textDecoration: 'none',
-                        color: '#121212',
-                        transition: 'transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease',
-                        '&:hover': {
-                          transform: 'translate(-2px, -2px)',
-                          boxShadow: '5px 5px 0px #121212',
-                          borderColor: '#D02020',
-                        },
-                      }}
-                    >
-                      <Box
-                        sx={{
-                          backgroundColor: '#D02020',
-                          color: '#ffffff',
-                          px: 1,
-                          py: 0.2,
-                          fontSize: '0.675rem',
-                          fontWeight: 900,
-                          letterSpacing: '0.05em',
-                        }}
-                      >
-                        LATEST INSIGHT
-                      </Box>
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          fontWeight: 800,
-                          fontSize: { xs: '0.78rem', sm: '0.85rem' },
-                          maxWidth: { xs: '200px', sm: '340px' },
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}
-                      >
-                        {latestBlogs[0].title}
-                      </Typography>
-                      <ArrowForwardIcon sx={{ fontSize: 15, color: '#D02020' }} />
-                    </Box>
-                  </Box>
-                )}
 
                 <Box
                   className="gsap-hero-badge"
