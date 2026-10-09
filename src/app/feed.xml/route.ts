@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getBlogsFromStore } from '@/lib/blogStore';
 
 export const dynamic = 'force-dynamic';
-export const revalidate = 3600; // 1 hour ISR cache
+export const revalidate = 0;
 
 function escapeXml(unsafe: string): string {
   return unsafe
@@ -70,7 +70,7 @@ export async function GET() {
     status: 200,
     headers: {
       'Content-Type': 'application/xml; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400',
+      'Cache-Control': 'public, max-age=60, s-maxage=60, stale-while-revalidate=120',
     },
   });
 }
