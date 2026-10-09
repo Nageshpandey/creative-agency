@@ -10,6 +10,42 @@ import {
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
+async function notifySearchEngines(slug?: string) {
+  try {
+    const sitemapUrl = encodeURIComponent('https://www.codeminerals.com/sitemap.xml');
+
+    // 1. Ping Google Sitemap
+    fetch(`https://www.google.com/ping?sitemap=${sitemapUrl}`).catch(() => {});
+
+    // 2. Ping Bing Sitemap
+    fetch(`https://www.bing.com/ping?sitemap=${sitemapUrl}`).catch(() => {});
+
+    // 3. IndexNow API for instant bot dispatch (Bing, Yandex, Seznam, Naver)
+    const urlList = [
+      'https://www.codeminerals.com/sitemap.xml',
+      'https://www.codeminerals.com/feed.xml',
+      'https://www.codeminerals.com/blogs',
+      'https://www.codeminerals.com/',
+    ];
+    if (slug) {
+      urlList.unshift(`https://www.codeminerals.com/blogs/${slug}`);
+    }
+
+    fetch('https://api.indexnow.org/indexnow', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        host: 'www.codeminerals.com',
+        key: 'e8d24b61cf944a9ba1c93f0b2f5c7634',
+        keyLocation: 'https://www.codeminerals.com/e8d24b61cf944a9ba1c93f0b2f5c7634.txt',
+        urlList,
+      }),
+    }).catch(() => {});
+  } catch (err) {
+    console.warn('[API/ADMIN/BLOGS] Search engine notification warning:', err);
+  }
+}
+
 function purgeBlogCache(slug?: string) {
   try {
     revalidatePath('/sitemap.xml');
@@ -23,6 +59,9 @@ function purgeBlogCache(slug?: string) {
   } catch (err) {
     console.warn('[API/ADMIN/BLOGS] Cache revalidation warning:', err);
   }
+
+  // Automatically notify search engines in background
+  notifySearchEngines(slug);
 }
 
 export async function GET(request: Request) {
