@@ -53,7 +53,9 @@ export async function POST(req: NextRequest) {
 
     const path = typeof body.path === 'string' ? body.path : '/';
     const referrer = typeof body.referrer === 'string' && body.referrer ? body.referrer : (req.headers.get('referer') || 'Direct');
-    const userAgent = req.headers.get('user-agent') || '';
+    const clientUa = typeof body.clientUa === 'string' && body.clientUa.trim() ? body.clientUa.trim() : '';
+    const userAgent = clientUa || req.headers.get('user-agent') || '';
+    const clientHint = typeof body.clientHint === 'object' && body.clientHint ? (body.clientHint as Record<string, unknown>) : undefined;
 
     // Ignore admin dashboard routes to avoid skewing tracking
     if (path.startsWith('/codemineralbase') || path.startsWith('/api')) {
@@ -69,6 +71,7 @@ export async function POST(req: NextRequest) {
       userAgent,
       headers: req.headers,
       duration: typeof duration === 'number' && !isNaN(duration) ? duration : 0,
+      clientHint: clientHint as any,
     });
 
     return NextResponse.json({ success: true, logId: log.id, sessionId: log.sessionId || log.id });

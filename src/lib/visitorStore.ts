@@ -15,7 +15,7 @@ export interface VisitorLogItem {
   path: string;
   referrer: string;
   userAgent: string;
-  deviceType: 'Mobile' | 'Desktop' | 'Tablet';
+  deviceType: 'Mobile' | 'Desktop' | 'Tablet' | 'Bot';
   browser: string;
   os: string;
   duration?: number;
@@ -23,29 +23,168 @@ export interface VisitorLogItem {
   updatedAt?: string;
 }
 
+export interface ClientEnvironmentHint {
+  clientUa?: string;
+  browserHint?: string;
+  osHint?: string;
+  isMobileHint?: boolean;
+  isTabletHint?: boolean;
+  screenWidth?: number;
+  screenHeight?: number;
+}
+
 const LOCAL_VISITORS_PATH = path.join(process.cwd(), 'src', 'data', 'visitors.json');
 
 // In-memory cache for IP geo lookups to prevent rate limiting
 const geoCache = new Map<string, { country: string; countryCode: string; city: string; region: string; isp: string }>();
 
-function parseUserAgent(ua: string) {
-  let deviceType: 'Mobile' | 'Desktop' | 'Tablet' = 'Desktop';
-  if (/mobile/i.test(ua)) deviceType = 'Mobile';
-  else if (/tablet|ipad/i.test(ua)) deviceType = 'Tablet';
+export function parseUserAgent(ua: string, hint?: ClientEnvironmentHint): {
+  deviceType: 'Mobile' | 'Desktop' | 'Tablet' | 'Bot';
+  browser: string;
+  os: string;
+} {
+  const cleanUa = (ua || '').trim();
 
+  // 1. Check if it's a Bot / Crawler / Scraper / Automated Search Engine Bot
+  const isBot =
+    /bot|crawler|spider|slurp|ahrefs|semrush|petalbot|yandex|bytespider|facebookexternalhit|meta-externalagent|twitterbot|linkedinbot|whatsapp|telegrambot|slackbot|discordbot|applebot|googlebot|bingbot|baiduspider|duckduckbot|gptbot|claudebot|perplexity|cohere|headless|phantomjs|puppeteer|playwright|scraper|archiver|curl|wget|python|axios|postman|insomnia/i.test(
+      cleanUa
+    );
+
+  if (isBot) {
+    let botBrowser = 'Web Crawler / Bot';
+    if (/ahrefssiteaudit|ahrefsbot|ahrefs/i.test(cleanUa)) botBrowser = 'AhrefsBot (SEO Audit)';
+    else if (/google-inspectiontool/i.test(cleanUa)) botBrowser = 'Google InspectionTool';
+    else if (/googlebot/i.test(cleanUa)) botBrowser = 'Googlebot';
+    else if (/bingbot|msnbot|bingpreview/i.test(cleanUa)) botBrowser = 'Bingbot';
+    else if (/semrush/i.test(cleanUa)) botBrowser = 'SemrushBot';
+    else if (/yandex/i.test(cleanUa)) botBrowser = 'YandexBot';
+    else if (/baiduspider/i.test(cleanUa)) botBrowser = 'Baiduspider';
+    else if (/duckduckbot/i.test(cleanUa)) botBrowser = 'DuckDuckBot';
+    else if (/applebot/i.test(cleanUa)) botBrowser = 'Applebot';
+    else if (/petalbot/i.test(cleanUa)) botBrowser = 'PetalBot';
+    else if (/bytespider/i.test(cleanUa)) botBrowser = 'ByteDance Bot';
+    else if (/facebookexternalhit|meta-externalagent/i.test(cleanUa)) botBrowser = 'Facebook Crawler';
+    else if (/twitterbot/i.test(cleanUa)) botBrowser = 'Twitterbot';
+    else if (/linkedinbot/i.test(cleanUa)) botBrowser = 'LinkedInBot';
+    else if (/whatsapp/i.test(cleanUa)) botBrowser = 'WhatsApp Bot';
+    else if (/telegrambot/i.test(cleanUa)) botBrowser = 'TelegramBot';
+    else if (/slackbot/i.test(cleanUa)) botBrowser = 'Slackbot';
+    else if (/discordbot/i.test(cleanUa)) botBrowser = 'Discordbot';
+    else if (/gptbot|chatgpt/i.test(cleanUa)) botBrowser = 'GPTBot (OpenAI)';
+    else if (/claudebot|claude-web|anthropic/i.test(cleanUa)) botBrowser = 'ClaudeBot (Anthropic)';
+    else if (/perplexity/i.test(cleanUa)) botBrowser = 'PerplexityBot';
+    else if (/headlesschrome/i.test(cleanUa)) botBrowser = 'Headless Chrome';
+    else if (/python/i.test(cleanUa)) botBrowser = 'Python Script';
+    else if (/curl/i.test(cleanUa)) botBrowser = 'cURL';
+    else if (/wget/i.test(cleanUa)) botBrowser = 'Wget';
+    else if (/postman/i.test(cleanUa)) botBrowser = 'Postman';
+
+    return {
+      deviceType: 'Bot',
+      browser: botBrowser,
+      os: 'Bot / Crawler',
+    };
+  }
+
+  // 2. Determine Device Type
+  let deviceType: 'Mobile' | 'Desktop' | 'Tablet' | 'Bot' = 'Desktop';
+
+  if (hint?.isTabletHint || /ipad|tablet|playbook|silk/i.test(cleanUa)) {
+    deviceType = 'Tablet';
+  } else if (
+    hint?.isMobileHint ||
+    /mobi|iphone|ipod|android.*mobile|blackberry|iemobile|opera mini|wpdesktop/i.test(cleanUa)
+  ) {
+    deviceType = 'Mobile';
+  } else if (/android/i.test(cleanUa) && !/mobile/i.test(cleanUa)) {
+    deviceType = 'Tablet';
+  } else if (hint?.screenWidth && hint.screenWidth <= 640) {
+    deviceType = 'Mobile';
+  } else if (hint?.screenWidth && hint.screenWidth <= 1024 && hint.screenWidth > 640) {
+    deviceType = 'Tablet';
+  }
+
+  // 3. Determine Browser (Order matters: specific browsers first)
   let browser = 'Unknown Browser';
-  if (/chrome|crios/i.test(ua) && !/edge|edg|opr\//i.test(ua)) browser = 'Chrome';
-  else if (/firefox|fxios/i.test(ua)) browser = 'Firefox';
-  else if (/safari/i.test(ua) && !/chrome|crios/i.test(ua)) browser = 'Safari';
-  else if (/edg/i.test(ua)) browser = 'Edge';
-  else if (/opr|opera/i.test(ua)) browser = 'Opera';
 
+  if (hint?.browserHint && hint.browserHint !== 'Unknown' && hint.browserHint !== 'Unknown Browser') {
+    browser = hint.browserHint;
+  } else if (/brave/i.test(cleanUa)) {
+    browser = 'Brave';
+  } else if (/samsungbrowser/i.test(cleanUa)) {
+    browser = 'Samsung Internet';
+  } else if (/edg\/|edge\/|edga\/|edgios\//i.test(cleanUa)) {
+    browser = 'Edge';
+  } else if (/opr\/|opera|opx\//i.test(cleanUa)) {
+    browser = 'Opera';
+  } else if (/vivaldi/i.test(cleanUa)) {
+    browser = 'Vivaldi';
+  } else if (/duckduckgo/i.test(cleanUa)) {
+    browser = 'DuckDuckGo';
+  } else if (/arc\//i.test(cleanUa)) {
+    browser = 'Arc';
+  } else if (/ucbrowser|ubrowser/i.test(cleanUa)) {
+    browser = 'UC Browser';
+  } else if (/qqbrowser|mqqbrowser/i.test(cleanUa)) {
+    browser = 'QQ Browser';
+  } else if (/instagram/i.test(cleanUa)) {
+    browser = 'Instagram In-App';
+  } else if (/fban|fbav/i.test(cleanUa)) {
+    browser = 'Facebook In-App';
+  } else if (/linkedinapp/i.test(cleanUa)) {
+    browser = 'LinkedIn In-App';
+  } else if (/micromessenger/i.test(cleanUa)) {
+    browser = 'WeChat';
+  } else if (/firefox|fxios|focus/i.test(cleanUa)) {
+    browser = 'Firefox';
+  } else if (/chrome|crios|chromium/i.test(cleanUa)) {
+    browser = 'Chrome';
+  } else if (/safari/i.test(cleanUa)) {
+    browser = 'Safari';
+  } else if (cleanUa.length === 0) {
+    browser = 'Direct / Unknown';
+  }
+
+  // 4. Determine Operating System
   let os = 'Unknown OS';
-  if (/windows/i.test(ua)) os = 'Windows';
-  else if (/macintosh|mac os x/i.test(ua)) os = 'macOS';
-  else if (/android/i.test(ua)) os = 'Android';
-  else if (/iphone|ipad|ipod/i.test(ua)) os = 'iOS';
-  else if (/linux/i.test(ua)) os = 'Linux';
+
+  if (hint?.osHint && hint.osHint !== 'Unknown' && hint.osHint !== 'Unknown OS') {
+    os = hint.osHint;
+  } else if (/windows nt 10\.0/i.test(cleanUa)) {
+    os = 'Windows 10/11';
+  } else if (/windows nt 6\.3/i.test(cleanUa)) {
+    os = 'Windows 8.1';
+  } else if (/windows nt 6\.2/i.test(cleanUa)) {
+    os = 'Windows 8';
+  } else if (/windows nt 6\.1/i.test(cleanUa)) {
+    os = 'Windows 7';
+  } else if (/windows/i.test(cleanUa)) {
+    os = 'Windows';
+  } else if (/iphone/i.test(cleanUa)) {
+    os = 'iOS (iPhone)';
+  } else if (/ipad/i.test(cleanUa)) {
+    os = 'iPadOS';
+  } else if (/ipod/i.test(cleanUa)) {
+    os = 'iOS';
+  } else if (/macintosh|mac os x/i.test(cleanUa)) {
+    os = 'macOS';
+  } else if (/cros/i.test(cleanUa)) {
+    os = 'Chrome OS';
+  } else if (/android ([\d.]+)/i.test(cleanUa)) {
+    const v = cleanUa.match(/android ([\d.]+)/i);
+    os = v ? `Android ${v[1]}` : 'Android';
+  } else if (/android/i.test(cleanUa)) {
+    os = 'Android';
+  } else if (/ubuntu/i.test(cleanUa)) {
+    os = 'Ubuntu Linux';
+  } else if (/debian/i.test(cleanUa)) {
+    os = 'Debian Linux';
+  } else if (/fedora/i.test(cleanUa)) {
+    os = 'Fedora Linux';
+  } else if (/linux|x11/i.test(cleanUa)) {
+    os = 'Linux';
+  }
 
   return { deviceType, browser, os };
 }
@@ -77,13 +216,32 @@ function saveLocalVisitors(logs: VisitorLogItem[]) {
   }
 }
 
-export async function resolveIpGeolocation(ip: string, headers?: Headers): Promise<{
+export async function resolveIpGeolocation(
+  ip: string,
+  headers?: Headers,
+  userAgent?: string
+): Promise<{
   country: string;
   countryCode: string;
   city: string;
   region: string;
   isp: string;
 }> {
+  // Check if known bot / crawler user agent specifies company ASN
+  let botIsp = '';
+  if (userAgent) {
+    if (/ahrefssiteaudit|ahrefsbot|ahrefs/i.test(userAgent)) botIsp = 'Ahrefs Pte Ltd';
+    else if (/bingbot|msnbot|bingpreview/i.test(userAgent)) botIsp = 'Microsoft Bing';
+    else if (/google-inspectiontool|googlebot|adsbot-google/i.test(userAgent)) botIsp = 'Google LLC';
+    else if (/semrush/i.test(userAgent)) botIsp = 'Semrush Inc';
+    else if (/yandex/i.test(userAgent)) botIsp = 'Yandex LLC';
+    else if (/baiduspider/i.test(userAgent)) botIsp = 'Baidu Japan / China';
+    else if (/bytespider/i.test(userAgent)) botIsp = 'ByteDance Ltd';
+    else if (/applebot/i.test(userAgent)) botIsp = 'Apple Inc';
+    else if (/facebookexternalhit|meta-externalagent/i.test(userAgent)) botIsp = 'Meta Platforms';
+    else if (/twitterbot/i.test(userAgent)) botIsp = 'X (Twitter)';
+  }
+
   // 1. Check if hosting platform provided geo headers (e.g. Vercel or Cloudflare)
   if (headers) {
     const vercelCountry = headers.get('x-vercel-ip-country');
@@ -101,12 +259,15 @@ export async function resolveIpGeolocation(ip: string, headers?: Headers): Promi
         countryName = code;
       }
 
+      const cached = geoCache.get(ip);
+      const finalIsp = botIsp || (cached && cached.isp && cached.isp !== 'Cloud Edge' ? cached.isp : 'Cloud Edge');
+
       return {
         country: countryName,
         countryCode: code,
         city: vercelCity ? decodeURIComponent(vercelCity) : 'Unknown',
         region: vercelRegion || 'Unknown',
-        isp: 'Cloud Edge',
+        isp: finalIsp,
       };
     }
   }
@@ -131,26 +292,36 @@ export async function resolveIpGeolocation(ip: string, headers?: Headers): Promi
 
   // 3. Check in-memory cache
   if (geoCache.has(ip)) {
-    return geoCache.get(ip)!;
+    const cached = geoCache.get(ip)!;
+    if (botIsp) cached.isp = botIsp;
+    return cached;
   }
 
   // 4. Fallback lookup via public IP geolocation API
   try {
-    const response = await fetch(`http://ip-api.com/json/${ip}?fields=status,country,countryCode,regionName,city,isp`, {
-      next: { revalidate: 3600 },
-    });
-    const data = await response.json();
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 2500);
 
-    if (data.status === 'success') {
-      const geoInfo = {
-        country: data.country || 'Unknown',
-        countryCode: data.countryCode || 'UN',
-        city: data.city || 'Unknown',
-        region: data.regionName || 'Unknown',
-        isp: data.isp || 'Unknown',
-      };
-      geoCache.set(ip, geoInfo);
-      return geoInfo;
+    const response = await fetch(`http://ip-api.com/json/${ip}?fields=status,country,countryCode,regionName,city,isp`, {
+      signal: controller.signal,
+      next: { revalidate: 3600 },
+    }).catch(() => null);
+
+    clearTimeout(timeoutId);
+
+    if (response && response.ok) {
+      const data = await response.json();
+      if (data && data.status === 'success') {
+        const geoInfo = {
+          country: data.country || 'Unknown',
+          countryCode: data.countryCode || 'UN',
+          city: data.city || 'Unknown',
+          region: data.regionName || 'Unknown',
+          isp: botIsp || data.isp || 'Unknown',
+        };
+        geoCache.set(ip, geoInfo);
+        return geoInfo;
+      }
     }
   } catch (err) {
     console.warn('[VisitorStore] IP Geolocation lookup error:', err);
@@ -161,7 +332,7 @@ export async function resolveIpGeolocation(ip: string, headers?: Headers): Promi
     countryCode: 'UN',
     city: 'Unknown',
     region: 'Unknown',
-    isp: 'Unknown',
+    isp: botIsp || 'Unknown',
   };
 }
 
@@ -173,10 +344,11 @@ export async function recordVisitorLog(params: {
   userAgent?: string;
   headers?: Headers;
   duration?: number;
+  clientHint?: ClientEnvironmentHint;
 }): Promise<VisitorLogItem> {
-  const { sessionId, ip, path: reqPath, referrer = 'Direct', userAgent = '', headers, duration = 0 } = params;
-  const { deviceType, browser, os } = parseUserAgent(userAgent);
-  const geo = await resolveIpGeolocation(ip, headers);
+  const { sessionId, ip, path: reqPath, referrer = 'Direct', userAgent = '', headers, duration = 0, clientHint } = params;
+  const { deviceType, browser, os } = parseUserAgent(userAgent, clientHint);
+  const geo = await resolveIpGeolocation(ip, headers, userAgent);
 
   const finalId = sessionId || `vis_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
 
@@ -291,6 +463,35 @@ export async function getVisitorLogsFromStore(limit = 100): Promise<VisitorLogIt
               country = regionNames.of(countryCode.toUpperCase()) || country;
             } catch {}
           }
+
+          // Normalize and dynamically repair legacy "Unknown Browser" / "Unknown OS" records
+          let browser = doc.browser || 'Unknown Browser';
+          let os = doc.os || 'Unknown OS';
+          let deviceType: 'Mobile' | 'Desktop' | 'Tablet' | 'Bot' = doc.deviceType || 'Desktop';
+          let isp = doc.isp || 'Unknown';
+
+          if (
+            !browser ||
+            browser === 'Unknown' ||
+            browser === 'Unknown Browser' ||
+            !os ||
+            os === 'Unknown' ||
+            os === 'Unknown OS' ||
+            /ahrefssiteaudit|ahrefsbot|ahrefs|bingbot|googlebot|semrush|spider|crawler/i.test(doc.userAgent || '')
+          ) {
+            const reparsed = parseUserAgent(doc.userAgent || '');
+            if (reparsed.browser && reparsed.browser !== 'Unknown Browser') browser = reparsed.browser;
+            if (reparsed.os && reparsed.os !== 'Unknown OS') os = reparsed.os;
+            if (reparsed.deviceType) deviceType = reparsed.deviceType;
+          }
+
+          if ((!isp || isp === 'Cloud Edge' || isp === 'Unknown') && doc.userAgent) {
+            if (/ahrefs/i.test(doc.userAgent)) isp = 'Ahrefs Pte Ltd';
+            else if (/bingbot/i.test(doc.userAgent)) isp = 'Microsoft Bing';
+            else if (/googlebot/i.test(doc.userAgent)) isp = 'Google LLC';
+            else if (/semrush/i.test(doc.userAgent)) isp = 'Semrush Inc';
+          }
+
           return {
             id: doc.sessionId || doc._id.toString(),
             sessionId: doc.sessionId || doc._id.toString(),
@@ -299,13 +500,13 @@ export async function getVisitorLogsFromStore(limit = 100): Promise<VisitorLogIt
             countryCode,
             city: doc.city || 'Unknown',
             region: doc.region || 'Unknown',
-            isp: doc.isp || 'Unknown',
+            isp,
             path: doc.path || '/',
             referrer: doc.referrer || 'Direct',
             userAgent: doc.userAgent || '',
-            deviceType: doc.deviceType || 'Desktop',
-            browser: doc.browser || 'Unknown',
-            os: doc.os || 'Unknown',
+            deviceType,
+            browser,
+            os,
             duration: typeof doc.duration === 'number' ? doc.duration : 0,
             createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : new Date().toISOString(),
             updatedAt: doc.updatedAt ? new Date(doc.updatedAt).toISOString() : undefined,
@@ -327,7 +528,35 @@ export async function getVisitorLogsFromStore(limit = 100): Promise<VisitorLogIt
         country = regionNames.of(countryCode.toUpperCase()) || country;
       } catch {}
     }
-    return { ...l, country };
+
+    let browser = l.browser || 'Unknown Browser';
+    let os = l.os || 'Unknown OS';
+    let deviceType: 'Mobile' | 'Desktop' | 'Tablet' | 'Bot' = l.deviceType || 'Desktop';
+    let isp = l.isp || 'Unknown';
+
+    if (
+      !browser ||
+      browser === 'Unknown' ||
+      browser === 'Unknown Browser' ||
+      !os ||
+      os === 'Unknown' ||
+      os === 'Unknown OS' ||
+      /ahrefssiteaudit|ahrefsbot|ahrefs|bingbot|googlebot|semrush|spider|crawler/i.test(l.userAgent || '')
+    ) {
+      const reparsed = parseUserAgent(l.userAgent || '');
+      if (reparsed.browser && reparsed.browser !== 'Unknown Browser') browser = reparsed.browser;
+      if (reparsed.os && reparsed.os !== 'Unknown OS') os = reparsed.os;
+      if (reparsed.deviceType) deviceType = reparsed.deviceType;
+    }
+
+    if ((!isp || isp === 'Cloud Edge' || isp === 'Unknown') && l.userAgent) {
+      if (/ahrefs/i.test(l.userAgent)) isp = 'Ahrefs Pte Ltd';
+      else if (/bingbot/i.test(l.userAgent)) isp = 'Microsoft Bing';
+      else if (/googlebot/i.test(l.userAgent)) isp = 'Google LLC';
+      else if (/semrush/i.test(l.userAgent)) isp = 'Semrush Inc';
+    }
+
+    return { ...l, country, browser, os, deviceType, isp };
   });
 }
 

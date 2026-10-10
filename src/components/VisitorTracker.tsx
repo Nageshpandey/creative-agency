@@ -22,6 +22,63 @@ function sendTrackingData(data: Record<string, unknown>) {
   }).catch(() => {});
 }
 
+function getClientEnvironment() {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return undefined;
+
+  const ua = navigator.userAgent || '';
+  let browserHint = '';
+  let osHint = '';
+  let isMobileHint = false;
+  let isTabletHint = false;
+
+  const navAny = navigator as unknown as {
+    userAgentData?: {
+      brands?: { brand: string; version: string }[];
+      mobile?: boolean;
+      platform?: string;
+    };
+    brave?: { isBrave?: () => Promise<boolean> };
+  };
+
+  if (navAny.userAgentData) {
+    if (navAny.userAgentData.platform) {
+      osHint = navAny.userAgentData.platform;
+    }
+    if (typeof navAny.userAgentData.mobile === 'boolean') {
+      isMobileHint = navAny.userAgentData.mobile;
+    }
+    if (Array.isArray(navAny.userAgentData.brands)) {
+      const realBrand = navAny.userAgentData.brands.find(
+        (b) => !/not[\s_]?a[\s_]?brand|chromium/i.test(b.brand)
+      );
+      if (realBrand) {
+        browserHint = realBrand.brand;
+      }
+    }
+  }
+
+  // Brave Detection
+  if (typeof navAny.brave?.isBrave === 'function') {
+    browserHint = 'Brave';
+  }
+
+  // iPadOS 13+ detection (reports as Macintosh in UA, but has multi-touch)
+  if (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) {
+    osHint = 'iPadOS';
+    isTabletHint = true;
+  }
+
+  return {
+    clientUa: ua,
+    browserHint,
+    osHint,
+    isMobileHint,
+    isTabletHint,
+    screenWidth: typeof window.screen !== 'undefined' ? window.screen.width : undefined,
+    screenHeight: typeof window.screen !== 'undefined' ? window.screen.height : undefined,
+  };
+}
+
 export default function VisitorTracker() {
   const pathname = usePathname();
   const currentSessionId = useRef<string | null>(null);
@@ -64,13 +121,16 @@ export default function VisitorTracker() {
     currentSessionId.current = newSessionId;
     sessionStartTime.current = Date.now();
 
-    // 1. Initial Page View tracking
+    // 1. Initial Page View tracking with rich client environment hints
+    const clientHint = getClientEnvironment();
     sendTrackingData({
       action: 'visit',
       sessionId: newSessionId,
       path: pathname,
       referrer: typeof document !== 'undefined' ? document.referrer : '',
       duration: 0,
+      clientUa: typeof navigator !== 'undefined' ? navigator.userAgent : '',
+      clientHint,
     });
 
     // 2. Periodic heartbeat while user is actively reading/interacting (every 10s)

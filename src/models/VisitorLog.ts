@@ -11,7 +11,7 @@ export interface IVisitorLog extends Document {
   path: string;
   referrer: string;
   userAgent: string;
-  deviceType: 'Mobile' | 'Desktop' | 'Tablet';
+  deviceType: 'Mobile' | 'Desktop' | 'Tablet' | 'Bot';
   browser: string;
   os: string;
   duration?: number;
@@ -31,7 +31,7 @@ const VisitorLogSchema = new Schema<IVisitorLog>(
     path: { type: String, default: '/', index: true },
     referrer: { type: String, default: 'Direct' },
     userAgent: { type: String, default: '' },
-    deviceType: { type: String, enum: ['Mobile', 'Desktop', 'Tablet'], default: 'Desktop' },
+    deviceType: { type: String, enum: ['Mobile', 'Desktop', 'Tablet', 'Bot'], default: 'Desktop' },
     browser: { type: String, default: 'Unknown' },
     os: { type: String, default: 'Unknown' },
     duration: { type: Number, default: 0 },

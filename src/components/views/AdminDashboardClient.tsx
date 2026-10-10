@@ -58,6 +58,7 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import ComputerIcon from '@mui/icons-material/Computer';
 import SmartphoneIcon from '@mui/icons-material/Smartphone';
 import TabletIcon from '@mui/icons-material/Tablet';
+import SmartToyIcon from '@mui/icons-material/SmartToy';
 import LanguageIcon from '@mui/icons-material/Language';
 import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
 import LinkIcon from '@mui/icons-material/Link';
@@ -152,7 +153,7 @@ interface VisitorLogItem {
   path: string;
   referrer: string;
   userAgent: string;
-  deviceType: 'Mobile' | 'Desktop' | 'Tablet';
+  deviceType: 'Mobile' | 'Desktop' | 'Tablet' | 'Bot';
   browser: string;
   os: string;
   duration?: number;
@@ -2542,6 +2543,9 @@ export default function AdminDashboardPage() {
                     <MenuItem value="Tablet" sx={{ color: '#121212', fontWeight: 700 }}>
                       📟 Tablet Only
                     </MenuItem>
+                    <MenuItem value="Bot" sx={{ color: '#121212', fontWeight: 700 }}>
+                      🤖 Bot / Crawler Only
+                    </MenuItem>
                   </TextField>
                 </Grid>
 
@@ -3246,6 +3250,8 @@ export default function AdminDashboardPage() {
                                         <SmartphoneIcon sx={{ fontSize: '13px !important', color: '#93C5FD !important' }} />
                                       ) : log.deviceType === 'Tablet' ? (
                                         <TabletIcon sx={{ fontSize: '13px !important', color: '#C084FC !important' }} />
+                                      ) : log.deviceType === 'Bot' ? (
+                                        <SmartToyIcon sx={{ fontSize: '13px !important', color: '#F472B6 !important' }} />
                                       ) : (
                                         <ComputerIcon sx={{ fontSize: '13px !important', color: '#FDE047 !important' }} />
                                       )
@@ -3258,6 +3264,8 @@ export default function AdminDashboardPage() {
                                           ? 'rgba(37, 99, 235, 0.25)'
                                           : log.deviceType === 'Tablet'
                                           ? 'rgba(124, 58, 237, 0.25)'
+                                          : log.deviceType === 'Bot'
+                                          ? 'rgba(236, 72, 153, 0.25)'
                                           : 'rgba(240, 192, 32, 0.15)',
                                       color: '#ffffff',
                                       fontWeight: 800,
@@ -3269,6 +3277,8 @@ export default function AdminDashboardPage() {
                                           ? '#3B82F6'
                                           : log.deviceType === 'Tablet'
                                           ? '#8B5CF6'
+                                          : log.deviceType === 'Bot'
+                                          ? '#EC4899'
                                           : '#EAB308',
                                     }}
                                   />
@@ -3276,7 +3286,7 @@ export default function AdminDashboardPage() {
                                     {log.browser}
                                   </Typography>
                                 </Box>
-                                <Typography variant="caption" sx={{ color: '#8B949E', display: 'block', fontWeight: 600, fontSize: '0.72rem' }}>
+                                <Typography variant="caption" sx={{ color: log.deviceType === 'Bot' ? '#F472B6' : '#8B949E', display: 'block', fontWeight: 600, fontSize: '0.72rem' }}>
                                   OS: {log.os}
                                 </Typography>
                               </Box>

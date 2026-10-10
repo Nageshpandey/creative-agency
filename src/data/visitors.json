@@ -1,5 +1,24 @@
 [
   {
+    "id": "vis_1791658445979_la1py9",
+    "sessionId": "vis_1791658445979_la1py9",
+    "ip": "127.0.0.1",
+    "country": "Localhost",
+    "countryCode": "DEV",
+    "city": "Local Development",
+    "region": "Local Environment",
+    "isp": "Internal Loopback",
+    "path": "/",
+    "referrer": "http://localhost:4014/",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+    "deviceType": "Desktop",
+    "browser": "Google Chrome",
+    "os": "Windows",
+    "duration": 1,
+    "createdAt": "2026-10-10T18:54:07.889Z",
+    "updatedAt": "2026-10-10T18:54:08.995Z"
+  },
+  {
     "id": "vis_1791567582291_altzni",
     "sessionId": "vis_1791567582291_altzni",
     "ip": "127.0.0.1",
@@ -13,7 +32,7 @@
     "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36",
     "deviceType": "Desktop",
     "browser": "Chrome",
-    "os": "Windows",
+    "os": "Windows 10/11",
     "duration": 1,
     "createdAt": "2026-10-09T17:39:42.361Z",
     "updatedAt": "2026-10-09T17:39:42.597Z"
@@ -32,7 +51,7 @@
     "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36",
     "deviceType": "Desktop",
     "browser": "Chrome",
-    "os": "Windows",
+    "os": "Windows 10/11",
     "duration": 1,
     "createdAt": "2026-10-09T17:30:16.659Z",
     "updatedAt": "2026-10-09T17:30:16.771Z"
@@ -50,7 +69,7 @@
     "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36",
     "deviceType": "Desktop",
     "browser": "Chrome",
-    "os": "Windows",
+    "os": "Windows 10/11",
     "createdAt": "2026-10-09T17:22:25.824Z"
   },
   {
@@ -66,7 +85,7 @@
     "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36",
     "deviceType": "Desktop",
     "browser": "Chrome",
-    "os": "Windows",
+    "os": "Windows 10/11",
     "createdAt": "2026-10-09T17:22:22.546Z"
   },
   {
@@ -82,7 +101,7 @@
     "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36",
     "deviceType": "Desktop",
     "browser": "Chrome",
-    "os": "Windows",
+    "os": "Windows 10/11",
     "createdAt": "2026-10-09T17:22:05.152Z"
   }
 ]
