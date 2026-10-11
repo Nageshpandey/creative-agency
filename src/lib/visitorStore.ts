@@ -275,50 +275,7 @@ export async function resolveIpGeolocation(
     else if (/crawler|spider|bot|python|curl|wget/i.test(userAgent)) { isBotHosting = true; }
   }
 
-  // 1. Check if hosting platform provided geo headers (e.g. Vercel or Cloudflare)
-  if (headers) {
-    const vercelCountry = headers.get('x-vercel-ip-country');
-    const vercelCity = headers.get('x-vercel-ip-city');
-    const vercelRegion = headers.get('x-vercel-ip-country-region');
-    const vercelLat = headers.get('x-vercel-ip-latitude');
-    const vercelLon = headers.get('x-vercel-ip-longitude');
-    const vercelTimezone = headers.get('x-vercel-ip-timezone');
-    const cfCountry = headers.get('cf-ipcountry');
-    const cfCity = headers.get('cf-ipcity');
-    const cfPostal = headers.get('cf-postal-code');
-    const cfTimezone = headers.get('cf-timezone');
-
-    if (vercelCountry || cfCountry) {
-      const code = (vercelCountry || cfCountry || 'UN').toUpperCase();
-      let countryName = code;
-      try {
-        const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
-        countryName = regionNames.of(code) || code;
-      } catch {
-        countryName = code;
-      }
-
-      const cached = geoCache.get(ip);
-      const finalIsp = botIsp || (cached && cached.isp && cached.isp !== 'Cloud Edge' ? cached.isp : 'Cloud Edge');
-
-      return {
-        country: countryName,
-        countryCode: code,
-        city: vercelCity ? decodeURIComponent(vercelCity) : cfCity || 'Unknown',
-        region: vercelRegion || 'Unknown',
-        isp: finalIsp,
-        asn: cached?.asn,
-        postalCode: cfPostal || cached?.postalCode || '',
-        timezone: vercelTimezone || cfTimezone || cached?.timezone || '',
-        lat: vercelLat ? parseFloat(vercelLat) : cached?.lat,
-        lon: vercelLon ? parseFloat(vercelLon) : cached?.lon,
-        isProxy: cached?.isProxy,
-        isHosting: isBotHosting || cached?.isHosting,
-      };
-    }
-  }
-
-  // 2. Check local/private IPs
+  // 1. Check local/private IPs
   if (
     !ip ||
     ip === '127.0.0.1' ||
@@ -336,62 +293,182 @@ export async function resolveIpGeolocation(
     };
   }
 
-  // 3. Check in-memory cache
+  // 2. Check in-memory cache (only if ISP is valid and not Cloud Edge dummy)
   if (geoCache.has(ip)) {
     const cached = geoCache.get(ip)!;
-    if (botIsp) cached.isp = botIsp;
-    if (isBotHosting) cached.isHosting = true;
-    return cached;
+    if (cached.isp && cached.isp !== 'Cloud Edge' && cached.isp !== 'Unknown') {
+      if (botIsp) cached.isp = botIsp;
+      if (isBotHosting) cached.isHosting = true;
+      return cached;
+    }
   }
 
-  // 4. Fallback lookup via public IP geolocation API
+  // 3. Extract header hints from hosting platform (e.g. Vercel or Cloudflare)
+  let headerCountry = '';
+  let headerCountryCode = '';
+  let headerCity = '';
+  let headerRegion = '';
+  let headerPostal = '';
+  let headerTimezone = '';
+  let headerLat: number | undefined;
+  let headerLon: number | undefined;
+
+  if (headers) {
+    const vCountry = headers.get('x-vercel-ip-country') || headers.get('cf-ipcountry');
+    if (vCountry && vCountry !== 'DEV' && vCountry !== 'UN') {
+      headerCountryCode = vCountry.toUpperCase();
+      try {
+        const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
+        headerCountry = regionNames.of(headerCountryCode) || headerCountryCode;
+      } catch {
+        headerCountry = headerCountryCode;
+      }
+    }
+    const vCity = headers.get('x-vercel-ip-city') || headers.get('cf-ipcity');
+    if (vCity) headerCity = decodeURIComponent(vCity);
+    const vRegion = headers.get('x-vercel-ip-country-region') || headers.get('cf-region');
+    if (vRegion) headerRegion = vRegion;
+    const vPostal = headers.get('cf-postal-code');
+    if (vPostal) headerPostal = vPostal;
+    const vTimezone = headers.get('x-vercel-ip-timezone') || headers.get('cf-timezone');
+    if (vTimezone) headerTimezone = vTimezone;
+    const vLat = headers.get('x-vercel-ip-latitude');
+    if (vLat) headerLat = parseFloat(vLat);
+    const vLon = headers.get('x-vercel-ip-longitude');
+    if (vLon) headerLon = parseFloat(vLon);
+  }
+
+  // 4. Perform real IP Geolocation & Network Threat Lookup (ipwho.is + ip-api.com)
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 2500);
+    const timeoutId = setTimeout(() => controller.abort(), 3000);
 
-    const response = await fetch(
+    // Call ipwho.is (fast HTTPS API, excellent ISP, ASN and Postal precision)
+    const ipwhoPromise = fetch(`https://ipwho.is/${ip}`, {
+      signal: controller.signal,
+      next: { revalidate: 3600 },
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+
+    // Call ip-api.com (excellent proxy / hosting / datacenter detection)
+    const ipApiPromise = fetch(
       `http://ip-api.com/json/${ip}?fields=status,country,countryCode,regionName,city,zip,lat,lon,timezone,isp,org,as,proxy,hosting`,
       {
         signal: controller.signal,
         next: { revalidate: 3600 },
       }
-    ).catch(() => null);
+    )
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
 
+    const [whoisData, apiData] = await Promise.all([ipwhoPromise, ipApiPromise]);
     clearTimeout(timeoutId);
 
-    if (response && response.ok) {
-      const data = await response.json();
-      if (data && data.status === 'success') {
-        const geoInfo = {
-          country: data.country || 'Unknown',
-          countryCode: data.countryCode || 'UN',
-          city: data.city || 'Unknown',
-          region: data.regionName || 'Unknown',
-          isp: botIsp || data.isp || data.org || 'Unknown',
-          asn: data.as || '',
-          postalCode: data.zip || '',
-          timezone: data.timezone || '',
-          lat: typeof data.lat === 'number' ? data.lat : undefined,
-          lon: typeof data.lon === 'number' ? data.lon : undefined,
-          isProxy: Boolean(data.proxy),
-          isHosting: isBotHosting || Boolean(data.hosting),
-        };
-        geoCache.set(ip, geoInfo);
-        return geoInfo;
-      }
-    }
+    const country =
+      (apiData?.status === 'success' && apiData.country) ||
+      (whoisData?.success && whoisData.country) ||
+      headerCountry ||
+      'Unknown';
+
+    const countryCode =
+      (apiData?.status === 'success' && apiData.countryCode) ||
+      (whoisData?.success && whoisData.country_code) ||
+      headerCountryCode ||
+      'UN';
+
+    const city =
+      (whoisData?.success && whoisData.city) ||
+      (apiData?.status === 'success' && apiData.city) ||
+      headerCity ||
+      'Unknown';
+
+    const region =
+      (whoisData?.success && whoisData.region) ||
+      (apiData?.status === 'success' && apiData.regionName) ||
+      headerRegion ||
+      'Unknown';
+
+    const postalCode =
+      (whoisData?.success && whoisData.postal) ||
+      (apiData?.status === 'success' && apiData.zip) ||
+      headerPostal ||
+      '';
+
+    const lat =
+      (whoisData?.success && typeof whoisData.latitude === 'number' && whoisData.latitude) ||
+      (apiData?.status === 'success' && typeof apiData.lat === 'number' && apiData.lat) ||
+      headerLat;
+
+    const lon =
+      (whoisData?.success && typeof whoisData.longitude === 'number' && whoisData.longitude) ||
+      (apiData?.status === 'success' && typeof apiData.lon === 'number' && apiData.lon) ||
+      headerLon;
+
+    const timezone =
+      (whoisData?.success && whoisData.timezone?.id) ||
+      (apiData?.status === 'success' && apiData.timezone) ||
+      headerTimezone ||
+      '';
+
+    const ispName =
+      botIsp ||
+      (whoisData?.success && whoisData.connection?.isp) ||
+      (apiData?.status === 'success' && apiData.isp) ||
+      (whoisData?.success && whoisData.connection?.org) ||
+      (apiData?.status === 'success' && apiData.org) ||
+      'Direct Network Provider';
+
+    const asnRaw =
+      (whoisData?.success && whoisData.connection?.asn ? `AS${whoisData.connection.asn} ${whoisData.connection.org || ''}` : '') ||
+      (apiData?.status === 'success' && apiData.as) ||
+      '';
+
+    const isProxyDetected =
+      Boolean(apiData?.proxy) ||
+      /vpn|proxy|tor|exit-node|mullvad|nordvpn|expressvpn|surfshark|privateinternetaccess/i.test(`${ispName} ${asnRaw}`);
+
+    const isHostingDetected =
+      isBotHosting ||
+      Boolean(apiData?.hosting) ||
+      /amazon|aws|google cloud|microsoft azure|digitalocean|cloudflare|hetzner|ovh|linode|vultr|leaseweb|choopa/i.test(`${ispName} ${asnRaw}`);
+
+    const geoResult = {
+      country,
+      countryCode,
+      city,
+      region,
+      isp: ispName,
+      asn: asnRaw.trim(),
+      postalCode,
+      timezone,
+      lat,
+      lon,
+      isProxy: isProxyDetected,
+      isHosting: isHostingDetected,
+    };
+
+    geoCache.set(ip, geoResult);
+    return geoResult;
   } catch (err) {
-    console.warn('[VisitorStore] IP Geolocation lookup error:', err);
+    console.warn('[VisitorStore] Geolocation lookup error:', err);
   }
 
-  return {
-    country: 'Unknown',
-    countryCode: 'UN',
-    city: 'Unknown',
-    region: 'Unknown',
-    isp: botIsp || 'Unknown',
+  // Fallback if API lookup timed out
+  const fallback = {
+    country: headerCountry || 'Unknown',
+    countryCode: headerCountryCode || 'UN',
+    city: headerCity || 'Unknown',
+    region: headerRegion || 'Unknown',
+    isp: botIsp || 'Direct Carrier',
+    postalCode: headerPostal,
+    timezone: headerTimezone,
+    lat: headerLat,
+    lon: headerLon,
     isHosting: isBotHosting,
   };
+  geoCache.set(ip, fallback);
+  return fallback;
 }
 
 export async function recordVisitorLog(params: {
@@ -656,6 +733,70 @@ export async function getVisitorStats(): Promise<{
   recentVisitors: VisitorLogItem[];
 }> {
   const logs = await getVisitorLogsFromStore(300);
+
+  // Auto-enrich any existing logs with real ISP / Geo data if they were previously saved with "Cloud Edge" or missing ASN
+  const unEnrichedIps = Array.from(
+    new Set(
+      logs
+        .filter((l) => !l.isp || l.isp === 'Cloud Edge' || l.isp === 'Unknown' || !l.asn)
+        .map((l) => l.ip)
+    )
+  ).filter((ip) => ip && ip !== '127.0.0.1' && ip !== 'localhost').slice(0, 10);
+
+  if (unEnrichedIps.length > 0) {
+    await Promise.all(
+      unEnrichedIps.map(async (ip) => {
+        try {
+          const enriched = await resolveIpGeolocation(ip);
+          if (enriched && enriched.isp && enriched.isp !== 'Cloud Edge') {
+            logs.forEach((log) => {
+              if (log.ip === ip) {
+                log.isp = enriched.isp;
+                if (enriched.asn) log.asn = enriched.asn;
+                if (enriched.isProxy !== undefined) log.isProxy = enriched.isProxy;
+                if (enriched.isHosting !== undefined) log.isHosting = enriched.isHosting;
+                if (enriched.lat) log.lat = enriched.lat;
+                if (enriched.lon) log.lon = enriched.lon;
+                if (enriched.postalCode) log.postalCode = enriched.postalCode;
+                if (enriched.timezone) log.timezone = enriched.timezone;
+                if (enriched.city && enriched.city !== 'Unknown') log.city = enriched.city;
+                if (enriched.country && enriched.country !== 'Unknown') log.country = enriched.country;
+              }
+            });
+          }
+        } catch {}
+      })
+    );
+
+    // Persist enriched updates back to database
+    try {
+      const db = await connectToDatabase();
+      if (db) {
+        for (const ip of unEnrichedIps) {
+          const cached = geoCache.get(ip);
+          if (cached && cached.isp && cached.isp !== 'Cloud Edge') {
+            await VisitorLog.updateMany(
+              { ip },
+              {
+                $set: {
+                  isp: cached.isp,
+                  asn: cached.asn,
+                  isProxy: cached.isProxy,
+                  isHosting: cached.isHosting,
+                  lat: cached.lat,
+                  lon: cached.lon,
+                  postalCode: cached.postalCode,
+                  timezone: cached.timezone,
+                  city: cached.city,
+                  country: cached.country,
+                },
+              }
+            );
+          }
+        }
+      }
+    } catch {}
+  }
 
   const now = new Date();
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();

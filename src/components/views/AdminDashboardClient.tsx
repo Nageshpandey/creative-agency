@@ -70,6 +70,8 @@ import DateRangeIcon from '@mui/icons-material/DateRange';
 import MapIcon from '@mui/icons-material/Map';
 import AspectRatioIcon from '@mui/icons-material/AspectRatio';
 import ShieldIcon from '@mui/icons-material/Shield';
+import TableViewIcon from '@mui/icons-material/TableView';
+import * as XLSX from 'xlsx';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import RichTextEditor from '@/components/RichTextEditor';
@@ -838,6 +840,73 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const handleExportVisitorExcel = () => {
+    const listToExport = isAnyVisitorFilterActive ? filteredVisitors : (visitorStats?.recentVisitors || []);
+    if (listToExport.length === 0) {
+      setSnackbar({ open: true, message: 'No matching visitor logs to export.', severity: 'info' });
+      return;
+    }
+
+    const excelRows = listToExport.map((v) => ({
+      'IP Address': v.ip,
+      'Country': v.country || 'Unknown',
+      'Country Code': v.countryCode || 'UN',
+      'City': v.city || 'Unknown',
+      'Region / State': v.region || 'Unknown',
+      'Postal / PIN Code': v.postalCode || '',
+      'Timezone': v.timezone || '',
+      'Latitude': typeof v.lat === 'number' ? v.lat : '',
+      'Longitude': typeof v.lon === 'number' ? v.lon : '',
+      'ISP Name': v.isp && v.isp !== 'Unknown' && v.isp !== 'Cloud Edge' ? v.isp : 'Direct Carrier',
+      'ASN Network': v.asn || '',
+      'VPN / Proxy': v.isProxy ? 'YES (VPN/Proxy)' : 'No',
+      'Cloud / Datacenter': v.isHosting ? 'YES (Cloud/DC)' : 'No',
+      'Screen Resolution': v.screenResolution || '',
+      'Page Visited': v.path,
+      'Referrer (Traffic Source)': v.referrer || 'Direct',
+      'Device Type': v.deviceType,
+      'Browser': v.browser,
+      'Operating System': v.os,
+      'Duration (Seconds)': v.duration || 0,
+      'Date & Time Logged': new Date(v.createdAt).toLocaleString(),
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(excelRows);
+
+    // Auto-fit column widths for beautiful Excel layout
+    worksheet['!cols'] = [
+      { wch: 18 }, // IP
+      { wch: 16 }, // Country
+      { wch: 14 }, // Code
+      { wch: 18 }, // City
+      { wch: 18 }, // Region
+      { wch: 16 }, // PIN
+      { wch: 20 }, // Timezone
+      { wch: 12 }, // Lat
+      { wch: 12 }, // Lon
+      { wch: 32 }, // ISP
+      { wch: 32 }, // ASN
+      { wch: 16 }, // VPN/Proxy
+      { wch: 18 }, // Cloud/DC
+      { wch: 18 }, // Screen
+      { wch: 35 }, // Page
+      { wch: 40 }, // Referrer
+      { wch: 14 }, // Device
+      { wch: 20 }, // Browser
+      { wch: 18 }, // OS
+      { wch: 18 }, // Duration
+      { wch: 24 }, // Date & Time
+    ];
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Visitor Traffic Logs');
+
+    const fileName = `Code_Minerals_Visitor_Analytics_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    XLSX.writeFile(workbook, fileName);
+
+    setSnackbar({ open: true, message: 'Excel (.xlsx) file downloaded successfully!', severity: 'success' });
+  };
+
   const handleExportVisitorCSV = () => {
     const listToExport = isAnyVisitorFilterActive ? filteredVisitors : (visitorStats?.recentVisitors || []);
     if (listToExport.length === 0) {
@@ -892,16 +961,19 @@ export default function AdminDashboardPage() {
       `"${new Date(v.createdAt).toLocaleString()}"`,
     ]);
 
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
+    // Use Blob with UTF-8 BOM so Excel opens it with proper encoding
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
+    link.setAttribute('href', url);
     link.setAttribute('download', `Code_Minerals_Visitors_Geo_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
 
-    setSnackbar({ open: true, message: 'Visitor geo-traffic report exported successfully.', severity: 'success' });
+    setSnackbar({ open: true, message: 'CSV report exported successfully.', severity: 'success' });
   };
 
   const handleCopyIp = (ip: string, id: string) => {
@@ -1541,19 +1613,33 @@ export default function AdminDashboardPage() {
             {activeTab === 'visitors' && (
               <>
                 <Button
-                  onClick={handleExportVisitorCSV}
+                  onClick={handleExportVisitorExcel}
                   variant="contained"
-                  startIcon={<DownloadIcon />}
+                  startIcon={<TableViewIcon />}
                   sx={{
-                    backgroundColor: '#F0C020',
-                    color: '#121212',
+                    backgroundColor: '#107C41',
+                    color: '#ffffff',
                     fontWeight: 900,
-                    border: '2px solid #121212',
+                    border: '2px solid #0E6B37',
                     boxShadow: '4px 4px 0px #00E676',
-                    '&:hover': { backgroundColor: '#ffffff', color: '#121212' },
+                    '&:hover': { backgroundColor: '#185C37', color: '#ffffff' },
                   }}
                 >
-                  EXPORT LOGS CSV
+                  DOWNLOAD EXCEL (.XLSX)
+                </Button>
+                <Button
+                  onClick={handleExportVisitorCSV}
+                  variant="outlined"
+                  startIcon={<DownloadIcon />}
+                  sx={{
+                    color: '#F0C020',
+                    borderColor: '#F0C020',
+                    fontWeight: 800,
+                    borderRadius: 0,
+                    '&:hover': { borderColor: '#ffffff', color: '#ffffff' },
+                  }}
+                >
+                  CSV
                 </Button>
                 <Button
                   onClick={() => setClearVisitorsModal(true)}
@@ -3227,13 +3313,14 @@ export default function AdminDashboardPage() {
                               <Typography
                                 variant="caption"
                                 sx={{
-                                  color: '#8B949E',
+                                  color: '#E6EDF3',
                                   display: 'block',
-                                  fontSize: '0.75rem',
-                                  fontWeight: 600,
+                                  fontSize: '0.78rem',
+                                  fontWeight: 700,
+                                  mt: 0.3,
                                 }}
                               >
-                                {log.isp && log.isp !== 'Unknown' ? `ISP: ${log.isp}` : 'ISP: Direct Carrier'}
+                                {log.isp && log.isp !== 'Unknown' && log.isp !== 'Cloud Edge' ? `ISP: ${log.isp}` : 'ISP: Direct Carrier Network'}
                                 {log.asn ? ` • ${log.asn.split(' ')[0]}` : ''}
                               </Typography>
                             </TableCell>
