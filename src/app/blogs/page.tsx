@@ -6,9 +6,9 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export const metadata: Metadata = {
-  title: 'SaaS & AI Engineering Journal | Tech Insights | Code Minerals',
+  title: 'Our Latest Blog & SaaS Engineering Journal | Code Minerals',
   description:
-    'Technical deep-dives on Next.js 16 App Router, Stripe multi-tenant SaaS billing, AI document extraction RAG pipelines, and Generative Engine Optimization (GEO).',
+    'Read our latest published technical articles, SaaS architecture deep-dives, Next.js 16 guides, and AI automation insights from Code Minerals.',
   alternates: {
     canonical: 'https://www.codeminerals.com/blogs',
   },
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: 'https://www.codeminerals.com/blogs',
     siteName: 'Code Minerals',
-    title: 'SaaS & AI Engineering Journal | Code Minerals Insights',
+    title: 'Our Latest Blog & SaaS Engineering Journal | Code Minerals',
     description:
       'Technical insights, engineering articles, and design perspectives from Code Minerals: Next.js 16, AI RAG workflows, SaaS architecture, and GEO optimization.',
     images: [

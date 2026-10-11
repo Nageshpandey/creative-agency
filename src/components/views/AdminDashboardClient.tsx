@@ -882,16 +882,14 @@ export default function AdminDashboardPage() {
         fetchVisitorStats();
       }
 
-      // Auto-refresh inquiries and visitors in background every 20 seconds
-      const pollTimer = setInterval(() => {
-        if (activeTab === 'inquiries') {
+      // Auto-refresh inquiries only in background every 20 seconds (traffic auto-reload disabled per user request)
+      if (activeTab === 'inquiries') {
+        const pollTimer = setInterval(() => {
           fetchInquiries();
-        } else if (activeTab === 'visitors') {
-          fetchVisitorStats();
-        }
-      }, 20000);
+        }, 20000);
 
-      return () => clearInterval(pollTimer);
+        return () => clearInterval(pollTimer);
+      }
     }
   }, [isAuthenticated, activeTab, fetchInquiries, fetchBlogs, fetchVisitorStats]);
 

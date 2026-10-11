@@ -37,9 +37,32 @@ const tenServices = [
   { label: 'SaaS Development', slug: 'saas-development' },
 ];
 
+const defaultFeaturedArticles = [
+  { title: 'SEO in the AI Era: GEO & Growth (2026)', slug: 'seo-in-the-ai-era-geo-entity-authority-and-organic-growth-strategies-for-2026' },
+  { title: 'AI Coding Agents in 2026: Web Development', slug: 'ai-coding-agents-web-development-2026' },
+  { title: 'Generative UI & Agentic AI Composable Systems', slug: 'generative-ui-agentic-ai-the-next-evolution-of-composable-systems' },
+];
+
 export default function Footer() {
   const pathname = usePathname();
   const hideTopCta = pathname === '/' || pathname === '/contact';
+  const [featuredArticles, setFeaturedArticles] = React.useState(defaultFeaturedArticles);
+
+  React.useEffect(() => {
+    fetch('/api/blogs')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.blogs) && data.blogs.length > 0) {
+          setFeaturedArticles(
+            data.blogs.slice(0, 3).map((b: { title: string; slug: string }) => ({
+              title: b.title,
+              slug: b.slug,
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const scrollToTop = () => {
     if (typeof window !== 'undefined') {
@@ -226,8 +249,7 @@ export default function Footer() {
                 { label: 'Our 10 Services', href: '/services' },
                 { label: 'Digital Solutions', href: '/solutions' },
                 { label: 'Selected Work', href: '/work' },
-                { label: 'Blog & Insights', href: '/blogs' },
-                { label: 'Our Latest Blog', href: '/blogs/latest' },
+                { label: 'Our Latest Blog & Insights', href: '/blogs' },
                 { label: 'FAQ & Help', href: '/faq' },
                 { label: 'Start a Project', href: '/contact' },
               ].map((link) => (
@@ -353,11 +375,7 @@ export default function Footer() {
                 FEATURED JOURNAL ARTICLES:
               </Typography>
               <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0, display: 'flex', flexDirection: 'column', gap: 0.8 }}>
-                {[
-                  { title: 'AI Automation in 2026: Workflow Scale', slug: 'ai-automation-in-2026-how-businesses-can-automate-workflows-and-scale-faster' },
-                  { title: 'SEO in 2026: Search Visibility & Growth', slug: 'seo-in-2026-how-to-build-search-visibility-that-actually-drives-growth' },
-                  { title: 'Next.js 16 Markdown Rendering Guide', slug: 'rendering-markdown-in-nextjs-16-with-gray-matter-and-remark' },
-                ].map((art) => (
+                {featuredArticles.map((art) => (
                   <Box key={art.slug} component="li">
                     <Link href={`/blogs/${art.slug}`} style={{ textDecoration: 'none' }}>
                       <Typography
