@@ -19,6 +19,14 @@ export interface VisitorLogItem {
   browser: string;
   os: string;
   duration?: number;
+  screenResolution?: string;
+  isProxy?: boolean;
+  isHosting?: boolean;
+  asn?: string;
+  postalCode?: string;
+  timezone?: string;
+  lat?: number;
+  lon?: number;
   createdAt: string;
   updatedAt?: string;
 }
@@ -36,7 +44,23 @@ export interface ClientEnvironmentHint {
 const LOCAL_VISITORS_PATH = path.join(process.cwd(), 'src', 'data', 'visitors.json');
 
 // In-memory cache for IP geo lookups to prevent rate limiting
-const geoCache = new Map<string, { country: string; countryCode: string; city: string; region: string; isp: string }>();
+const geoCache = new Map<
+  string,
+  {
+    country: string;
+    countryCode: string;
+    city: string;
+    region: string;
+    isp: string;
+    asn?: string;
+    postalCode?: string;
+    timezone?: string;
+    lat?: number;
+    lon?: number;
+    isProxy?: boolean;
+    isHosting?: boolean;
+  }
+>();
 
 export function parseUserAgent(ua: string, hint?: ClientEnvironmentHint): {
   deviceType: 'Mobile' | 'Desktop' | 'Tablet' | 'Bot';
@@ -226,20 +250,29 @@ export async function resolveIpGeolocation(
   city: string;
   region: string;
   isp: string;
+  asn?: string;
+  postalCode?: string;
+  timezone?: string;
+  lat?: number;
+  lon?: number;
+  isProxy?: boolean;
+  isHosting?: boolean;
 }> {
   // Check if known bot / crawler user agent specifies company ASN
   let botIsp = '';
+  let isBotHosting = false;
   if (userAgent) {
-    if (/ahrefssiteaudit|ahrefsbot|ahrefs/i.test(userAgent)) botIsp = 'Ahrefs Pte Ltd';
-    else if (/bingbot|msnbot|bingpreview/i.test(userAgent)) botIsp = 'Microsoft Bing';
-    else if (/google-inspectiontool|googlebot|adsbot-google/i.test(userAgent)) botIsp = 'Google LLC';
-    else if (/semrush/i.test(userAgent)) botIsp = 'Semrush Inc';
-    else if (/yandex/i.test(userAgent)) botIsp = 'Yandex LLC';
-    else if (/baiduspider/i.test(userAgent)) botIsp = 'Baidu Japan / China';
-    else if (/bytespider/i.test(userAgent)) botIsp = 'ByteDance Ltd';
-    else if (/applebot/i.test(userAgent)) botIsp = 'Apple Inc';
-    else if (/facebookexternalhit|meta-externalagent/i.test(userAgent)) botIsp = 'Meta Platforms';
-    else if (/twitterbot/i.test(userAgent)) botIsp = 'X (Twitter)';
+    if (/ahrefssiteaudit|ahrefsbot|ahrefs/i.test(userAgent)) { botIsp = 'Ahrefs Pte Ltd'; isBotHosting = true; }
+    else if (/bingbot|msnbot|bingpreview/i.test(userAgent)) { botIsp = 'Microsoft Bing'; isBotHosting = true; }
+    else if (/google-inspectiontool|googlebot|adsbot-google/i.test(userAgent)) { botIsp = 'Google LLC'; isBotHosting = true; }
+    else if (/semrush/i.test(userAgent)) { botIsp = 'Semrush Inc'; isBotHosting = true; }
+    else if (/yandex/i.test(userAgent)) { botIsp = 'Yandex LLC'; isBotHosting = true; }
+    else if (/baiduspider/i.test(userAgent)) { botIsp = 'Baidu Japan / China'; isBotHosting = true; }
+    else if (/bytespider/i.test(userAgent)) { botIsp = 'ByteDance Ltd'; isBotHosting = true; }
+    else if (/applebot/i.test(userAgent)) { botIsp = 'Apple Inc'; isBotHosting = true; }
+    else if (/facebookexternalhit|meta-externalagent/i.test(userAgent)) { botIsp = 'Meta Platforms'; isBotHosting = true; }
+    else if (/twitterbot/i.test(userAgent)) { botIsp = 'X (Twitter)'; isBotHosting = true; }
+    else if (/crawler|spider|bot|python|curl|wget/i.test(userAgent)) { isBotHosting = true; }
   }
 
   // 1. Check if hosting platform provided geo headers (e.g. Vercel or Cloudflare)
@@ -247,7 +280,13 @@ export async function resolveIpGeolocation(
     const vercelCountry = headers.get('x-vercel-ip-country');
     const vercelCity = headers.get('x-vercel-ip-city');
     const vercelRegion = headers.get('x-vercel-ip-country-region');
+    const vercelLat = headers.get('x-vercel-ip-latitude');
+    const vercelLon = headers.get('x-vercel-ip-longitude');
+    const vercelTimezone = headers.get('x-vercel-ip-timezone');
     const cfCountry = headers.get('cf-ipcountry');
+    const cfCity = headers.get('cf-ipcity');
+    const cfPostal = headers.get('cf-postal-code');
+    const cfTimezone = headers.get('cf-timezone');
 
     if (vercelCountry || cfCountry) {
       const code = (vercelCountry || cfCountry || 'UN').toUpperCase();
@@ -265,9 +304,16 @@ export async function resolveIpGeolocation(
       return {
         country: countryName,
         countryCode: code,
-        city: vercelCity ? decodeURIComponent(vercelCity) : 'Unknown',
+        city: vercelCity ? decodeURIComponent(vercelCity) : cfCity || 'Unknown',
         region: vercelRegion || 'Unknown',
         isp: finalIsp,
+        asn: cached?.asn,
+        postalCode: cfPostal || cached?.postalCode || '',
+        timezone: vercelTimezone || cfTimezone || cached?.timezone || '',
+        lat: vercelLat ? parseFloat(vercelLat) : cached?.lat,
+        lon: vercelLon ? parseFloat(vercelLon) : cached?.lon,
+        isProxy: cached?.isProxy,
+        isHosting: isBotHosting || cached?.isHosting,
       };
     }
   }
@@ -294,6 +340,7 @@ export async function resolveIpGeolocation(
   if (geoCache.has(ip)) {
     const cached = geoCache.get(ip)!;
     if (botIsp) cached.isp = botIsp;
+    if (isBotHosting) cached.isHosting = true;
     return cached;
   }
 
@@ -302,10 +349,13 @@ export async function resolveIpGeolocation(
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 2500);
 
-    const response = await fetch(`http://ip-api.com/json/${ip}?fields=status,country,countryCode,regionName,city,isp`, {
-      signal: controller.signal,
-      next: { revalidate: 3600 },
-    }).catch(() => null);
+    const response = await fetch(
+      `http://ip-api.com/json/${ip}?fields=status,country,countryCode,regionName,city,zip,lat,lon,timezone,isp,org,as,proxy,hosting`,
+      {
+        signal: controller.signal,
+        next: { revalidate: 3600 },
+      }
+    ).catch(() => null);
 
     clearTimeout(timeoutId);
 
@@ -317,7 +367,14 @@ export async function resolveIpGeolocation(
           countryCode: data.countryCode || 'UN',
           city: data.city || 'Unknown',
           region: data.regionName || 'Unknown',
-          isp: botIsp || data.isp || 'Unknown',
+          isp: botIsp || data.isp || data.org || 'Unknown',
+          asn: data.as || '',
+          postalCode: data.zip || '',
+          timezone: data.timezone || '',
+          lat: typeof data.lat === 'number' ? data.lat : undefined,
+          lon: typeof data.lon === 'number' ? data.lon : undefined,
+          isProxy: Boolean(data.proxy),
+          isHosting: isBotHosting || Boolean(data.hosting),
         };
         geoCache.set(ip, geoInfo);
         return geoInfo;
@@ -333,6 +390,7 @@ export async function resolveIpGeolocation(
     city: 'Unknown',
     region: 'Unknown',
     isp: botIsp || 'Unknown',
+    isHosting: isBotHosting,
   };
 }
 
@@ -349,6 +407,11 @@ export async function recordVisitorLog(params: {
   const { sessionId, ip, path: reqPath, referrer = 'Direct', userAgent = '', headers, duration = 0, clientHint } = params;
   const { deviceType, browser, os } = parseUserAgent(userAgent, clientHint);
   const geo = await resolveIpGeolocation(ip, headers, userAgent);
+
+  let screenResolution: string | undefined = undefined;
+  if (clientHint?.screenWidth && clientHint?.screenHeight) {
+    screenResolution = `${clientHint.screenWidth}x${clientHint.screenHeight}`;
+  }
 
   const finalId = sessionId || `vis_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
 
@@ -368,6 +431,14 @@ export async function recordVisitorLog(params: {
     browser,
     os,
     duration: Math.max(0, Math.round(Number(duration) || 0)),
+    screenResolution,
+    isProxy: geo.isProxy,
+    isHosting: geo.isHosting,
+    asn: geo.asn,
+    postalCode: geo.postalCode,
+    timezone: geo.timezone,
+    lat: geo.lat,
+    lon: geo.lon,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
@@ -391,6 +462,14 @@ export async function recordVisitorLog(params: {
         browser: newLog.browser,
         os: newLog.os,
         duration: newLog.duration,
+        screenResolution: newLog.screenResolution,
+        isProxy: newLog.isProxy,
+        isHosting: newLog.isHosting,
+        asn: newLog.asn,
+        postalCode: newLog.postalCode,
+        timezone: newLog.timezone,
+        lat: newLog.lat,
+        lon: newLog.lon,
         createdAt: new Date(),
         updatedAt: new Date(),
       });
@@ -508,6 +587,14 @@ export async function getVisitorLogsFromStore(limit = 100): Promise<VisitorLogIt
             browser,
             os,
             duration: typeof doc.duration === 'number' ? doc.duration : 0,
+            screenResolution: doc.screenResolution,
+            isProxy: doc.isProxy,
+            isHosting: doc.isHosting,
+            asn: doc.asn,
+            postalCode: doc.postalCode,
+            timezone: doc.timezone,
+            lat: doc.lat,
+            lon: doc.lon,
             createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : new Date().toISOString(),
             updatedAt: doc.updatedAt ? new Date(doc.updatedAt).toISOString() : undefined,
           };
@@ -603,8 +690,7 @@ export async function getVisitorStats(): Promise<{
       count: data.count,
       percentage: totalVisits > 0 ? Math.round((data.count / totalVisits) * 100) : 0,
     }))
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 8);
+    .sort((a, b) => b.count - a.count);
 
   // Group by Page / Path
   const pageMap: Record<string, number> = {};

@@ -15,6 +15,14 @@ export interface IVisitorLog extends Document {
   browser: string;
   os: string;
   duration?: number;
+  screenResolution?: string;
+  isProxy?: boolean;
+  isHosting?: boolean;
+  asn?: string;
+  postalCode?: string;
+  timezone?: string;
+  lat?: number;
+  lon?: number;
   createdAt: Date;
   updatedAt?: Date;
 }
@@ -35,6 +43,14 @@ const VisitorLogSchema = new Schema<IVisitorLog>(
     browser: { type: String, default: 'Unknown' },
     os: { type: String, default: 'Unknown' },
     duration: { type: Number, default: 0 },
+    screenResolution: { type: String },
+    isProxy: { type: Boolean, default: false },
+    isHosting: { type: Boolean, default: false },
+    asn: { type: String },
+    postalCode: { type: String },
+    timezone: { type: String },
+    lat: { type: Number },
+    lon: { type: Number },
     createdAt: { type: Date, default: Date.now, index: true },
   },
   {

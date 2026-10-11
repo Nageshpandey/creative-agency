@@ -67,6 +67,9 @@ import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import DateRangeIcon from '@mui/icons-material/DateRange';
+import MapIcon from '@mui/icons-material/Map';
+import AspectRatioIcon from '@mui/icons-material/AspectRatio';
+import ShieldIcon from '@mui/icons-material/Shield';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import RichTextEditor from '@/components/RichTextEditor';
@@ -157,6 +160,14 @@ interface VisitorLogItem {
   browser: string;
   os: string;
   duration?: number;
+  screenResolution?: string;
+  isProxy?: boolean;
+  isHosting?: boolean;
+  asn?: string;
+  postalCode?: string;
+  timezone?: string;
+  lat?: number;
+  lon?: number;
   createdAt: string;
   updatedAt?: string;
 }
@@ -576,8 +587,7 @@ export default function AdminDashboardPage() {
         count: item.count,
         percentage: total > 0 ? Math.round((item.count / total) * 100) : 0,
       }))
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 5);
+      .sort((a, b) => b.count - a.count);
 
     // Pages breakdown
     const pageMap: Record<string, number> = {};
@@ -835,19 +845,50 @@ export default function AdminDashboardPage() {
       return;
     }
 
-    const headers = ['IP', 'Country', 'Country Code', 'City', 'Region', 'ISP', 'Page Visited', 'Referrer', 'Device', 'Browser', 'OS', 'Timestamp'];
+    const headers = [
+      'IP',
+      'Country',
+      'Country Code',
+      'City',
+      'Region',
+      'Postal Code',
+      'Timezone',
+      'Latitude',
+      'Longitude',
+      'ISP',
+      'ASN',
+      'VPN/Proxy',
+      'Cloud/Hosting',
+      'Screen Resolution',
+      'Page Visited',
+      'Referrer',
+      'Device',
+      'Browser',
+      'OS',
+      'Duration (sec)',
+      'Timestamp',
+    ];
     const rows = listToExport.map((v) => [
       `"${v.ip}"`,
       `"${(v.country || '').replace(/"/g, '""')}"`,
       `"${v.countryCode || ''}"`,
       `"${(v.city || '').replace(/"/g, '""')}"`,
       `"${(v.region || '').replace(/"/g, '""')}"`,
+      `"${v.postalCode || ''}"`,
+      `"${v.timezone || ''}"`,
+      `"${v.lat ?? ''}"`,
+      `"${v.lon ?? ''}"`,
       `"${(v.isp || '').replace(/"/g, '""')}"`,
+      `"${(v.asn || '').replace(/"/g, '""')}"`,
+      `"${v.isProxy ? 'Yes' : 'No'}"`,
+      `"${v.isHosting ? 'Yes' : 'No'}"`,
+      `"${v.screenResolution || ''}"`,
       `"${v.path}"`,
       `"${(v.referrer || '').replace(/"/g, '""')}"`,
       `"${v.deviceType}"`,
       `"${v.browser}"`,
       `"${v.os}"`,
+      `"${v.duration || 0}"`,
       `"${new Date(v.createdAt).toLocaleString()}"`,
     ]);
 
@@ -2800,7 +2841,19 @@ export default function AdminDashboardPage() {
                       <Typography variant="body2">No country data matches current filter criteria.</Typography>
                     </Box>
                   ) : (
-                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 2,
+                        maxHeight: 460,
+                        overflowY: 'auto',
+                        pr: 1,
+                        '&::-webkit-scrollbar': { width: '6px' },
+                        '&::-webkit-scrollbar-track': { backgroundColor: '#121212' },
+                        '&::-webkit-scrollbar-thumb': { backgroundColor: '#333333', borderRadius: '3px', '&:hover': { backgroundColor: '#F0C020' } },
+                      }}
+                    >
                       {filteredMetrics.topCountries.map((tc, idx) => {
                         const displayName = getCountryDisplayName(tc.country, tc.countryCode);
                         return (
@@ -3133,6 +3186,42 @@ export default function AdminDashboardPage() {
                                     }}
                                   />
                                 </Tooltip>
+
+                                {log.isProxy && (
+                                  <Tooltip title="Proxy, VPN, or Tor anonymizer detected">
+                                    <Chip
+                                      label="VPN / PROXY"
+                                      size="small"
+                                      sx={{
+                                        backgroundColor: 'rgba(255, 87, 34, 0.18)',
+                                        color: '#FF7043',
+                                        fontWeight: 900,
+                                        fontSize: '0.6rem',
+                                        height: 18,
+                                        border: '1px solid #FF5722',
+                                        borderRadius: '2px',
+                                      }}
+                                    />
+                                  </Tooltip>
+                                )}
+
+                                {log.isHosting && (
+                                  <Tooltip title="Data Center / Cloud Hosting IP address">
+                                    <Chip
+                                      label="CLOUD / DC"
+                                      size="small"
+                                      sx={{
+                                        backgroundColor: 'rgba(171, 71, 188, 0.18)',
+                                        color: '#CE93D8',
+                                        fontWeight: 900,
+                                        fontSize: '0.6rem',
+                                        height: 18,
+                                        border: '1px solid #AB47BC',
+                                        borderRadius: '2px',
+                                      }}
+                                    />
+                                  </Tooltip>
+                                )}
                               </Box>
 
                               <Typography
@@ -3145,6 +3234,7 @@ export default function AdminDashboardPage() {
                                 }}
                               >
                                 {log.isp && log.isp !== 'Unknown' ? `ISP: ${log.isp}` : 'ISP: Direct Carrier'}
+                                {log.asn ? ` • ${log.asn.split(' ')[0]}` : ''}
                               </Typography>
                             </TableCell>
 
@@ -3190,7 +3280,41 @@ export default function AdminDashboardPage() {
                                     <LocationOnIcon sx={{ fontSize: 13, color: '#F0C020' }} />
                                     {log.city !== 'Unknown' && log.city ? `${log.city}, ` : ''}
                                     {log.region !== 'Unknown' && log.region ? log.region : (log.city === 'Unknown' ? 'Metro Area' : '')}
+                                    {log.postalCode ? ` (${log.postalCode})` : ''}
                                   </Typography>
+
+                                  {((typeof log.lat === 'number' && typeof log.lon === 'number') || log.timezone) && (
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mt: 0.3, flexWrap: 'wrap' }}>
+                                      {typeof log.lat === 'number' && typeof log.lon === 'number' && (
+                                        <Tooltip title={`View coordinates on Google Maps (${log.lat.toFixed(4)}, ${log.lon.toFixed(4)})`}>
+                                          <Box
+                                            component="a"
+                                            href={`https://www.google.com/maps?q=${log.lat},${log.lon}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            sx={{
+                                              display: 'inline-flex',
+                                              alignItems: 'center',
+                                              gap: 0.3,
+                                              color: '#64B5F6',
+                                              textDecoration: 'none',
+                                              fontSize: '0.7rem',
+                                              fontWeight: 700,
+                                              '&:hover': { color: '#90CAF9', textDecoration: 'underline' },
+                                            }}
+                                          >
+                                            <MapIcon sx={{ fontSize: 11 }} />
+                                            {log.lat.toFixed(2)}, {log.lon.toFixed(2)}
+                                          </Box>
+                                        </Tooltip>
+                                      )}
+                                      {log.timezone && (
+                                        <Typography variant="caption" sx={{ color: '#6E7681', fontSize: '0.68rem', fontWeight: 600 }}>
+                                          • {log.timezone}
+                                        </Typography>
+                                      )}
+                                    </Box>
+                                  )}
                                 </Box>
                               </Box>
                             </TableCell>
@@ -3287,6 +3411,23 @@ export default function AdminDashboardPage() {
                                 <Typography variant="caption" sx={{ color: log.deviceType === 'Bot' ? '#F472B6' : '#8B949E', display: 'block', fontWeight: 600, fontSize: '0.72rem' }}>
                                   OS: {log.os}
                                 </Typography>
+                                {log.screenResolution && (
+                                  <Typography
+                                    variant="caption"
+                                    sx={{
+                                      color: '#8B949E',
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      gap: 0.4,
+                                      fontWeight: 600,
+                                      fontSize: '0.7rem',
+                                      mt: 0.2,
+                                    }}
+                                  >
+                                    <AspectRatioIcon sx={{ fontSize: 11, color: '#F0C020' }} />
+                                    {log.screenResolution}
+                                  </Typography>
+                                )}
                               </Box>
                             </TableCell>
 
