@@ -133,38 +133,7 @@ export default function VisitorTracker() {
       clientHint,
     });
 
-    // 2. High-Accuracy GPS Geolocation detection (silently checks or requests if granted)
-    if (typeof navigator !== 'undefined' && 'geolocation' in navigator) {
-      try {
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            const lat = pos.coords.latitude;
-            const lon = pos.coords.longitude;
-            const accuracy = Math.round(pos.coords.accuracy);
-            if (typeof lat === 'number' && typeof lon === 'number') {
-              sendTrackingData({
-                action: 'location_update',
-                sessionId: newSessionId,
-                lat,
-                lon,
-                accuracy,
-                locSource: 'gps',
-              });
-            }
-          },
-          () => {
-            // Geolocation not granted or timed out, IP fallback is seamlessly active
-          },
-          {
-            enableHighAccuracy: true,
-            timeout: 8000,
-            maximumAge: 60000,
-          }
-        );
-      } catch {
-        // Ignore any browser security restrictions
-      }
-    }
+
 
     // 3. Periodic heartbeat while user is actively reading/interacting (every 10s)
     const intervalId = setInterval(() => {
