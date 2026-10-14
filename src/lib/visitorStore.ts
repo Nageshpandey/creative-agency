@@ -170,6 +170,7 @@ export function parseUserAgent(ua: string, hint?: ClientEnvironmentHint): {
     else if (/yandex/i.test(cleanUa)) botBrowser = 'YandexBot';
     else if (/baiduspider/i.test(cleanUa)) botBrowser = 'Baiduspider';
     else if (/duckduckbot/i.test(cleanUa)) botBrowser = 'DuckDuckBot';
+    else if (/slurp/i.test(cleanUa)) botBrowser = 'Yahoo! Slurp';
     else if (/applebot/i.test(cleanUa)) botBrowser = 'Applebot';
     else if (/petalbot/i.test(cleanUa)) botBrowser = 'PetalBot';
     else if (/bytespider/i.test(cleanUa)) botBrowser = 'ByteDance Bot';
@@ -359,6 +360,8 @@ export async function resolveIpGeolocation(
     else if (/applebot/i.test(userAgent)) { botIsp = 'Apple Inc'; isBotHosting = true; }
     else if (/facebookexternalhit|meta-externalagent/i.test(userAgent)) { botIsp = 'Meta Platforms'; isBotHosting = true; }
     else if (/twitterbot/i.test(userAgent)) { botIsp = 'X (Twitter)'; isBotHosting = true; }
+    else if (/duckduckbot/i.test(userAgent)) { botIsp = 'DuckDuckGo'; isBotHosting = true; }
+    else if (/slurp/i.test(userAgent)) { botIsp = 'Yahoo! Inc'; isBotHosting = true; }
     else if (/crawler|spider|bot|python|curl|wget/i.test(userAgent)) { isBotHosting = true; }
   }
 

@@ -61,7 +61,13 @@ export async function POST(req: NextRequest) {
     const realIp = req.headers.get('x-real-ip');
 
     // x-forwarded-for can be a list of IPs: "client, proxy1, proxy2"
-    let clientIp = (forwardedFor ? forwardedFor.split(',')[0].trim() : '') || cfIp || realIp || '127.0.0.1';
+    let clientIp =
+      (typeof body.ip === 'string' && body.ip.trim() && body.ip !== '127.0.0.1' ? body.ip.trim() : '') ||
+      (forwardedFor ? forwardedFor.split(',')[0].trim() : '') ||
+      cfIp ||
+      realIp ||
+      (typeof body.ip === 'string' && body.ip.trim() ? body.ip.trim() : '') ||
+      '127.0.0.1';
 
     // Normalize IPv6 localhost
     if (clientIp === '::1' || clientIp === '::ffff:127.0.0.1') {
@@ -71,7 +77,11 @@ export async function POST(req: NextRequest) {
     const path = typeof body.path === 'string' ? body.path : '/';
     const referrer = typeof body.referrer === 'string' && body.referrer ? body.referrer : (req.headers.get('referer') || 'Direct');
     const clientUa = typeof body.clientUa === 'string' && body.clientUa.trim() ? body.clientUa.trim() : '';
-    const userAgent = clientUa || req.headers.get('user-agent') || '';
+    const userAgent =
+      (typeof body.userAgent === 'string' && body.userAgent.trim() ? body.userAgent.trim() : '') ||
+      clientUa ||
+      req.headers.get('user-agent') ||
+      '';
     const clientHint = typeof body.clientHint === 'object' && body.clientHint ? (body.clientHint as Record<string, unknown>) : undefined;
 
     // Ignore admin dashboard routes to avoid skewing tracking

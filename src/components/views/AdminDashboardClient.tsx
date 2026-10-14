@@ -25,6 +25,7 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  TablePagination,
   InputAdornment,
   CircularProgress,
   Tooltip,
@@ -436,6 +437,8 @@ export default function AdminDashboardPage() {
   const [visitorDeviceFilter, setVisitorDeviceFilter] = useState<string>('all');
   const [visitorPageFilter, setVisitorPageFilter] = useState<string>('all');
   const [visitorUniqueOnly, setVisitorUniqueOnly] = useState<boolean>(false);
+  const [visitorPage, setVisitorPage] = useState<number>(0);
+  const [visitorRowsPerPage, setVisitorRowsPerPage] = useState<number>(20);
 
   // Total visit counts per IP address (to identify repeat vs first-time visitors)
   const ipVisitCounts = useMemo(() => {
@@ -564,6 +567,26 @@ export default function AdminDashboardPage() {
     visitorUniqueOnly,
   ]);
 
+  // 20-20 Pagination for Traffic Table
+  const paginatedVisitors = useMemo(() => {
+    const start = visitorPage * visitorRowsPerPage;
+    return filteredVisitors.slice(start, start + visitorRowsPerPage);
+  }, [filteredVisitors, visitorPage, visitorRowsPerPage]);
+
+  // Reset page to 0 when filters change
+  useEffect(() => {
+    setVisitorPage(0);
+  }, [
+    visitorDatePreset,
+    visitorCustomStart,
+    visitorCustomEnd,
+    visitorCountryFilter,
+    visitorDeviceFilter,
+    visitorPageFilter,
+    visitorSearch,
+    visitorUniqueOnly,
+  ]);
+
   // Recalculated dynamic metrics for active filtered selection
   const filteredMetrics = useMemo(() => {
     const list = filteredVisitors;
@@ -642,6 +665,7 @@ export default function AdminDashboardPage() {
     setVisitorPageFilter('all');
     setVisitorSearch('');
     setVisitorUniqueOnly(false);
+    setVisitorPage(0);
   };
 
   // Inquiries State
@@ -3134,7 +3158,8 @@ export default function AdminDashboardPage() {
                   )}
                 </Box>
               ) : (
-                <Table sx={{ minWidth: 1150 }}>
+                <>
+                  <Table sx={{ minWidth: 1150 }}>
                   <TableHead sx={{ backgroundColor: '#0D1117', borderBottom: '3px solid #F0C020' }}>
                     <TableRow>
                       <TableCell sx={{ color: '#F0C020', fontWeight: 900, py: 2, fontSize: '0.8rem', letterSpacing: '0.05em' }}>
@@ -3161,7 +3186,7 @@ export default function AdminDashboardPage() {
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    {filteredVisitors
+                    {paginatedVisitors
                       .map((log) => {
                         const isDev = log.countryCode === 'DEV' || log.ip === '127.0.0.1' || log.ip === 'localhost';
                         const pageInfo = formatPagePath(log.path);
@@ -3687,7 +3712,42 @@ export default function AdminDashboardPage() {
                       })}
                   </TableBody>
                 </Table>
-              )}
+                <TablePagination
+                  component="div"
+                  count={filteredVisitors.length}
+                  page={visitorPage}
+                  onPageChange={(_, newPage) => setVisitorPage(newPage)}
+                  rowsPerPage={visitorRowsPerPage}
+                  onRowsPerPageChange={(e) => {
+                    setVisitorRowsPerPage(parseInt(e.target.value, 10));
+                    setVisitorPage(0);
+                  }}
+                  rowsPerPageOptions={[20, 50, 100]}
+                  labelRowsPerPage="Per page:"
+                  sx={{
+                    color: '#E6EDF3',
+                    backgroundColor: '#161B22',
+                    borderTop: '2px solid #30363D',
+                    '.MuiTablePagination-select': {
+                      color: '#F0C020',
+                      fontWeight: 800,
+                    },
+                    '.MuiTablePagination-selectIcon': {
+                      color: '#F0C020',
+                    },
+                    '.MuiTablePagination-actions': {
+                      color: '#F0C020',
+                    },
+                    '.MuiIconButton-root': {
+                      color: '#F0C020',
+                      '&.Mui-disabled': {
+                        color: '#555555',
+                      },
+                    },
+                  }}
+                />
+              </>
+            )}
             </TableContainer>
           </>
         )}
