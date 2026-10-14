@@ -48,7 +48,6 @@ export const metadata: Metadata = {
     telephone: false,
   },
   alternates: {
-    canonical: 'https://www.codeminerals.com',
     types: {
       'application/rss+xml': 'https://www.codeminerals.com/feed.xml',
     },

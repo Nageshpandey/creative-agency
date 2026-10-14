@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import TermsPageClient from '@/components/views/TermsPageClient';
 
 export const metadata: Metadata = {
-  title: 'Terms of Service & Contracting',
-  description: 'Code Minerals Master Terms of Service regarding software agreements, IP ownership transfer, and SLAs.',
+  title: 'Master Terms of Service & Digital SLA',
+  description: 'Code Minerals Master Terms of Service: Learn about our software licensing agreements, IP ownership transfer protocols, SLAs, and development contracts.',
   alternates: {
     canonical: 'https://www.codeminerals.com/terms',
   },

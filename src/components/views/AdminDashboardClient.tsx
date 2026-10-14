@@ -170,6 +170,9 @@ interface VisitorLogItem {
   timezone?: string;
   lat?: number;
   lon?: number;
+  exactAddress?: string;
+  locSource?: 'gps' | 'ip';
+  accuracy?: number;
   createdAt: string;
   updatedAt?: string;
 }
@@ -3370,6 +3373,29 @@ export default function AdminDashboardPage() {
                                     {log.postalCode ? ` (${log.postalCode})` : ''}
                                   </Typography>
 
+                                  {log.exactAddress && (
+                                    <Tooltip title={`Full Detailed Address: ${log.exactAddress}`}>
+                                      <Typography
+                                        variant="caption"
+                                        sx={{
+                                          color: '#81D4FA',
+                                          display: '-webkit-box',
+                                          WebkitLineClamp: 2,
+                                          WebkitBoxOrient: 'vertical',
+                                          overflow: 'hidden',
+                                          fontSize: '0.72rem',
+                                          fontWeight: 500,
+                                          mt: 0.3,
+                                          lineHeight: 1.25,
+                                          maxWidth: 240,
+                                          cursor: 'help',
+                                        }}
+                                      >
+                                        📍 {log.exactAddress}
+                                      </Typography>
+                                    </Tooltip>
+                                  )}
+
                                   {((typeof log.lat === 'number' && typeof log.lon === 'number') || log.timezone) && (
                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mt: 0.3, flexWrap: 'wrap' }}>
                                       {typeof log.lat === 'number' && typeof log.lon === 'number' && (
@@ -3394,6 +3420,21 @@ export default function AdminDashboardPage() {
                                             {log.lat.toFixed(2)}, {log.lon.toFixed(2)}
                                           </Box>
                                         </Tooltip>
+                                      )}
+                                      {log.locSource === 'gps' && (
+                                        <Chip
+                                          label={log.accuracy ? `GPS ±${log.accuracy}m` : 'GPS'}
+                                          size="small"
+                                          sx={{
+                                            backgroundColor: 'rgba(0, 230, 118, 0.15)',
+                                            color: '#00E676',
+                                            fontWeight: 900,
+                                            fontSize: '0.58rem',
+                                            height: 16,
+                                            border: '1px solid #00E676',
+                                            borderRadius: '2px',
+                                          }}
+                                        />
                                       )}
                                       {log.timezone && (
                                         <Typography variant="caption" sx={{ color: '#6E7681', fontSize: '0.68rem', fontWeight: 600 }}>

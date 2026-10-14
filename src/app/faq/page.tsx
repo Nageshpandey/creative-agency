@@ -3,7 +3,7 @@ import FaqPageClient from '@/components/views/FaqPageClient';
 import StructuredData from '@/components/StructuredData';
 
 export const metadata: Metadata = {
-  title: 'Frequently Asked Questions (FAQ) | Code Minerals',
+  title: 'Frequently Asked Questions, Pricing & SLAs',
   description:
     'Answers to questions about Code Minerals software engineering, Next.js web development, custom AI solutions, Kotlin Android apps, pricing, and SLAs.',
   alternates: {

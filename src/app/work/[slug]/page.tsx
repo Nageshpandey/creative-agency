@@ -13,15 +13,39 @@ export async function generateMetadata({
 
   if (!project) {
     return {
-      title: 'Case Study Not Found | Code Minerals',
+      title: 'Case Study Not Found',
     };
   }
 
   const defaultImage = 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&h=630&q=80';
 
+  const RANGE = { min: 50, max: 60 };
+  const SITE_NAME = 'Code Minerals';
+  const distance = (len: number) => Math.max(RANGE.min - len, len - RANGE.max, 0);
+
+  const rawTitle = project.title.trim();
+  const candidates = [
+    `${project.category} Architectural Case Study`,
+    rawTitle.length > 40 ? rawTitle.slice(0, 40).trim() : rawTitle,
+    rawTitle,
+  ];
+
+  const fittedTitle = candidates
+    .flatMap((t) => [`${t} | ${SITE_NAME}`, t])
+    .reduce((best, t) => (distance(t.length) < distance(best.length) ? t : best));
+
+  const desc =
+    project.shortDescription.length >= 120 && project.shortDescription.length <= 160
+      ? project.shortDescription
+      : project.shortDescription.length > 160
+      ? project.shortDescription.slice(0, 155) + '...'
+      : `${project.shortDescription} Discover architectural decisions, stack, and metrics by Code Minerals.`.slice(0, 155);
+
   return {
-    title: `${project.title} | Code Minerals Case Study`,
-    description: project.fullDescription || project.shortDescription,
+    title: {
+      absolute: fittedTitle,
+    },
+    description: desc,
     alternates: {
       canonical: `https://www.codeminerals.com/work/${slug}`,
     },

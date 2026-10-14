@@ -919,10 +919,13 @@ export default function BlogDetailClient({
                 <div
                   ref={contentRef}
                   dangerouslySetInnerHTML={{
-                    __html: blog.content.replace(
-                      /<img\s+(?![^>]*\balt=)([^>]*)\/?>/gi,
-                      `<img alt="Illustration for ${blog.title.replace(/"/g, '&quot;')}" $1 />`
-                    ),
+                    __html: blog.content
+                      .replace(/<h1(\s|>)/gi, '<h2$1')
+                      .replace(/<\/h1>/gi, '</h2>')
+                      .replace(
+                        /<img\s+(?![^>]*\balt=)([^>]*)\/?>/gi,
+                        `<img alt="Illustration for ${blog.title.replace(/"/g, '&quot;')}" $1 />`
+                      ),
                   }}
                 />
 

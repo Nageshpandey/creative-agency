@@ -28,7 +28,7 @@ const navItems = [
   { label: 'SERVICES', href: '/services' },
   { label: 'SOLUTIONS', href: '/solutions' },
   { label: 'WORK', href: '/work' },
-  { label: 'OUR LATEST BLOG', href: '/blogs' },
+  { label: 'BLOG', href: '/blogs' },
   { label: 'FAQ', href: '/faq' },
   { label: 'CONTACT', href: '/contact' },
 ];

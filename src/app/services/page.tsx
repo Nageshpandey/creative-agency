@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import ServicesPageClient from '@/components/views/ServicesPageClient';
 
 export const metadata: Metadata = {
-  title: 'Engineering & Design Services | Web, SaaS, AI & Mobile | Code Minerals',
+  title: 'Web, SaaS, AI & Mobile Engineering Services',
   description:
-    'Explore Code Minerals 10 core engineering services: Next.js Web Apps, Multi-Tenant SaaS, AI Integrations, Android/iOS Mobile Apps, Graphic Design, and Technical GEO/SEO.',
+    'Explore Code Minerals core engineering services: Next.js Web Apps, SaaS Platforms, AI Workflows, Android/iOS Mobile Apps, and Technical SEO Systems.',
   alternates: {
     canonical: 'https://www.codeminerals.com/services',
   },

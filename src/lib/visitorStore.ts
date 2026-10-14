@@ -27,6 +27,9 @@ export interface VisitorLogItem {
   timezone?: string;
   lat?: number;
   lon?: number;
+  exactAddress?: string;
+  locSource?: 'gps' | 'ip';
+  accuracy?: number;
   createdAt: string;
   updatedAt?: string;
 }
@@ -39,6 +42,11 @@ export interface ClientEnvironmentHint {
   isTabletHint?: boolean;
   screenWidth?: number;
   screenHeight?: number;
+  clientLat?: number;
+  clientLon?: number;
+  clientAddress?: string;
+  clientAccuracy?: number;
+  locSource?: 'gps' | 'ip';
 }
 
 const LOCAL_VISITORS_PATH = path.join(process.cwd(), 'src', 'data', 'visitors.json');
@@ -57,10 +65,87 @@ const geoCache = new Map<
     timezone?: string;
     lat?: number;
     lon?: number;
+    exactAddress?: string;
+    locSource?: 'gps' | 'ip';
     isProxy?: boolean;
     isHosting?: boolean;
   }
 >();
+
+// Reverse Geocoding Cache for coordinates
+const reverseAddressCache = new Map<string, string>();
+
+export async function fetchReverseAddress(lat: number, lon: number): Promise<string> {
+  if (typeof lat !== 'number' || typeof lon !== 'number' || isNaN(lat) || isNaN(lon)) return '';
+  const key = `${lat.toFixed(3)},${lon.toFixed(3)}`;
+  if (reverseAddressCache.has(key)) {
+    return reverseAddressCache.get(key)!;
+  }
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
+
+    // 1. Try OpenStreetMap Nominatim for street/area level address
+    const nominatimRes = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1`,
+      {
+        headers: { 'User-Agent': 'CodeMineralsStudioAnalytics/1.0 (contact@codeminerals.com)' },
+        signal: controller.signal,
+      }
+    ).catch(() => null);
+
+    if (nominatimRes && nominatimRes.ok) {
+      const data = await nominatimRes.json();
+      clearTimeout(timer);
+      if (data && data.display_name) {
+        const parts: string[] = [];
+        const a = data.address || {};
+        if (a.suburb || a.neighbourhood || a.road) {
+          parts.push([a.road, a.neighbourhood, a.suburb].filter(Boolean).join(', '));
+        }
+        if (a.city || a.town || a.county || a.state_district) {
+          parts.push(a.city || a.town || a.county || a.state_district);
+        }
+        if (a.state) parts.push(a.state);
+        if (a.postcode) parts.push(a.postcode);
+        if (a.country) parts.push(a.country);
+
+        const cleanAddress = parts.length > 0 ? parts.join(', ') : data.display_name;
+        reverseAddressCache.set(key, cleanAddress);
+        return cleanAddress;
+      }
+    }
+
+    clearTimeout(timer);
+
+    // 2. Fallback to BigDataCloud
+    const bdcRes = await fetch(
+      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`
+    ).catch(() => null);
+
+    if (bdcRes && bdcRes.ok) {
+      const bdcData = await bdcRes.json();
+      const bdcParts = [
+        bdcData.locality,
+        bdcData.city,
+        bdcData.principalSubdivision,
+        bdcData.postcode,
+        bdcData.countryName,
+      ].filter(Boolean);
+
+      if (bdcParts.length > 0) {
+        const cleanBdc = bdcParts.join(', ');
+        reverseAddressCache.set(key, cleanBdc);
+        return cleanBdc;
+      }
+    }
+  } catch (err) {
+    console.warn('[VisitorStore] Reverse geocoding failed:', err);
+  }
+
+  return '';
+}
 
 export function parseUserAgent(ua: string, hint?: ClientEnvironmentHint): {
   deviceType: 'Mobile' | 'Desktop' | 'Tablet' | 'Bot';
@@ -257,6 +342,8 @@ export async function resolveIpGeolocation(
   lon?: number;
   isProxy?: boolean;
   isHosting?: boolean;
+  exactAddress?: string;
+  locSource?: 'gps' | 'ip';
 }> {
   // Check if known bot / crawler user agent specifies company ASN
   let botIsp = '';
@@ -338,12 +425,28 @@ export async function resolveIpGeolocation(
     if (vLon) headerLon = parseFloat(vLon);
   }
 
-  // 4. Perform real IP Geolocation & Network Threat Lookup (ipwho.is + ip-api.com)
+  // 4. Perform multi-source real IP Geolocation (ip-api.com + ipinfo.io + ipwho.is)
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 3000);
+    const timeoutId = setTimeout(() => controller.abort(), 3500);
 
-    // Call ipwho.is (fast HTTPS API, excellent ISP, ASN and Postal precision)
+    // Call ip-api.com (Top tier accuracy for Indian and global ISPs, telecom circles, and datacenter detection)
+    const ipApiPromise = fetch(
+      `http://ip-api.com/json/${ip}?fields=status,country,countryCode,region,regionName,city,zip,lat,lon,timezone,isp,org,as,proxy,hosting`,
+      { signal: controller.signal, next: { revalidate: 3600 } }
+    )
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+
+    // Call ipinfo.io (High accuracy for city/region resolution)
+    const ipinfoPromise = fetch(`https://ipinfo.io/${ip}/json`, {
+      signal: controller.signal,
+      next: { revalidate: 3600 },
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+
+    // Call ipwho.is (Backup provider)
     const ipwhoPromise = fetch(`https://ipwho.is/${ip}`, {
       signal: controller.signal,
       next: { revalidate: 3600 },
@@ -351,77 +454,92 @@ export async function resolveIpGeolocation(
       .then((r) => (r.ok ? r.json() : null))
       .catch(() => null);
 
-    // Call ip-api.com (excellent proxy / hosting / datacenter detection)
-    const ipApiPromise = fetch(
-      `http://ip-api.com/json/${ip}?fields=status,country,countryCode,regionName,city,zip,lat,lon,timezone,isp,org,as,proxy,hosting`,
-      {
-        signal: controller.signal,
-        next: { revalidate: 3600 },
-      }
-    )
-      .then((r) => (r.ok ? r.json() : null))
-      .catch(() => null);
-
-    const [whoisData, apiData] = await Promise.all([ipwhoPromise, ipApiPromise]);
+    const [apiData, ipinfoData, whoisData] = await Promise.all([ipApiPromise, ipinfoPromise, ipwhoPromise]);
     clearTimeout(timeoutId);
+
+    // Parse ipinfo coordinates if available: "28.6519,77.2315"
+    let ipinfoLat: number | undefined;
+    let ipinfoLon: number | undefined;
+    if (ipinfoData?.loc && typeof ipinfoData.loc === 'string') {
+      const parts = ipinfoData.loc.split(',');
+      if (parts.length === 2) {
+        const parsedLat = parseFloat(parts[0].trim());
+        const parsedLon = parseFloat(parts[1].trim());
+        if (!isNaN(parsedLat) && !isNaN(parsedLon)) {
+          ipinfoLat = parsedLat;
+          ipinfoLon = parsedLon;
+        }
+      }
+    }
 
     const country =
       (apiData?.status === 'success' && apiData.country) ||
+      ipinfoData?.country ||
       (whoisData?.success && whoisData.country) ||
       headerCountry ||
       'Unknown';
 
     const countryCode =
       (apiData?.status === 'success' && apiData.countryCode) ||
+      ipinfoData?.country ||
       (whoisData?.success && whoisData.country_code) ||
       headerCountryCode ||
       'UN';
 
+    // Prioritize ip-api.com & ipinfo.io to avoid ISP peripheral gateway bugs (e.g. Dadri for Delhi NCR Airtel IPs)
     const city =
-      (whoisData?.success && whoisData.city) ||
       (apiData?.status === 'success' && apiData.city) ||
+      ipinfoData?.city ||
+      (whoisData?.success && whoisData.city) ||
       headerCity ||
       'Unknown';
 
     const region =
-      (whoisData?.success && whoisData.region) ||
       (apiData?.status === 'success' && apiData.regionName) ||
+      ipinfoData?.region ||
+      (whoisData?.success && whoisData.region) ||
       headerRegion ||
       'Unknown';
 
     const postalCode =
-      (whoisData?.success && whoisData.postal) ||
       (apiData?.status === 'success' && apiData.zip) ||
+      ipinfoData?.postal ||
+      (whoisData?.success && whoisData.postal) ||
       headerPostal ||
       '';
 
     const lat =
-      (whoisData?.success && typeof whoisData.latitude === 'number' && whoisData.latitude) ||
       (apiData?.status === 'success' && typeof apiData.lat === 'number' && apiData.lat) ||
+      ipinfoLat ||
+      (whoisData?.success && typeof whoisData.latitude === 'number' && whoisData.latitude) ||
       headerLat;
 
     const lon =
-      (whoisData?.success && typeof whoisData.longitude === 'number' && whoisData.longitude) ||
       (apiData?.status === 'success' && typeof apiData.lon === 'number' && apiData.lon) ||
+      ipinfoLon ||
+      (whoisData?.success && typeof whoisData.longitude === 'number' && whoisData.longitude) ||
       headerLon;
 
     const timezone =
-      (whoisData?.success && whoisData.timezone?.id) ||
       (apiData?.status === 'success' && apiData.timezone) ||
+      ipinfoData?.timezone ||
+      (whoisData?.success && whoisData.timezone?.id) ||
       headerTimezone ||
       '';
 
     const ispName =
       botIsp ||
-      (whoisData?.success && whoisData.connection?.isp) ||
       (apiData?.status === 'success' && apiData.isp) ||
+      ipinfoData?.org ||
+      (whoisData?.success && whoisData.connection?.isp) ||
       (whoisData?.success && whoisData.connection?.org) ||
       (apiData?.status === 'success' && apiData.org) ||
       'Direct Network Provider';
 
     const asnRaw =
-      (whoisData?.success && whoisData.connection?.asn ? `AS${whoisData.connection.asn} ${whoisData.connection.org || ''}` : '') ||
       (apiData?.status === 'success' && apiData.as) ||
+      ipinfoData?.org ||
+      (whoisData?.success && whoisData.connection?.asn ? `AS${whoisData.connection.asn} ${whoisData.connection.org || ''}` : '') ||
       '';
 
     const isProxyDetected =
@@ -432,6 +550,16 @@ export async function resolveIpGeolocation(
       isBotHosting ||
       Boolean(apiData?.hosting) ||
       /amazon|aws|google cloud|microsoft azure|digitalocean|cloudflare|hetzner|ovh|linode|vultr|leaseweb|choopa/i.test(`${ispName} ${asnRaw}`);
+
+    // Reverse geocode to full street/colony address if lat and lon are present
+    let exactAddress = '';
+    if (typeof lat === 'number' && typeof lon === 'number') {
+      try {
+        exactAddress = await fetchReverseAddress(lat, lon);
+      } catch {
+        exactAddress = '';
+      }
+    }
 
     const geoResult = {
       country,
@@ -444,6 +572,8 @@ export async function resolveIpGeolocation(
       timezone,
       lat,
       lon,
+      exactAddress,
+      locSource: 'ip' as const,
       isProxy: isProxyDetected,
       isHosting: isHostingDetected,
     };
@@ -465,6 +595,8 @@ export async function resolveIpGeolocation(
     timezone: headerTimezone,
     lat: headerLat,
     lon: headerLon,
+    exactAddress: '',
+    locSource: 'ip' as const,
     isHosting: isBotHosting,
   };
   geoCache.set(ip, fallback);
@@ -488,6 +620,23 @@ export async function recordVisitorLog(params: {
   let screenResolution: string | undefined = undefined;
   if (clientHint?.screenWidth && clientHint?.screenHeight) {
     screenResolution = `${clientHint.screenWidth}x${clientHint.screenHeight}`;
+  }
+
+  // Check if browser sent high-accuracy GPS coordinates
+  const isGpsProvided =
+    typeof clientHint?.clientLat === 'number' &&
+    typeof clientHint?.clientLon === 'number' &&
+    !isNaN(clientHint.clientLat) &&
+    !isNaN(clientHint.clientLon);
+
+  const finalLat = isGpsProvided ? clientHint.clientLat : geo.lat;
+  const finalLon = isGpsProvided ? clientHint.clientLon : geo.lon;
+  const finalLocSource: 'gps' | 'ip' = isGpsProvided ? 'gps' : 'ip';
+  const finalAccuracy = isGpsProvided ? clientHint.clientAccuracy : undefined;
+
+  let finalExactAddress = clientHint?.clientAddress || geo.exactAddress || '';
+  if (isGpsProvided && !finalExactAddress && typeof finalLat === 'number' && typeof finalLon === 'number') {
+    finalExactAddress = await fetchReverseAddress(finalLat, finalLon);
   }
 
   const finalId = sessionId || `vis_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
@@ -514,8 +663,11 @@ export async function recordVisitorLog(params: {
     asn: geo.asn,
     postalCode: geo.postalCode,
     timezone: geo.timezone,
-    lat: geo.lat,
-    lon: geo.lon,
+    lat: finalLat,
+    lon: finalLon,
+    exactAddress: finalExactAddress,
+    locSource: finalLocSource,
+    accuracy: finalAccuracy,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
@@ -547,6 +699,9 @@ export async function recordVisitorLog(params: {
         timezone: newLog.timezone,
         lat: newLog.lat,
         lon: newLog.lon,
+        exactAddress: newLog.exactAddress,
+        locSource: newLog.locSource,
+        accuracy: newLog.accuracy,
         createdAt: new Date(),
         updatedAt: new Date(),
       });
@@ -561,6 +716,76 @@ export async function recordVisitorLog(params: {
   saveLocalVisitors(localList);
 
   return newLog;
+}
+
+export async function updateVisitorLogLocation(
+  idOrSessionId: string,
+  location: {
+    lat: number;
+    lon: number;
+    exactAddress?: string;
+    city?: string;
+    region?: string;
+    postalCode?: string;
+    locSource?: 'gps' | 'ip';
+    accuracy?: number;
+  }
+): Promise<boolean> {
+  if (!idOrSessionId || typeof location.lat !== 'number' || typeof location.lon !== 'number') {
+    return false;
+  }
+
+  let fullAddress = location.exactAddress || '';
+  if (!fullAddress) {
+    fullAddress = await fetchReverseAddress(location.lat, location.lon);
+  }
+
+  const updateFields: Record<string, unknown> = {
+    lat: location.lat,
+    lon: location.lon,
+    locSource: location.locSource || 'gps',
+    exactAddress: fullAddress,
+    updatedAt: new Date(),
+  };
+
+  if (location.city) updateFields.city = location.city;
+  if (location.region) updateFields.region = location.region;
+  if (location.postalCode) updateFields.postalCode = location.postalCode;
+  if (typeof location.accuracy === 'number') updateFields.accuracy = location.accuracy;
+
+  // 1. Update in MongoDB
+  try {
+    const db = await connectToDatabase();
+    if (db) {
+      const isObjectId = /^[0-9a-fA-F]{24}$/.test(idOrSessionId);
+      const query = isObjectId
+        ? { $or: [{ sessionId: idOrSessionId }, { _id: idOrSessionId }] }
+        : { sessionId: idOrSessionId };
+      await VisitorLog.updateOne(query, { $set: updateFields });
+    }
+  } catch (err) {
+    console.error('[VisitorStore] Failed to update location in DB:', err);
+  }
+
+  // 2. Update in local JSON fallback
+  try {
+    const list = getLocalVisitors();
+    const index = list.findIndex(
+      (item) => item.id === idOrSessionId || item.sessionId === idOrSessionId
+    );
+    if (index !== -1) {
+      Object.assign(list[index], {
+        ...updateFields,
+        updatedAt: new Date().toISOString(),
+      });
+      saveLocalVisitors(list);
+      return true;
+    }
+  } catch (err) {
+    console.error('[VisitorStore] Failed to update location in local file:', err);
+  }
+
+  return false;
 }
 
 export async function updateVisitorLogDuration(idOrSessionId: string, duration: number): Promise<boolean> {

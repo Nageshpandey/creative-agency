@@ -23,6 +23,9 @@ export interface IVisitorLog extends Document {
   timezone?: string;
   lat?: number;
   lon?: number;
+  exactAddress?: string;
+  locSource?: 'gps' | 'ip';
+  accuracy?: number;
   createdAt: Date;
   updatedAt?: Date;
 }
@@ -51,6 +54,9 @@ const VisitorLogSchema = new Schema<IVisitorLog>(
     timezone: { type: String },
     lat: { type: Number },
     lon: { type: Number },
+    exactAddress: { type: String },
+    locSource: { type: String, enum: ['gps', 'ip'], default: 'ip' },
+    accuracy: { type: Number },
     createdAt: { type: Date, default: Date.now, index: true },
   },
   {

@@ -3,9 +3,9 @@ import AboutPageClient from '@/components/views/AboutPageClient';
 import StructuredData from '@/components/StructuredData';
 
 export const metadata: Metadata = {
-  title: 'About Our Software & Design Studio | Code Minerals',
+  title: 'About Our Software & Design Studio',
   description:
-    'Discover Code Minerals — a elite software guild bridging bold brutalist UI/UX design with high-concurrency cloud engineering, AI automation, and web applications.',
+    'Discover Code Minerals — an elite software guild bridging bold brutalist UI/UX design with high-concurrency cloud engineering and custom AI automation.',
   alternates: {
     canonical: 'https://www.codeminerals.com/about',
   },

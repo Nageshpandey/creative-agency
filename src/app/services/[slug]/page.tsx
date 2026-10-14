@@ -17,9 +17,16 @@ export async function generateMetadata({
     };
   }
 
+  const desc =
+    service.shortDescription.length >= 120 && service.shortDescription.length <= 160
+      ? service.shortDescription
+      : service.shortDescription.length > 160
+      ? service.shortDescription.slice(0, 155) + '...'
+      : `${service.shortDescription} Learn more about architecture, tech stack, and delivery from Code Minerals.`.slice(0, 155);
+
   return {
-    title: `${service.title} | Code Minerals Services`,
-    description: service.fullDescription || service.shortDescription,
+    title: `${service.title} Architecture & Delivery`,
+    description: desc,
     alternates: {
       canonical: `https://www.codeminerals.com/services/${slug}`,
     },

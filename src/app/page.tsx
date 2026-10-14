@@ -2,9 +2,11 @@ import type { Metadata } from 'next';
 import HomePageClient from '@/components/views/HomePageClient';
 
 export const metadata: Metadata = {
-  title: 'SaaS Development Agency | Next.js 16 + Node.js + AI Solutions | Code Minerals',
+  title: {
+    absolute: 'SaaS Development Agency & Custom AI Studio | Code Minerals',
+  },
   description:
-    'Code Minerals is a premier full-stack software development agency engineering scalable Next.js 16 web applications, multi-tenant SaaS platforms, custom AI systems, and native mobile apps.',
+    'Code Minerals engineers scalable Next.js web applications, multi-tenant SaaS platforms, custom AI systems, and native mobile apps for modern enterprises.',
   alternates: {
     canonical: 'https://www.codeminerals.com',
   },

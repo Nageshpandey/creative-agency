@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export const metadata: Metadata = {
-  title: 'Our Latest Blog & SaaS Engineering Journal | Code Minerals',
+  title: 'SaaS Architecture & AI Engineering Journal',
   description:
     'Read our latest published technical articles, SaaS architecture deep-dives, Next.js 16 guides, and AI automation insights from Code Minerals.',
   alternates: {

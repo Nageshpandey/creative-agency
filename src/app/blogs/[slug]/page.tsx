@@ -27,13 +27,30 @@ export async function generateMetadata({
       : `https://www.codeminerals.com${rawOgImg.startsWith('/') ? '' : '/'}${rawOgImg}`
     : 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&h=630&q=80';
 
-  const finalTitle = blog.metaTitle && blog.metaTitle.trim()
-    ? blog.metaTitle.trim()
-    : `${blog.title} - Code Minerals Journal`;
+  const RANGE = { min: 50, max: 60 };
+  const SITE_NAME = 'Code Minerals';
+  const distance = (len: number) => Math.max(RANGE.min - len, len - RANGE.max, 0);
 
-  const finalDescription = blog.metaDescription && blog.metaDescription.trim()
+  const rawCandidate = blog.metaTitle && blog.metaTitle.trim() ? blog.metaTitle.trim() : blog.title.trim();
+  const candidates = [
+    rawCandidate,
+    blog.title.trim(),
+    rawCandidate.length > 42 ? rawCandidate.slice(0, 42).trim() : rawCandidate,
+  ];
+
+  const fittedTitle = candidates
+    .flatMap((t) => [`${t} | ${SITE_NAME}`, t])
+    .reduce((best, t) => (distance(t.length) < distance(best.length) ? t : best));
+
+  let finalDescription = blog.metaDescription && blog.metaDescription.trim()
     ? blog.metaDescription.trim()
-    : blog.excerpt;
+    : blog.excerpt || '';
+
+  if (finalDescription.length > 160) {
+    finalDescription = finalDescription.slice(0, 155) + '...';
+  } else if (finalDescription.length < 120 && finalDescription.length > 0) {
+    finalDescription = `${finalDescription} Read technical insights, architecture patterns, and engineering guides from Code Minerals.`.slice(0, 155);
+  }
 
   const canonicalUrl = blog.canonicalUrl && blog.canonicalUrl.trim()
     ? blog.canonicalUrl.trim()
@@ -44,14 +61,16 @@ export async function generateMetadata({
     : [blog.category, 'Code Minerals', 'Software Engineering Agency', 'Web Development'];
 
   return {
-    title: finalTitle,
+    title: {
+      absolute: fittedTitle,
+    },
     description: finalDescription,
     keywords: keywordsList,
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: finalTitle,
+      title: fittedTitle,
       description: finalDescription,
       type: 'article',
       url: canonicalUrl,
@@ -64,13 +83,13 @@ export async function generateMetadata({
           url: coverImg,
           width: 1200,
           height: 630,
-          alt: finalTitle,
+          alt: fittedTitle,
         },
       ],
     },
     twitter: {
       card: 'summary_large_image',
-      title: finalTitle,
+      title: fittedTitle,
       description: finalDescription,
       images: [coverImg],
     },

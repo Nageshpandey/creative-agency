@@ -208,7 +208,7 @@ export default function StructuredData({ type, data }: StructuredDataProps) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaToRender) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaToRender).replace(/</g, '\\u003c') }}
     />
   );
 }

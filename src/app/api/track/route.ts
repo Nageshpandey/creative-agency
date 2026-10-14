@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { recordVisitorLog, updateVisitorLogDuration } from '@/lib/visitorStore';
+import { recordVisitorLog, updateVisitorLogDuration, updateVisitorLogLocation } from '@/lib/visitorStore';
 
 export async function POST(req: NextRequest) {
   try {
@@ -29,6 +29,23 @@ export async function POST(req: NextRequest) {
         : typeof body.duration === 'string'
         ? parseFloat(body.duration)
         : undefined;
+
+    // Handle high-accuracy GPS location update from client browser
+    if (action === 'location_update' || action === 'location' || (sessionId && typeof body.lat === 'number' && typeof body.lon === 'number' && !body.path)) {
+      if (sessionId && typeof body.lat === 'number' && typeof body.lon === 'number') {
+        await updateVisitorLogLocation(sessionId, {
+          lat: body.lat,
+          lon: body.lon,
+          exactAddress: typeof body.exactAddress === 'string' ? body.exactAddress : undefined,
+          accuracy: typeof body.accuracy === 'number' ? body.accuracy : undefined,
+          locSource: body.locSource === 'gps' ? 'gps' : 'ip',
+          city: typeof body.city === 'string' ? body.city : undefined,
+          region: typeof body.region === 'string' ? body.region : undefined,
+          postalCode: typeof body.postalCode === 'string' ? body.postalCode : undefined,
+        });
+        return NextResponse.json({ success: true, locationUpdated: true, sessionId });
+      }
+    }
 
     // Handle session duration heartbeat / exit update
     if (action === 'heartbeat' || action === 'duration' || (sessionId && typeof duration === 'number' && !body.path)) {
