@@ -1232,7 +1232,7 @@ export function generateBotAuditPdf(
 
     const titleExtra = Math.max(0, (titleLines.length - 1) * 3.8);
     const solExtra = Math.max(0, (solLines.length - 1) * 3.5);
-    const cardHeight = 36 + titleExtra + solExtra;
+    const cardHeight = 44 + titleExtra + solExtra;
 
     checkPageBreak(cardHeight + 4);
 
@@ -1842,7 +1842,7 @@ export function generateExternalWebsiteAuditPdf(audit: ExternalAuditResult): voi
 
     for (const item of items) {
       const findingsLines = doc.splitTextToSize(item.findings, contentWidth - 48);
-      const rowHeight = Math.max(12, findingsLines.length * 3.5 + 8);
+      const rowHeight = Math.max(16, 12 + findingsLines.length * 3.8);
 
       checkPageBreak(rowHeight + 2);
 
@@ -1885,9 +1885,11 @@ export function generateExternalWebsiteAuditPdf(audit: ExternalAuditResult): voi
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(6.8);
       doc.setTextColor(71, 85, 105);
-      doc.text(findingsLines, margin + 3, y + 11.5);
+      findingsLines.forEach((fLine: string, fIdx: number) => {
+        doc.text(fLine, margin + 3, y + 11.5 + fIdx * 3.6);
+      });
 
-      y += rowHeight + 2;
+      y += rowHeight + 2.5;
     }
 
     y += 3;
@@ -1931,17 +1933,31 @@ export function generateExternalWebsiteAuditPdf(audit: ExternalAuditResult): voi
     y += 30;
   } else {
     for (const issue of audit.detectedIssues) {
-      const issueLines = doc.splitTextToSize(issue.issue, contentWidth - 10);
-      const solutionLines = doc.splitTextToSize(issue.solution, contentWidth - 10);
-      const whatLines = doc.splitTextToSize(issue.whatBotChecks, contentWidth - 10);
+      const titleLines = doc.splitTextToSize(issue.title, contentWidth - 48);
+      const titleExtra = Math.max(0, (titleLines.length - 1) * 4);
 
-      const cardHeight = 22 + issueLines.length * 3.4 + solutionLines.length * 3.4 + whatLines.length * 3.4;
+      const whatLines = doc.splitTextToSize(issue.whatBotChecks, contentWidth - 14);
+      const issueLines = doc.splitTextToSize(issue.issue, contentWidth - 14);
+      const solutionLines = doc.splitTextToSize(issue.solution, contentWidth - 14);
+
+      // Dynamically calculate exact card height to ensure 100% boundary safety
+      // Header: 13mm + titleExtra
+      // WHAT SPIDERS CHECK: 4.5mm label + (whatLines.length * 3.6) + 3mm gap
+      // FINDING ON TARGET SITE: 4.5mm label + (issueLines.length * 3.6) + 3mm gap
+      // ENGINEERED CODE SOLUTION: 4.5mm label + (solutionLines.length * 3.6) + 7mm generous bottom padding
+      const cardHeight =
+        13 +
+        titleExtra +
+        (4.5 + whatLines.length * 3.6 + 3) +
+        (4.5 + issueLines.length * 3.6 + 3) +
+        (4.5 + solutionLines.length * 3.6 + 7);
+
       checkPageBreak(cardHeight + 4);
 
       // Card Container
       doc.setFillColor(255, 255, 255);
       doc.setDrawColor(226, 232, 240);
-      doc.roundedRect(margin, y, contentWidth, cardHeight, 1.8, 1.8, 'FD');
+      doc.roundedRect(margin, y, contentWidth, cardHeight, 2, 2, 'FD');
 
       // Severity Color
       const sevColor =
@@ -1967,44 +1983,57 @@ export function generateExternalWebsiteAuditPdf(audit: ExternalAuditResult): voi
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(8.2);
       doc.setTextColor(15, 23, 42);
-      const safeTitleWidth = contentWidth - 48;
-      const titleLines = doc.splitTextToSize(issue.title, safeTitleWidth);
-      doc.text(titleLines[0], margin + 31, y + 7.2);
+      titleLines.forEach((tLine: string, tIdx: number) => {
+        doc.text(tLine, margin + 31, y + 7.2 + tIdx * 4);
+      });
 
-      let innerY = y + 13;
+      let curY = y + 13 + titleExtra;
 
-      // What Spiders Check
+      // 1. WHAT SPIDERS CHECK
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(6.8);
       doc.setTextColor(100, 116, 139);
-      doc.text('WHAT SPIDERS CHECK:', margin + 6, innerY);
+      doc.text('WHAT SPIDERS CHECK:', margin + 6, curY);
+      curY += 4.2;
+
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(71, 85, 105);
-      doc.text(whatLines, margin + 6, innerY + 4);
+      whatLines.forEach((wLine: string) => {
+        doc.text(wLine, margin + 6, curY);
+        curY += 3.6;
+      });
+      curY += 3;
 
-      innerY += 4 + whatLines.length * 3.4 + 2;
-
-      // Issue Found
+      // 2. FINDING ON TARGET SITE
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(6.8);
       doc.setTextColor(sevColor[0], sevColor[1], sevColor[2]);
-      doc.text('FINDING ON TARGET SITE:', margin + 6, innerY);
+      doc.text('FINDING ON TARGET SITE:', margin + 6, curY);
+      curY += 4.2;
+
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(30, 41, 59);
-      doc.text(issueLines, margin + 6, innerY + 4);
+      issueLines.forEach((iLine: string) => {
+        doc.text(iLine, margin + 6, curY);
+        curY += 3.6;
+      });
+      curY += 3;
 
-      innerY += 4 + issueLines.length * 3.4 + 2;
-
-      // Solution
+      // 3. ENGINEERED CODE SOLUTION
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(6.8);
       doc.setTextColor(16, 185, 129);
-      doc.text('ENGINEERED CODE SOLUTION:', margin + 6, innerY);
+      doc.text('ENGINEERED CODE SOLUTION:', margin + 6, curY);
+      curY += 4.2;
+
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(15, 23, 42);
-      doc.text(solutionLines, margin + 6, innerY + 4);
+      solutionLines.forEach((sLine: string) => {
+        doc.text(sLine, margin + 6, curY);
+        curY += 3.6;
+      });
 
-      y += cardHeight + 4;
+      y += cardHeight + 4.5;
     }
   }
 
