@@ -1624,53 +1624,64 @@ export function generateExternalWebsiteAuditPdf(audit: ExternalAuditResult): voi
   doc.setFillColor(scoreColors.bg[0], scoreColors.bg[1], scoreColors.bg[2]);
   doc.setDrawColor(scoreColors.border[0], scoreColors.border[1], scoreColors.border[2]);
   doc.setLineWidth(0.6);
-  doc.roundedRect(margin, y, contentWidth, 32, 2.5, 2.5, 'FD');
+  doc.roundedRect(margin, y, contentWidth, 34, 2.5, 2.5, 'FD');
 
+  // Left Score & Grade Pill block
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(28);
+  doc.setFontSize(26);
   doc.setTextColor(scoreColors.text[0], scoreColors.text[1], scoreColors.text[2]);
-  doc.text(`${audit.healthScore}`, margin + 7, y + 18);
+  doc.text(`${audit.healthScore}`, margin + 6, y + 19);
 
-  doc.setFontSize(12);
+  doc.setFontSize(10.5);
   doc.setTextColor(100, 116, 139);
-  doc.text('/100', margin + 35, y + 17);
+  doc.text('/100', margin + (audit.healthScore === 100 ? 25 : 21), y + 18);
 
-  // Grade badge
+  // Grade badge (width 22mm)
   doc.setFillColor(scoreColors.badgeBg[0], scoreColors.badgeBg[1], scoreColors.badgeBg[2]);
-  doc.roundedRect(margin + 50, y + 7, 26, 14, 1.8, 1.8, 'F');
+  doc.roundedRect(margin + 36, y + 8, 22, 16, 1.8, 1.8, 'F');
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10);
+  doc.setFontSize(8.5);
   doc.setTextColor(255, 255, 255);
-  doc.text(`GRADE ${audit.grade}`, margin + 53, y + 16.5);
+  doc.text('GRADE', margin + 38.5, y + 14.5);
+  doc.text(audit.grade, margin + 43, y + 20.5);
 
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9);
-  doc.setTextColor(15, 23, 42);
-  doc.text(
+  // Text content on the right (starts at margin + 64, leaving contentWidth - 68 = 114mm of safe space)
+  const maxRightWidth = contentWidth - 68;
+
+  const headerTitle =
     audit.healthScore >= 80
       ? 'EXCELLENT: STRONG CRAWL & TECHNICAL FOUNDATION'
       : audit.healthScore >= 60
       ? 'ACCEPTABLE: TECHNICAL OPTIMIZATIONS RECOMMENDED'
-      : 'CRITICAL ATTENTION REQUIRED: BOT BLOCKERS & META ISSUES',
-    margin + 82,
-    y + 12
-  );
+      : 'CRITICAL ATTENTION REQUIRED: BOT BLOCKERS & META ISSUES';
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.5);
+  doc.setTextColor(15, 23, 42);
+  const headLines = doc.splitTextToSize(headerTitle, maxRightWidth);
+  headLines.forEach((hl: string, hIdx: number) => {
+    doc.text(hl, margin + 63, y + 10 + hIdx * 3.8);
+  });
+
+  const headOffset = (headLines.length - 1) * 3.8;
 
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(7.5);
+  doc.setFontSize(7.2);
   doc.setTextColor(71, 85, 105);
-  doc.text(
-    `Diagnostic evaluation analyzed 30 enterprise spider benchmarks. Found ${audit.detectedIssues.length} actionable finding(s).`,
-    margin + 82,
-    y + 18
-  );
-  doc.text(
-    `HTTP Status: ${audit.metrics.status} ${audit.metrics.statusText}  •  Server TTFB: ${audit.metrics.ttfbMs}ms  •  SSL: ${audit.metrics.hsts ? 'HSTS Active' : 'HTTPS'}`,
-    margin + 82,
-    y + 24
-  );
+  const descText = `Diagnostic evaluation analyzed 30 enterprise spider benchmarks. Found ${audit.detectedIssues.length} actionable finding(s).`;
+  const descLines = doc.splitTextToSize(descText, maxRightWidth);
+  descLines.forEach((dl: string, dIdx: number) => {
+    doc.text(dl, margin + 63, y + 17 + headOffset + dIdx * 3.5);
+  });
 
-  y += 37;
+  const descOffset = headOffset + (descLines.length - 1) * 3.5;
+
+  const metaStr = `HTTP Status: ${audit.metrics.status} ${audit.metrics.statusText}  •  Server TTFB: ${audit.metrics.ttfbMs}ms  •  SSL: ${audit.metrics.hsts ? 'HSTS Active' : 'HTTPS'}`;
+  const metaLines = doc.splitTextToSize(metaStr, maxRightWidth);
+  metaLines.forEach((ml: string, mIdx: number) => {
+    doc.text(ml, margin + 63, y + 24 + descOffset + mIdx * 3.5);
+  });
+
+  y += 38;
 
   // 4 KPI Cards (2x2 Grid)
   const cardWidth = (contentWidth - 6) / 2;
