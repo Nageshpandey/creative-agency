@@ -75,7 +75,11 @@ import ShieldIcon from '@mui/icons-material/Shield';
 import TableViewIcon from '@mui/icons-material/TableView';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import * as XLSX from 'xlsx';
-import { generateBotAuditPdf } from '@/lib/botAuditPdfGenerator';
+import {
+  generateBotAuditPdf,
+  generateExternalWebsiteAuditPdf,
+  ExternalAuditResult,
+} from '@/lib/botAuditPdfGenerator';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import RichTextEditor from '@/components/RichTextEditor';
@@ -521,6 +525,13 @@ export default function AdminDashboardPage() {
   const [clearVisitorsModal, setClearVisitorsModal] = useState<boolean>(false);
   const [copiedIp, setCopiedIp] = useState<string | null>(null);
   const [downloadingPdf, setDownloadingPdf] = useState<boolean>(false);
+
+  // Universal External Website Audit State
+  const [externalAuditOpen, setExternalAuditOpen] = useState<boolean>(false);
+  const [externalAuditUrl, setExternalAuditUrl] = useState<string>('');
+  const [externalAuditLoading, setExternalAuditLoading] = useState<boolean>(false);
+  const [externalAuditStep, setExternalAuditStep] = useState<string>('');
+  const [externalAuditResult, setExternalAuditResult] = useState<ExternalAuditResult | null>(null);
 
   // Visitor Filter States
   const [visitorDatePreset, setVisitorDatePreset] = useState<'all' | 'today' | 'yesterday' | '7days' | '30days' | 'custom'>('all');
@@ -1189,6 +1200,74 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const handleRunExternalAudit = async (targetUrlToAudit?: string) => {
+    const rawUrl = (targetUrlToAudit || externalAuditUrl).trim();
+    if (!rawUrl) {
+      setSnackbar({
+        open: true,
+        message: 'Please enter a valid website URL to audit.',
+        severity: 'error',
+      });
+      return;
+    }
+
+    try {
+      setExternalAuditLoading(true);
+      setExternalAuditResult(null);
+      setExternalAuditStep('Pinging target server & measuring TTFB response time...');
+
+      const stepTimer1 = setTimeout(() => {
+        setExternalAuditStep('Inspecting HTML, Meta Tags, OpenGraph & Mobile Viewport...');
+      }, 1400);
+
+      const stepTimer2 = setTimeout(() => {
+        setExternalAuditStep('Verifying robots.txt directives & XML sitemap availability...');
+      }, 3200);
+
+      const stepTimer3 = setTimeout(() => {
+        setExternalAuditStep('Evaluating 30 Enterprise Spider Criteria & compiling PDF...');
+      }, 5200);
+
+      const res = await fetch('/api/admin/audit-external', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: rawUrl }),
+      });
+
+      clearTimeout(stepTimer1);
+      clearTimeout(stepTimer2);
+      clearTimeout(stepTimer3);
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || 'Audit scan failed.');
+      }
+
+      const auditData: ExternalAuditResult = data.data;
+      setExternalAuditResult(auditData);
+      setExternalAuditStep('Generating Client PDF Report...');
+
+      // Trigger instant PDF download
+      generateExternalWebsiteAuditPdf(auditData);
+
+      setSnackbar({
+        open: true,
+        message: `Audit completed for ${auditData.domain} (Score: ${auditData.healthScore}/100 Grade ${auditData.grade})! PDF report downloaded.`,
+        severity: 'success',
+      });
+    } catch (err: any) {
+      console.error('External audit error:', err);
+      setSnackbar({
+        open: true,
+        message: err?.message || 'Failed to complete audit for this website.',
+        severity: 'error',
+      });
+    } finally {
+      setExternalAuditLoading(false);
+      setExternalAuditStep('');
+    }
+  };
+
   const handleCopyIp = (ip: string, id: string) => {
     if (typeof navigator !== 'undefined') {
       navigator.clipboard.writeText(ip);
@@ -1843,6 +1922,24 @@ export default function AdminDashboardPage() {
                   }}
                 >
                   {downloadingPdf ? 'GENERATING...' : 'BOT AUDIT (PDF)'}
+                </Button>
+                <Button
+                  onClick={() => setExternalAuditOpen(true)}
+                  variant="contained"
+                  startIcon={<LanguageIcon />}
+                  sx={{
+                    background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+                    color: '#ffffff',
+                    fontWeight: 900,
+                    letterSpacing: '0.04em',
+                    border: '2px solid #38BDF8',
+                    boxShadow: '4px 4px 0px #38BDF8',
+                    '&:hover': {
+                      background: 'linear-gradient(135deg, #0369A1 0%, #075985 100%)',
+                    },
+                  }}
+                >
+                  AUDIT ANY URL
                 </Button>
                 <Button
                   onClick={handleExportVisitorExcel}
@@ -3460,39 +3557,68 @@ export default function AdminDashboardPage() {
                 })}
               </Box>
 
-              <Button
-                onClick={handleDownloadBotAuditPdf}
-                disabled={downloadingPdf}
-                size="small"
-                startIcon={
-                  downloadingPdf ? (
-                    <CircularProgress size={14} sx={{ color: '#ffffff' }} />
-                  ) : (
-                    <PictureAsPdfIcon sx={{ fontSize: 17 }} />
-                  )
-                }
-                sx={{
-                  background: 'linear-gradient(135deg, #0284C7 0%, #2563EB 100%)',
-                  color: '#ffffff',
-                  fontWeight: 800,
-                  fontSize: '0.78rem',
-                  letterSpacing: '0.02em',
-                  px: 2,
-                  py: 0.7,
-                  borderRadius: '20px',
-                  border: '1px solid rgba(56, 189, 248, 0.4)',
-                  boxShadow: '0 4px 14px rgba(37, 99, 235, 0.35)',
-                  textTransform: 'none',
-                  transition: 'all 0.2s ease',
-                  '&:hover': {
-                    background: 'linear-gradient(135deg, #0369A1 0%, #1D4ED8 100%)',
-                    boxShadow: '0 6px 20px rgba(37, 99, 235, 0.55)',
-                    transform: 'translateY(-1px)',
-                  },
-                }}
-              >
-                {downloadingPdf ? 'Generating PDF Audit...' : 'Download Bot Crawl Audit (PDF)'}
-              </Button>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, flexWrap: 'wrap' }}>
+                <Button
+                  onClick={handleDownloadBotAuditPdf}
+                  disabled={downloadingPdf}
+                  size="small"
+                  startIcon={
+                    downloadingPdf ? (
+                      <CircularProgress size={14} sx={{ color: '#ffffff' }} />
+                    ) : (
+                      <PictureAsPdfIcon sx={{ fontSize: 17 }} />
+                    )
+                  }
+                  sx={{
+                    background: 'linear-gradient(135deg, #0284C7 0%, #2563EB 100%)',
+                    color: '#ffffff',
+                    fontWeight: 800,
+                    fontSize: '0.78rem',
+                    letterSpacing: '0.02em',
+                    px: 2,
+                    py: 0.7,
+                    borderRadius: '20px',
+                    border: '1px solid rgba(56, 189, 248, 0.4)',
+                    boxShadow: '0 4px 14px rgba(37, 99, 235, 0.35)',
+                    textTransform: 'none',
+                    transition: 'all 0.2s ease',
+                    '&:hover': {
+                      background: 'linear-gradient(135deg, #0369A1 0%, #1D4ED8 100%)',
+                      boxShadow: '0 6px 20px rgba(37, 99, 235, 0.55)',
+                      transform: 'translateY(-1px)',
+                    },
+                  }}
+                >
+                  {downloadingPdf ? 'Generating PDF Audit...' : 'Download Bot Crawl Audit (PDF)'}
+                </Button>
+
+                <Button
+                  onClick={() => setExternalAuditOpen(true)}
+                  size="small"
+                  startIcon={<LanguageIcon sx={{ fontSize: 17 }} />}
+                  sx={{
+                    background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
+                    color: '#ffffff',
+                    fontWeight: 800,
+                    fontSize: '0.78rem',
+                    letterSpacing: '0.02em',
+                    px: 2,
+                    py: 0.7,
+                    borderRadius: '20px',
+                    border: '1px solid rgba(52, 211, 153, 0.4)',
+                    boxShadow: '0 4px 14px rgba(5, 150, 105, 0.35)',
+                    textTransform: 'none',
+                    transition: 'all 0.2s ease',
+                    '&:hover': {
+                      background: 'linear-gradient(135deg, #047857 0%, #065F46 100%)',
+                      boxShadow: '0 6px 20px rgba(5, 150, 105, 0.55)',
+                      transform: 'translateY(-1px)',
+                    },
+                  }}
+                >
+                  Audit Any Website (PDF)
+                </Button>
+              </Box>
             </Box>
 
             {/* LIVE VISITOR LOGS TABLE */}
@@ -5160,6 +5286,309 @@ export default function AdminDashboardPage() {
           </Button>
           <Button onClick={handleClearVisitorLogs} variant="contained" color="error" sx={{ fontWeight: 900 }}>
             YES, CLEAR ALL LOGS
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Universal External Website Audit Dialog */}
+      <Dialog
+        open={externalAuditOpen}
+        onClose={() => !externalAuditLoading && setExternalAuditOpen(false)}
+        maxWidth="md"
+        fullWidth
+        slotProps={{
+          paper: {
+            sx: {
+              backgroundColor: '#0B0F19',
+              color: '#ffffff',
+              border: '2px solid rgba(56, 189, 248, 0.4)',
+              borderRadius: '16px',
+              boxShadow: '0 25px 60px rgba(0, 0, 0, 0.85)',
+              p: { xs: 1.5, sm: 2.5 },
+            },
+          },
+        }}
+      >
+        <DialogTitle sx={{ pb: 1, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          <Box
+            sx={{
+              width: 44,
+              height: 44,
+              borderRadius: '12px',
+              background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.25) 0%, rgba(56, 189, 248, 0.15) 100%)',
+              border: '1px solid rgba(56, 189, 248, 0.4)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <LanguageIcon sx={{ color: '#38BDF8', fontSize: 26 }} />
+          </Box>
+          <Box>
+            <Typography variant="h6" sx={{ fontWeight: 900, color: '#FFFFFF', letterSpacing: '-0.02em', fontSize: '1.15rem' }}>
+              UNIVERSAL 360° SEO & CRAWLER AUDIT
+            </Typography>
+            <Typography variant="caption" sx={{ color: '#94A3B8', fontSize: '0.78rem' }}>
+              Audit any client or competitor website live across 30 enterprise spider criteria & download an executive PDF report.
+            </Typography>
+          </Box>
+        </DialogTitle>
+
+        <DialogContent sx={{ py: 2 }}>
+          {/* Target URL Input Box */}
+          <Box sx={{ mb: 3 }}>
+            <Typography variant="caption" sx={{ color: '#38BDF8', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', mb: 1, display: 'block' }}>
+              ENTER TARGET WEBSITE URL:
+            </Typography>
+            <TextField
+              fullWidth
+              disabled={externalAuditLoading}
+              placeholder="e.g. clientwebsite.com or https://example.com"
+              value={externalAuditUrl}
+              onChange={(e) => setExternalAuditUrl(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !externalAuditLoading && externalAuditUrl.trim()) {
+                  handleRunExternalAudit();
+                }
+              }}
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <LinkIcon sx={{ color: '#38BDF8' }} />
+                    </InputAdornment>
+                  ),
+                },
+              }}
+              sx={{
+                '& .MuiOutlinedInput-root': {
+                  backgroundColor: '#111827 !important',
+                  color: '#ffffff !important',
+                  borderRadius: '10px',
+                  fontSize: '0.95rem',
+                  fontWeight: 600,
+                  '& fieldset': { borderColor: 'rgba(56, 189, 248, 0.3) !important' },
+                  '&:hover fieldset': { borderColor: '#38BDF8 !important' },
+                  '&.Mui-focused fieldset': { borderColor: '#38BDF8 !important', borderWidth: '2px !important' },
+                },
+                '& .MuiInputBase-input': { color: '#ffffff !important' },
+              }}
+            />
+
+            {/* Quick Suggestions / Sample URLs */}
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1.5, flexWrap: 'wrap' }}>
+              <Typography variant="caption" sx={{ color: '#64748B', fontSize: '0.72rem' }}>
+                Quick Test:
+              </Typography>
+              {['https://www.codeminerals.com', 'https://github.com', 'https://stripe.com'].map((sample) => (
+                <Chip
+                  key={sample}
+                  size="small"
+                  label={sample.replace('https://', '')}
+                  onClick={() => {
+                    setExternalAuditUrl(sample);
+                    if (!externalAuditLoading) handleRunExternalAudit(sample);
+                  }}
+                  sx={{
+                    fontSize: '0.72rem',
+                    cursor: 'pointer',
+                    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                    color: '#94A3B8',
+                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    '&:hover': {
+                      backgroundColor: 'rgba(56, 189, 248, 0.15)',
+                      color: '#38BDF8',
+                      borderColor: '#38BDF8',
+                    },
+                  }}
+                />
+              ))}
+            </Box>
+          </Box>
+
+          {/* Loading Progress State */}
+          {externalAuditLoading && (
+            <Box
+              sx={{
+                p: 3,
+                borderRadius: '12px',
+                background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.1) 0%, rgba(15, 23, 42, 0.6) 100%)',
+                border: '1px solid rgba(56, 189, 248, 0.35)',
+                textAlign: 'center',
+                my: 2,
+              }}
+            >
+              <CircularProgress size={42} sx={{ color: '#38BDF8', mb: 2 }} />
+              <Typography variant="body2" sx={{ fontWeight: 800, color: '#F1F5F9', mb: 0.5 }}>
+                {externalAuditStep || 'Running 360° Technical Audit...'}
+              </Typography>
+              <Typography variant="caption" sx={{ color: '#94A3B8' }}>
+                Inspecting DOM, server TTFB, meta directives, robots.txt, XML sitemap, and 30 crawler benchmarks...
+              </Typography>
+            </Box>
+          )}
+
+          {/* Results Summary Card */}
+          {externalAuditResult && !externalAuditLoading && (
+            <Box
+              sx={{
+                p: 2.5,
+                borderRadius: '12px',
+                background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(15, 23, 42, 0.8) 100%)',
+                border: '1px solid rgba(16, 185, 129, 0.4)',
+                my: 2,
+              }}
+            >
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2, flexWrap: 'wrap', gap: 1 }}>
+                <Box>
+                  <Typography variant="caption" sx={{ color: '#10B981', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                    AUDIT COMPLETED SUCCESSFULLY
+                  </Typography>
+                  <Typography variant="h6" sx={{ fontWeight: 900, color: '#FFFFFF', fontSize: '1.1rem' }}>
+                    {externalAuditResult.domain}
+                  </Typography>
+                </Box>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                  <Box
+                    sx={{
+                      px: 2,
+                      py: 0.6,
+                      borderRadius: '8px',
+                      backgroundColor:
+                        externalAuditResult.healthScore >= 80
+                          ? '#059669'
+                          : externalAuditResult.healthScore >= 60
+                          ? '#2563EB'
+                          : '#E11D48',
+                      color: '#ffffff',
+                      fontWeight: 900,
+                      fontSize: '0.9rem',
+                    }}
+                  >
+                    SCORE: {externalAuditResult.healthScore}/100 ({externalAuditResult.grade})
+                  </Box>
+                </Box>
+              </Box>
+
+              {/* Quick Metrics Grid */}
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1fr 1fr 1fr' },
+                  gap: 1.5,
+                  mb: 2,
+                }}
+              >
+                <Box sx={{ p: 1.5, backgroundColor: 'rgba(255, 255, 255, 0.03)', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                  <Typography variant="caption" sx={{ color: '#94A3B8', display: 'block', fontSize: '0.7rem' }}>
+                    SERVER LATENCY
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 800, color: '#38BDF8' }}>
+                    {externalAuditResult.metrics.ttfbMs} ms
+                  </Typography>
+                </Box>
+                <Box sx={{ p: 1.5, backgroundColor: 'rgba(255, 255, 255, 0.03)', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                  <Typography variant="caption" sx={{ color: '#94A3B8', display: 'block', fontSize: '0.7rem' }}>
+                    HTTP STATUS
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 800, color: externalAuditResult.metrics.status === 200 ? '#10B981' : '#E11D48' }}>
+                    {externalAuditResult.metrics.status} {externalAuditResult.metrics.statusText}
+                  </Typography>
+                </Box>
+                <Box sx={{ p: 1.5, backgroundColor: 'rgba(255, 255, 255, 0.03)', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                  <Typography variant="caption" sx={{ color: '#94A3B8', display: 'block', fontSize: '0.7rem' }}>
+                    WHATSAPP OG IMAGE
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 800, color: externalAuditResult.metrics.hasOgImage ? '#10B981' : '#E11D48' }}>
+                    {externalAuditResult.metrics.hasOgImage ? 'Ready (Active)' : 'Missing og:image'}
+                  </Typography>
+                </Box>
+                <Box sx={{ p: 1.5, backgroundColor: 'rgba(255, 255, 255, 0.03)', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                  <Typography variant="caption" sx={{ color: '#94A3B8', display: 'block', fontSize: '0.7rem' }}>
+                    ISSUES FOUND
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 800, color: externalAuditResult.detectedIssues.length > 0 ? '#F59E0B' : '#10B981' }}>
+                    {externalAuditResult.detectedIssues.length} Finding(s)
+                  </Typography>
+                </Box>
+              </Box>
+
+              {/* Action Buttons */}
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+                <Button
+                  onClick={() => generateExternalWebsiteAuditPdf(externalAuditResult)}
+                  variant="contained"
+                  startIcon={<PictureAsPdfIcon />}
+                  sx={{
+                    background: 'linear-gradient(135deg, #E11D48 0%, #BE123C 100%)',
+                    color: '#ffffff',
+                    fontWeight: 900,
+                    fontSize: '0.82rem',
+                    border: '1px solid #FB7185',
+                    boxShadow: '0 4px 14px rgba(225, 29, 72, 0.35)',
+                    '&:hover': {
+                      background: 'linear-gradient(135deg, #BE123C 0%, #9F1239 100%)',
+                    },
+                  }}
+                >
+                  DOWNLOAD AUDIT PDF AGAIN
+                </Button>
+                <Button
+                  onClick={() => {
+                    setExternalAuditResult(null);
+                    setExternalAuditUrl('');
+                  }}
+                  variant="outlined"
+                  sx={{
+                    color: '#94A3B8',
+                    borderColor: 'rgba(255, 255, 255, 0.2)',
+                    fontWeight: 700,
+                    fontSize: '0.82rem',
+                    '&:hover': {
+                      borderColor: '#ffffff',
+                      color: '#ffffff',
+                    },
+                  }}
+                >
+                  AUDIT ANOTHER WEBSITE
+                </Button>
+              </Box>
+            </Box>
+          )}
+        </DialogContent>
+
+        <DialogActions sx={{ p: 2.5, borderTop: '1px solid rgba(255, 255, 255, 0.08)', justifyContent: 'space-between' }}>
+          <Button
+            onClick={() => setExternalAuditOpen(false)}
+            disabled={externalAuditLoading}
+            sx={{ color: '#94A3B8', fontWeight: 700 }}
+          >
+            CLOSE
+          </Button>
+          <Button
+            onClick={() => handleRunExternalAudit()}
+            disabled={externalAuditLoading || !externalAuditUrl.trim()}
+            variant="contained"
+            startIcon={
+              externalAuditLoading ? (
+                <CircularProgress size={16} sx={{ color: '#ffffff' }} />
+              ) : (
+                <LanguageIcon />
+              )
+            }
+            sx={{
+              background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+              color: '#ffffff',
+              fontWeight: 900,
+              px: 3,
+              border: '1px solid #38BDF8',
+              boxShadow: '0 4px 15px rgba(2, 132, 199, 0.4)',
+              '&:hover': {
+                background: 'linear-gradient(135deg, #0369A1 0%, #075985 100%)',
+              },
+            }}
+          >
+            {externalAuditLoading ? 'CRAWLING & AUDITING...' : 'RUN 360° AUDIT & DOWNLOAD PDF'}
           </Button>
         </DialogActions>
       </Dialog>

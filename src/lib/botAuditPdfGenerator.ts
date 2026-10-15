@@ -45,6 +45,65 @@ export interface TechnicalAuditCheckItem {
   status: 'PASS' | 'OPTIMIZED' | 'VERIFIED' | '100% HEALTH';
 }
 
+export interface ExternalAuditResult {
+  targetUrl: string;
+  domain: string;
+  crawledAt: string;
+  healthScore: number;
+  grade: 'A+' | 'A' | 'B' | 'C' | 'D';
+  metrics: {
+    status: number;
+    statusText: string;
+    ttfbMs: number;
+    contentType: string;
+    server: string;
+    hsts: boolean;
+    title: string;
+    titleLength: number;
+    description: string;
+    descriptionLength: number;
+    canonical: string;
+    canonicalMatch: boolean;
+    robotsMeta: string;
+    isIndexable: boolean;
+    viewport: string;
+    isMobileResponsive: boolean;
+    ogTitle: string;
+    ogDescription: string;
+    ogImage: string;
+    hasOgImage: boolean;
+    twitterCard: string;
+    h1Count: number;
+    h1Text: string;
+    h2Count: number;
+    h3Count: number;
+    totalImages: number;
+    imagesWithoutAlt: number;
+    totalLinks: number;
+    hasRobotsTxt: boolean;
+    hasSitemap: boolean;
+    schemaTypes: string[];
+    aiBotsAllowed: boolean;
+  };
+  auditTopics: {
+    id: string;
+    category: string;
+    featureName: string;
+    auditScope: string;
+    status: 'PASS' | 'OPTIMIZED' | 'WARNING' | 'FAIL';
+    findings: string;
+  }[];
+  detectedIssues: {
+    id: string;
+    title: string;
+    category: string;
+    severity: 'CRITICAL' | 'WARNING' | 'RECOMMENDED' | 'OPTIMIZED';
+    whatBotChecks: string;
+    issue: string;
+    solution: string;
+  }[];
+}
+
 // Classify bots into standard industry categories
 export function classifyBot(userAgent: string, browserName: string = ''): {
   botName: string;
@@ -1408,3 +1467,591 @@ export function generateBotAuditPdf(
   const cleanDate = new Date().toISOString().slice(0, 10);
   doc.save(`CodeMinerals_Bot_Crawl_SEO_Audit_Report_${cleanDate}.pdf`);
 }
+
+/**
+ * Universal External Website 360° Technical Audit PDF Generator
+ * Renders an executive client-ready audit report for any external website URL.
+ */
+export function generateExternalWebsiteAuditPdf(audit: ExternalAuditResult): void {
+  const doc = new jsPDF({
+    orientation: 'portrait',
+    unit: 'mm',
+    format: 'a4',
+  });
+
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const margin = 14;
+  const contentWidth = pageWidth - margin * 2;
+  let y = margin;
+
+  // Helper drawing functions
+  const drawPageHeader = () => {
+    doc.setFillColor(10, 14, 23);
+    doc.rect(0, 0, pageWidth, 13, 'F');
+
+    doc.setFillColor(56, 189, 248);
+    doc.rect(0, 12.5, pageWidth, 0.7, 'F');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.5);
+    doc.setTextColor(56, 189, 248);
+    doc.text('CODE MINERALS', margin, 8.5);
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.5);
+    doc.setTextColor(241, 245, 249);
+    doc.text('•  UNIVERSAL 360° TECHNICAL AUDIT & SPIDER DIAGNOSTIC', margin + 30, 8.5);
+
+    const dateStr = new Date(audit.crawledAt).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    doc.setTextColor(148, 163, 184);
+    doc.text(dateStr, pageWidth - margin - 22, 8.5);
+  };
+
+  const drawPageFooter = (curPage: number, totalPages: number) => {
+    const footerY = pageHeight - 9;
+    doc.setDrawColor(226, 232, 240);
+    doc.setLineWidth(0.3);
+    doc.line(margin, footerY - 2.5, pageWidth - margin, footerY - 2.5);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(6.8);
+    doc.setTextColor(100, 116, 139);
+    doc.text('CONFIDENTIAL & PROPRIETARY  •  CODE MINERALS SOFTWARE ENGINEERING AGENCY', margin, footerY + 1.5);
+
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(30, 41, 59);
+    doc.text(`Page ${curPage} of ${totalPages}`, pageWidth - margin - 18, footerY + 1.5);
+  };
+
+  const checkPageBreak = (neededHeight: number) => {
+    if (y + neededHeight > pageHeight - margin - 12) {
+      doc.addPage();
+      drawPageHeader();
+      y = margin + 18;
+    }
+  };
+
+  // ==========================================
+  // PAGE 1: EXECUTIVE COVER & HEALTH SCORE
+  // ==========================================
+  drawPageHeader();
+  y = margin + 16;
+
+  // Title Box
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(16);
+  doc.setTextColor(15, 23, 42);
+  doc.text('WEBSITE CRAWLER & TECHNICAL SEO AUDIT', margin, y);
+
+  y += 5.5;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.5);
+  doc.setTextColor(71, 85, 105);
+  doc.text('360° Real-time Web Crawler Diagnostic • Multi-Bot Discovery • Production Readiness', margin, y);
+
+  y += 6.5;
+
+  // Target Domain Card
+  doc.setFillColor(248, 250, 252);
+  doc.setDrawColor(203, 213, 225);
+  doc.setLineWidth(0.4);
+  doc.roundedRect(margin, y, contentWidth, 22, 2, 2, 'FD');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  doc.setTextColor(15, 23, 42);
+  doc.text('TARGET DOMAIN:', margin + 4, y + 6);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(2, 132, 199);
+  doc.text(audit.domain, margin + 35, y + 6);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7.5);
+  doc.setTextColor(100, 116, 139);
+  doc.text('FULL INSPECTED URL:', margin + 4, y + 12);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(30, 41, 59);
+  const displayUrl = audit.targetUrl.length > 70 ? audit.targetUrl.slice(0, 68) + '...' : audit.targetUrl;
+  doc.text(displayUrl, margin + 38, y + 12);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7);
+  doc.setTextColor(100, 116, 139);
+  doc.text(`Crawler Engine: CodeMinerals Spider v2.4 (Enterprise Engine)  •  Inspected: ${new Date(audit.crawledAt).toLocaleString()}`, margin + 4, y + 17.5);
+
+  y += 26;
+
+  // Executive Health Score Card
+  const scoreColors =
+    audit.healthScore >= 80
+      ? { bg: [240, 253, 244], border: [34, 197, 94], text: [21, 128, 61], badgeBg: [16, 185, 129] }
+      : audit.healthScore >= 65
+      ? { bg: [239, 246, 255], border: [59, 130, 246], text: [29, 78, 216], badgeBg: [37, 99, 235] }
+      : audit.healthScore >= 50
+      ? { bg: [254, 252, 232], border: [234, 179, 8], text: [161, 98, 7], badgeBg: [202, 138, 4] }
+      : { bg: [255, 241, 242], border: [244, 63, 94], text: [190, 18, 60], badgeBg: [225, 29, 72] };
+
+  doc.setFillColor(scoreColors.bg[0], scoreColors.bg[1], scoreColors.bg[2]);
+  doc.setDrawColor(scoreColors.border[0], scoreColors.border[1], scoreColors.border[2]);
+  doc.setLineWidth(0.6);
+  doc.roundedRect(margin, y, contentWidth, 32, 2.5, 2.5, 'FD');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(28);
+  doc.setTextColor(scoreColors.text[0], scoreColors.text[1], scoreColors.text[2]);
+  doc.text(`${audit.healthScore}`, margin + 7, y + 18);
+
+  doc.setFontSize(12);
+  doc.setTextColor(100, 116, 139);
+  doc.text('/100', margin + 35, y + 17);
+
+  // Grade badge
+  doc.setFillColor(scoreColors.badgeBg[0], scoreColors.badgeBg[1], scoreColors.badgeBg[2]);
+  doc.roundedRect(margin + 50, y + 7, 26, 14, 1.8, 1.8, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10);
+  doc.setTextColor(255, 255, 255);
+  doc.text(`GRADE ${audit.grade}`, margin + 53, y + 16.5);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9);
+  doc.setTextColor(15, 23, 42);
+  doc.text(
+    audit.healthScore >= 80
+      ? 'EXCELLENT: STRONG CRAWL & TECHNICAL FOUNDATION'
+      : audit.healthScore >= 60
+      ? 'ACCEPTABLE: TECHNICAL OPTIMIZATIONS RECOMMENDED'
+      : 'CRITICAL ATTENTION REQUIRED: BOT BLOCKERS & META ISSUES',
+    margin + 82,
+    y + 12
+  );
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.5);
+  doc.setTextColor(71, 85, 105);
+  doc.text(
+    `Diagnostic evaluation analyzed 30 enterprise spider benchmarks. Found ${audit.detectedIssues.length} actionable finding(s).`,
+    margin + 82,
+    y + 18
+  );
+  doc.text(
+    `HTTP Status: ${audit.metrics.status} ${audit.metrics.statusText}  •  Server TTFB: ${audit.metrics.ttfbMs}ms  •  SSL: ${audit.metrics.hsts ? 'HSTS Active' : 'HTTPS'}`,
+    margin + 82,
+    y + 24
+  );
+
+  y += 37;
+
+  // 4 KPI Cards (2x2 Grid)
+  const cardWidth = (contentWidth - 6) / 2;
+  const cardHeight = 16;
+
+  // Card 1: Server Speed
+  doc.setFillColor(255, 255, 255);
+  doc.setDrawColor(226, 232, 240);
+  doc.roundedRect(margin, y, cardWidth, cardHeight, 1.8, 1.8, 'FD');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7.2);
+  doc.setTextColor(100, 116, 139);
+  doc.text('SERVER TTFB RESPONSE TIME', margin + 4, y + 5);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.setTextColor(audit.metrics.ttfbMs < 800 ? 16 : 217, audit.metrics.ttfbMs < 800 ? 185 : 119, audit.metrics.ttfbMs < 800 ? 129 : 6);
+  doc.text(`${audit.metrics.ttfbMs} ms`, margin + 4, y + 12);
+  doc.setFontSize(7);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(100, 116, 139);
+  doc.text(audit.metrics.ttfbMs < 800 ? '(Fast & Optimal)' : '(High Latency)', margin + 30, y + 12);
+
+  // Card 2: Mobile Viewport
+  doc.setFillColor(255, 255, 255);
+  doc.setDrawColor(226, 232, 240);
+  doc.roundedRect(margin + cardWidth + 6, y, cardWidth, cardHeight, 1.8, 1.8, 'FD');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7.2);
+  doc.setTextColor(100, 116, 139);
+  doc.text('MOBILE VIEWPORT & RESPONSIVENESS', margin + cardWidth + 10, y + 5);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10.5);
+  doc.setTextColor(audit.metrics.isMobileResponsive ? 16 : 225, audit.metrics.isMobileResponsive ? 185 : 29, audit.metrics.isMobileResponsive ? 129 : 72);
+  doc.text(audit.metrics.isMobileResponsive ? 'Mobile Responsive (OK)' : 'Missing Viewport (Fail)', margin + cardWidth + 10, y + 12);
+
+  y += cardHeight + 4;
+
+  // Card 3: Social & WhatsApp OG Image
+  doc.setFillColor(255, 255, 255);
+  doc.setDrawColor(226, 232, 240);
+  doc.roundedRect(margin, y, cardWidth, cardHeight, 1.8, 1.8, 'FD');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7.2);
+  doc.setTextColor(100, 116, 139);
+  doc.text('WHATSAPP & SOCIAL PREVIEW (OG:IMAGE)', margin + 4, y + 5);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10.5);
+  doc.setTextColor(audit.metrics.hasOgImage ? 16 : 225, audit.metrics.hasOgImage ? 185 : 29, audit.metrics.hasOgImage ? 129 : 72);
+  doc.text(audit.metrics.hasOgImage ? 'OpenGraph Image Active' : 'Missing og:image Tag', margin + 4, y + 12);
+
+  // Card 4: XML Sitemap & Robots.txt
+  doc.setFillColor(255, 255, 255);
+  doc.setDrawColor(226, 232, 240);
+  doc.roundedRect(margin + cardWidth + 6, y, cardWidth, cardHeight, 1.8, 1.8, 'FD');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7.2);
+  doc.setTextColor(100, 116, 139);
+  doc.text('INDEXING & CRAWL INFRASTRUCTURE', margin + cardWidth + 10, y + 5);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10);
+  doc.setTextColor(audit.metrics.hasSitemap && audit.metrics.hasRobotsTxt ? 16 : 217, audit.metrics.hasSitemap && audit.metrics.hasRobotsTxt ? 185 : 119, audit.metrics.hasSitemap && audit.metrics.hasRobotsTxt ? 129 : 6);
+  doc.text(`Robots.txt: ${audit.metrics.hasRobotsTxt ? 'OK' : 'Missing'} • Sitemap: ${audit.metrics.hasSitemap ? 'OK' : 'Missing'}`, margin + cardWidth + 10, y + 12);
+
+  y += cardHeight + 8;
+
+  // Inspected Page Core Blueprint Table
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10);
+  doc.setTextColor(15, 23, 42);
+  doc.text('TARGET WEBPAGE BLUEPRINT & EXTRACTED METADATA', margin, y);
+
+  y += 4;
+  doc.setFillColor(15, 23, 42);
+  doc.roundedRect(margin, y, contentWidth, 7, 1, 1, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7);
+  doc.setTextColor(255, 255, 255);
+  doc.text('FIELD / DIRECTIVE', margin + 3, y + 4.8);
+  doc.text('INSPECTED STATUS & VALUE', margin + 50, y + 4.8);
+
+  y += 7.5;
+
+  const blueprintRows = [
+    {
+      field: 'Page Title (<title>)',
+      val: audit.metrics.title
+        ? `"${audit.metrics.title.slice(0, 60)}${audit.metrics.title.length > 60 ? '...' : ''}" (${audit.metrics.titleLength} chars)`
+        : 'Missing <title> tag (CRITICAL)',
+      isOk: Boolean(audit.metrics.title && audit.metrics.titleLength >= 25 && audit.metrics.titleLength <= 65),
+    },
+    {
+      field: 'Meta Description',
+      val: audit.metrics.description
+        ? `"${audit.metrics.description.slice(0, 65)}${audit.metrics.description.length > 65 ? '...' : ''}" (${audit.metrics.descriptionLength} chars)`
+        : 'Missing meta description (CRITICAL)',
+      isOk: Boolean(audit.metrics.description && audit.metrics.descriptionLength >= 70),
+    },
+    {
+      field: 'Canonical Tag',
+      val: audit.metrics.canonical ? audit.metrics.canonical : 'Not declared (Risk of duplicate indexation)',
+      isOk: Boolean(audit.metrics.canonical),
+    },
+    {
+      field: 'Robots Directives',
+      val: audit.metrics.robotsMeta || 'index, follow (default)',
+      isOk: audit.metrics.isIndexable,
+    },
+    {
+      field: 'Primary Heading (<h1>)',
+      val: audit.metrics.h1Text
+        ? `Found ${audit.metrics.h1Count} H1: "${audit.metrics.h1Text.slice(0, 50)}..."`
+        : `Missing <h1> tag (Found: 0 H1, ${audit.metrics.h2Count} H2, ${audit.metrics.h3Count} H3)`,
+      isOk: audit.metrics.h1Count === 1,
+    },
+    {
+      field: 'Image Alt Attributes',
+      val: `Total: ${audit.metrics.totalImages} images • Missing Alt: ${audit.metrics.imagesWithoutAlt}`,
+      isOk: audit.metrics.imagesWithoutAlt === 0,
+    },
+    {
+      field: 'Schema.org JSON-LD',
+      val: audit.metrics.schemaTypes.length > 0 ? audit.metrics.schemaTypes.join(', ') : 'None detected',
+      isOk: audit.metrics.schemaTypes.length > 0,
+    },
+    {
+      field: 'AI Crawlers (GPT/Claude)',
+      val: audit.metrics.aiBotsAllowed ? 'Permitted in robots.txt (GEO ready)' : 'Restricted or Disallowed in robots.txt',
+      isOk: audit.metrics.aiBotsAllowed,
+    },
+  ];
+
+  blueprintRows.forEach((row, idx) => {
+    doc.setFillColor(idx % 2 === 0 ? 255 : 248, idx % 2 === 0 ? 255 : 250, idx % 2 === 0 ? 255 : 252);
+    doc.setDrawColor(226, 232, 240);
+    doc.roundedRect(margin, y, contentWidth, 7, 0.8, 0.8, 'FD');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7);
+    doc.setTextColor(30, 41, 59);
+    doc.text(row.field, margin + 3, y + 4.8);
+
+    doc.setFont('helvetica', row.isOk ? 'normal' : 'bold');
+    doc.setTextColor(row.isOk ? 71 : 225, row.isOk ? 85 : 29, row.isOk ? 105 : 72);
+    doc.text(row.val, margin + 50, y + 4.8);
+
+    y += 7.5;
+  });
+
+  // ==========================================
+  // PAGE 2+: FULL 30 TECHNICAL SPIDER TOPICS
+  // ==========================================
+  doc.addPage();
+  drawPageHeader();
+  y = margin + 16;
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  doc.setTextColor(15, 23, 42);
+  doc.text('360° TECHNICAL SPIDER DIAGNOSTIC MATRIX', margin, y);
+
+  y += 5;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.5);
+  doc.setTextColor(100, 116, 139);
+  doc.text('Comprehensive 30-point crawler inspection evaluating architecture, indexing, speed, and social discovery.', margin, y);
+
+  y += 7;
+
+  // Group auditTopics by Category
+  const categoriesMap: { [cat: string]: typeof audit.auditTopics } = {};
+  for (const item of audit.auditTopics) {
+    if (!categoriesMap[item.category]) {
+      categoriesMap[item.category] = [];
+    }
+    categoriesMap[item.category].push(item);
+  }
+
+  for (const [catName, items] of Object.entries(categoriesMap)) {
+    checkPageBreak(25);
+
+    // Category Header Banner
+    doc.setFillColor(241, 245, 249);
+    doc.setDrawColor(203, 213, 225);
+    doc.roundedRect(margin, y, contentWidth, 7, 1, 1, 'FD');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.8);
+    doc.setTextColor(15, 23, 42);
+    doc.text(catName.toUpperCase(), margin + 3, y + 4.8);
+
+    y += 8.5;
+
+    for (const item of items) {
+      const findingsLines = doc.splitTextToSize(item.findings, contentWidth - 48);
+      const rowHeight = Math.max(12, findingsLines.length * 3.5 + 8);
+
+      checkPageBreak(rowHeight + 2);
+
+      doc.setFillColor(255, 255, 255);
+      doc.setDrawColor(226, 232, 240);
+      doc.roundedRect(margin, y, contentWidth, rowHeight, 1.2, 1.2, 'FD');
+
+      // Left Accent ID Pill
+      doc.setFillColor(15, 23, 42);
+      doc.roundedRect(margin + 2.5, y + 2.5, 14, 5, 1, 1, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(5.8);
+      doc.setTextColor(56, 189, 248);
+      doc.text(item.id, margin + 3.8, y + 6);
+
+      // Feature Title
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.5);
+      doc.setTextColor(15, 23, 42);
+      doc.text(item.featureName, margin + 19, y + 6);
+
+      // Status Badge (Top Right)
+      const badgeColor =
+        item.status === 'PASS'
+          ? [16, 185, 129]
+          : item.status === 'OPTIMIZED'
+          ? [37, 99, 235]
+          : item.status === 'WARNING'
+          ? [217, 119, 6]
+          : [225, 29, 72];
+
+      doc.setFillColor(badgeColor[0], badgeColor[1], badgeColor[2]);
+      doc.roundedRect(margin + contentWidth - 24, y + 2.5, 21.5, 5, 1, 1, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(6);
+      doc.setTextColor(255, 255, 255);
+      doc.text(item.status, margin + contentWidth - 22, y + 6);
+
+      // Findings & Scope Text
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(6.8);
+      doc.setTextColor(71, 85, 105);
+      doc.text(findingsLines, margin + 3, y + 11.5);
+
+      y += rowHeight + 2;
+    }
+
+    y += 3;
+  }
+
+  // ==========================================
+  // PAGE 3+: ACTIONABLE ISSUE PLAYBOOK
+  // ==========================================
+  doc.addPage();
+  drawPageHeader();
+  y = margin + 16;
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  doc.setTextColor(15, 23, 42);
+  doc.text('DETECTED ISSUES & STEP-BY-STEP REMEDIATION PLAYBOOK', margin, y);
+
+  y += 5;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.5);
+  doc.setTextColor(100, 116, 139);
+  doc.text('Prioritized architectural fixes to eliminate crawl blockers, enhance SERP click-through, and fix social previews.', margin, y);
+
+  y += 8;
+
+  if (audit.detectedIssues.length === 0) {
+    doc.setFillColor(240, 253, 244);
+    doc.setDrawColor(34, 197, 94);
+    doc.roundedRect(margin, y, contentWidth, 24, 2, 2, 'FD');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(21, 128, 61);
+    doc.text('100% CRAWL HEALTH: ZERO CRITICAL ISSUES IDENTIFIED', margin + 6, y + 10);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(71, 85, 105);
+    doc.text('This website satisfies major search engine and AI crawler discovery standards without broken tags or severe blocking directives.', margin + 6, y + 17);
+
+    y += 30;
+  } else {
+    for (const issue of audit.detectedIssues) {
+      const issueLines = doc.splitTextToSize(issue.issue, contentWidth - 10);
+      const solutionLines = doc.splitTextToSize(issue.solution, contentWidth - 10);
+      const whatLines = doc.splitTextToSize(issue.whatBotChecks, contentWidth - 10);
+
+      const cardHeight = 22 + issueLines.length * 3.4 + solutionLines.length * 3.4 + whatLines.length * 3.4;
+      checkPageBreak(cardHeight + 4);
+
+      // Card Container
+      doc.setFillColor(255, 255, 255);
+      doc.setDrawColor(226, 232, 240);
+      doc.roundedRect(margin, y, contentWidth, cardHeight, 1.8, 1.8, 'FD');
+
+      // Severity Color
+      const sevColor =
+        issue.severity === 'CRITICAL'
+          ? [225, 29, 72]
+          : issue.severity === 'WARNING'
+          ? [217, 119, 6]
+          : [37, 99, 235];
+
+      // Left Accent Strip
+      doc.setFillColor(sevColor[0], sevColor[1], sevColor[2]);
+      doc.roundedRect(margin, y, 2.5, cardHeight, 1, 0, 'F');
+
+      // Severity Pill
+      doc.setFillColor(sevColor[0], sevColor[1], sevColor[2]);
+      doc.roundedRect(margin + 6, y + 3.5, 22, 5, 1, 1, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(6);
+      doc.setTextColor(255, 255, 255);
+      doc.text(issue.severity, margin + 7.5, y + 7.2);
+
+      // Title
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.2);
+      doc.setTextColor(15, 23, 42);
+      const safeTitleWidth = contentWidth - 48;
+      const titleLines = doc.splitTextToSize(issue.title, safeTitleWidth);
+      doc.text(titleLines[0], margin + 31, y + 7.2);
+
+      let innerY = y + 13;
+
+      // What Spiders Check
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(6.8);
+      doc.setTextColor(100, 116, 139);
+      doc.text('WHAT SPIDERS CHECK:', margin + 6, innerY);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(71, 85, 105);
+      doc.text(whatLines, margin + 6, innerY + 4);
+
+      innerY += 4 + whatLines.length * 3.4 + 2;
+
+      // Issue Found
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(6.8);
+      doc.setTextColor(sevColor[0], sevColor[1], sevColor[2]);
+      doc.text('FINDING ON TARGET SITE:', margin + 6, innerY);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(30, 41, 59);
+      doc.text(issueLines, margin + 6, innerY + 4);
+
+      innerY += 4 + issueLines.length * 3.4 + 2;
+
+      // Solution
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(6.8);
+      doc.setTextColor(16, 185, 129);
+      doc.text('ENGINEERED CODE SOLUTION:', margin + 6, innerY);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(15, 23, 42);
+      doc.text(solutionLines, margin + 6, innerY + 4);
+
+      y += cardHeight + 4;
+    }
+  }
+
+  // Final Certification & Signoff Box
+  checkPageBreak(36);
+  y += 4;
+  doc.setFillColor(248, 250, 252);
+  doc.setDrawColor(226, 232, 240);
+  doc.roundedRect(margin, y, contentWidth, 26, 2, 2, 'FD');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.5);
+  doc.setTextColor(15, 23, 42);
+  doc.text('TECHNICAL SEO CERTIFICATION & ARCHITECTURE SIGN-OFF', margin + 5, y + 6);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.2);
+  doc.setTextColor(100, 116, 139);
+  doc.text(
+    `This report provides a comprehensive technical audit for ${audit.domain}. The findings document immediate crawl improvements`,
+    margin + 5,
+    y + 12
+  );
+  doc.text(
+    'to achieve sub-second bot response, full OpenGraph compliance for WhatsApp/Twitter, and 100% indexing discovery.',
+    margin + 5,
+    y + 16.5
+  );
+
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(56, 189, 248);
+  doc.text(
+    'Engineered by Code Minerals Software Engineering Agency  •  support@codeminerals.com',
+    margin + 5,
+    y + 22
+  );
+
+  // Apply Page Footers dynamically
+  const totalPages = doc.getNumberOfPages();
+  for (let i = 1; i <= totalPages; i++) {
+    doc.setPage(i);
+    drawPageFooter(i, totalPages);
+  }
+
+  // Trigger browser download
+  const cleanDomain = audit.domain.replace(/[^a-zA-Z0-9]/g, '_');
+  const cleanDate = new Date().toISOString().slice(0, 10);
+  doc.save(`CodeMinerals_Technical_SEO_Audit_${cleanDomain}_${cleanDate}.pdf`);
+}
+
