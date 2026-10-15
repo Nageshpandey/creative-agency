@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comprehensive Web Crawlers, AI Bots & SEO Directory</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+  @page {
+    size: A4;
+    margin: 14mm 12mm 14mm 12mm;
+    @bottom-right {
+      content: counter(page);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #1e293b;
+    background-color: #ffffff;
+    line-height: 1.5;
+    font-size: 11pt;
+  }
+
+  /* Header Cover Section */
+  .header-card {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 26px 28px;
+    margin-bottom: 22px;
+    box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.25);
+  }
+
+  .header-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #e0e7ff;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    font-size: 8.5pt;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+  }
+
+  .header-title {
+    font-size: 22pt;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .header-subtitle {
+    font-size: 10.5pt;
+    color: #cbd5e1;
+    max-width: 90%;
+    line-height: 1.45;
+  }
+
+  .doc-meta {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    display: flex;
+    gap: 20px;
+    font-size: 8.5pt;
+    color: #94a3b8;
+  }
+
+  .doc-meta span strong {
+    color: #f8fafc;
+  }
+
+  /* Summary Grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+
+  .stat-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px 14px;
+  }
+
+  .stat-number {
+    font-size: 16pt;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .stat-label {
+    font-size: 8pt;
+    color: #64748b;
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+
+  /* Section Title */
+  .section-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 22px 0 12px 0;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e2e8f0;
+    page-break-after: avoid;
+  }
+
+  .section-tag {
+    font-size: 7.5pt;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .section-title-text {
+    font-size: 13pt;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  /* Category colors */
+  .tag-search { background: #dbeafe; color: #1e40af; }
+  .tag-ai { background: #f3e8ff; color: #6b21a8; }
+  .tag-social { background: #dcfce7; color: #166534; }
+  .tag-seo { background: #ffedd5; color: #9a3412; }
+  .tag-misc { background: #f1f5f9; color: #475569; }
+
+  /* Table styling */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 18px;
+    font-size: 9pt;
+    page-break-inside: auto;
+  }
+
+  tr {
+    page-break-inside: avoid;
+    page-break-after: auto;
+  }
+
+  thead th {
+    background: #f1f5f9;
+    color: #334155;
+    font-weight: 700;
+    text-align: left;
+    padding: 8px 10px;
+    border-top: 1px solid #cbd5e1;
+    border-bottom: 2px solid #cbd5e1;
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  tbody td {
+    padding: 9px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+
+  tbody tr:nth-child(even) {
+    background: #fafafa;
+  }
+
+  .bot-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8.5pt;
+    font-weight: 600;
+    color: #0f172a;
+    background: #f1f5f9;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid #e2e8f0;
+    display: inline-block;
+  }
+
+  .bot-name {
+    font-weight: 600;
+    color: #0f172a;
+    font-size: 9pt;
+  }
+
+  .bot-owner {
+    font-size: 8pt;
+    color: #64748b;
+  }
+
+  .bot-desc {
+    color: #334155;
+    line-height: 1.45;
+  }
+
+  .bot-hindi {
+    display: block;
+    font-size: 8pt;
+    color: #475569;
+    margin-top: 3px;
+    font-style: italic;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 9999px;
+    font-size: 7pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+
+  .badge-allow { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+  .badge-monitor { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+  .badge-block-opt { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+
+  /* Detailed Bot Card */
+  .bot-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    background: #ffffff;
+    page-break-inside: avoid;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  }
+
+  .bot-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .bot-card-title {
+    font-size: 10pt;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .bot-card-meta {
+    font-size: 8.5pt;
+    color: #64748b;
+    margin-bottom: 6px;
+  }
+
+  .bot-card-body {
+    font-size: 8.8pt;
+    color: #334155;
+    line-height: 1.45;
+  }
+
+  .bot-ua {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7.5pt;
+    color: #0369a1;
+    margin-top: 6px;
+    word-break: break-all;
+  }
+
+  /* Best Practices Box */
+  .callout-box {
+    background: #f8fafc;
+    border-left: 4px solid #4f46e5;
+    padding: 14px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 18px 0;
+    page-break-inside: avoid;
+  }
+
+  .callout-title {
+    font-weight: 700;
+    color: #1e1b4b;
+    font-size: 9.5pt;
+    margin-bottom: 4px;
+  }
+
+  .callout-text {
+    font-size: 8.5pt;
+    color: #475569;
+    line-height: 1.45;
+  }
+
+  .robots-code {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8pt;
+    line-height: 1.4;
+    margin: 8px 0;
+  }
+
+  .page-break {
+    page-break-before: always;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Header Card -->
+  <div class="header-card">
+    <div class="header-badge">Complete Bot & Crawler Directory</div>
+    <h1 class="header-title">Web Crawlers, AI Bots & SEO Directory</h1>
+    <p class="header-subtitle">
+      Detailed documentation of all search engines, LLM / AI agents, social media preview bots, and technical SEO scrapers tracked in the Next.js middleware.
+    </p>
+    <div class="doc-meta">
+      <span><strong>Document:</strong> Production Crawler Guide</span>
+      <span><strong>Coverage:</strong> 50+ Modern Bots</span>
+      <span><strong>Project:</strong> Next.js SEO & Traffic Analytics</span>
+      <span><strong>Status:</strong> Up to Date (2025/2026)</span>
+    </div>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-number">13+</div>
+      <div class="stat-label">Search Engine Bots</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">12+</div>
+      <div class="stat-label">AI & LLM Crawlers</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">12+</div>
+      <div class="stat-label">Social Preview Bots</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">8+</div>
+      <div class="stat-label">SEO Audit Bots</div>
+    </div>
+  </div>
+
+  <!-- SECTION 1: SEARCH ENGINES -->
+  <div class="section-heading">
+    <span class="section-tag tag-search">Category 1</span>
+    <span class="section-title-text">Major Global & Regional Search Engine Bots</span>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 22%;">Bot Token / Owner</th>
+        <th style="width: 50%;">Detailed Purpose & Function (Kaam Kya Karta Hai)</th>
+        <th style="width: 15%;">Impact on SEO</th>
+        <th style="width: 13%;">Recommendation</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <span class="bot-code">googlebot</span>
+          <div class="bot-owner">Google LLC</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Primary Web Crawler for Google Search.</strong> Renders JavaScript, indexes pages, evaluates mobile-friendliness, Core Web Vitals, and structured data.
+          <span class="bot-hindi">Yeh Google Search indexing ka main bot hai. Iske bina website Google par show nahi hogi.</span>
+        </td>
+        <td><strong>Highest</strong><br><small>Direct Google Ranking</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">google-extended</span>
+          <div class="bot-owner">Google LLC</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Google AI & Gemini Training Crawler.</strong> Collects web content to train Google's generative AI models (Gemini, Vertex AI). Does not directly affect standard search index.
+          <span class="bot-hindi">Google ke AI (Gemini) ko train karne ke liye site ka content padhta hai.</span>
+        </td>
+        <td><strong>Neutral</strong><br><small>AI Training Only</small></td>
+        <td><span class="badge badge-monitor">Allow / Track</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">mediapartners-google</span>
+          <div class="bot-owner">Google LLC (AdSense)</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Google AdSense & Display Ads Crawler.</strong> Analyzes on-page text to serve relevant contextual advertising.
+          <span class="bot-hindi">AdSense ads relevant dikhane ke liye page content scan karta hai.</span>
+        </td>
+        <td><strong>High (Ads)</strong><br><small>Ad Monetization</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">adsbot-google</span>
+          <div class="bot-owner">Google LLC (Google Ads)</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Google Ads Quality Score Validator.</strong> Crawls ad landing pages to verify content quality, user experience, and policy compliance.
+          <span class="bot-hindi">Google Ads ke landing pages ki quality check karta hai.</span>
+        </td>
+        <td><strong>High (PPC)</strong><br><small>Ad Quality Score</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">bingbot / msnbot</span>
+          <div class="bot-owner">Microsoft Corporation</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Microsoft Bing Search Engine Crawler.</strong> Powers Bing, Yahoo Search, DuckDuckGo web results, and Copilot web indexing.
+          <span class="bot-hindi">Bing search engine aur Microsoft Copilot ka main search crawler hai.</span>
+        </td>
+        <td><strong>Very High</strong><br><small>Bing & Copilot</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">bingpreview</span>
+          <div class="bot-owner">Microsoft Corporation</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Bing Search Result Snapshot & Preview.</strong> Generates thumbnail previews and visual cards shown inside Bing and Skype.
+          <span class="bot-hindi">Bing search results me page preview snapshot generate karta hai.</span>
+        </td>
+        <td><strong>Moderate</strong><br><small>Rich Snippets</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">applebot</span>
+          <div class="bot-owner">Apple Inc.</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Apple Search & Apple Intelligence Crawler.</strong> Indexes content for Siri suggestions, Safari Search, Spotlight on iOS/macOS, and Apple Intelligence.
+          <span class="bot-hindi">iPhone, Mac, Siri aur Apple Intelligence ke search suggestions ke liye crawl karta hai.</span>
+        </td>
+        <td><strong>High</strong><br><small>iOS / Apple Search</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">duckduckbot</span>
+          <div class="bot-owner">DuckDuckGo</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Privacy Search Engine Crawler.</strong> Collects site favicons and web data for DuckDuckGo direct answers and privacy-focused search.
+          <span class="bot-hindi">DuckDuckGo search engine ka web indexing bot hai.</span>
+        </td>
+        <td><strong>Moderate</strong><br><small>DuckDuckGo SEO</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">yandex</span>
+          <div class="bot-owner">Yandex</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Russian & Eastern European Search Engine.</strong> Dominant search provider across CIS regions. Very active and crawls JavaScript pages.
+          <span class="bot-hindi">Russia aur Eastern Europe ka number 1 search engine bot hai.</span>
+        </td>
+        <td><strong>High (Regional)</strong><br><small>CIS Traffic</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">baiduspider</span>
+          <div class="bot-owner">Baidu, Inc.</div>
+        </td>
+        <td class="bot-desc">
+          <strong>China's Leading Search Engine Crawler.</strong> Essential for ranking and indexing pages across Mainland China.
+          <span class="bot-hindi">China ka sabse bada search engine bot hai.</span>
+        </td>
+        <td><strong>High (China)</strong><br><small>Chinese Market</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">yeti</span>
+          <div class="bot-owner">Naver Corp.</div>
+        </td>
+        <td class="bot-desc">
+          <strong>South Korea's Premier Search Engine (Naver).</strong> Naver holds huge market share in South Korea; Yeti indexes content for Naver Search.
+          <span class="bot-hindi">South Korea ke Naver search engine ka primary crawler hai.</span>
+        </td>
+        <td><strong>High (Korea)</strong><br><small>Korean Traffic</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">sogou</span>
+          <div class="bot-owner">Tencent / Sogou</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Major Chinese Search Engine.</strong> Integrated deeply into WeChat and Chinese desktop browsers.
+          <span class="bot-hindi">China ka popular search engine jo WeChat me integrate hota hai.</span>
+        </td>
+        <td><strong>Moderate</strong><br><small>China SEO</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">seznam</span>
+          <div class="bot-owner">Seznam.cz</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Czech Republic Local Search Engine.</strong> Dominant independent search engine in Czech Republic.
+          <span class="bot-hindi">Czech Republic ka local search engine crawler.</span>
+        </td>
+        <td><strong>Regional</strong><br><small>Central Europe</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">slurp</span>
+          <div class="bot-owner">Yahoo! Inc.</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Yahoo! Search Crawler.</strong> Collects web content and partner syndication data for Yahoo network.
+          <span class="bot-hindi">Yahoo Search network ka legacy aur current web crawler.</span>
+        </td>
+        <td><strong>Moderate</strong><br><small>Yahoo Traffic</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">petalbot</span>
+          <div class="bot-owner">Huawei Technologies</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Huawei Mobile Search Engine (Petal Search).</strong> Default search service on Huawei Android devices globally without Google Services.
+          <span class="bot-hindi">Huawei mobile devices ke default Petal Search engine ka bot.</span>
+        </td>
+        <td><strong>Moderate</strong><br><small>Huawei Devices</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-break"></div>
+
+  <!-- SECTION 2: AI & LLM CRAWLERS -->
+  <div class="section-heading">
+    <span class="section-tag tag-ai">Category 2</span>
+    <span class="section-title-text">AI Search Engines & Large Language Model (LLM) Crawlers</span>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 22%;">Bot Token / Owner</th>
+        <th style="width: 50%;">Detailed Purpose & Function (Kaam Kya Karta Hai)</th>
+        <th style="width: 15%;">Impact on SEO</th>
+        <th style="width: 13%;">Recommendation</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <span class="bot-code">oai-searchbot</span>
+          <div class="bot-owner">OpenAI Inc.</div>
+        </td>
+        <td class="bot-desc">
+          <strong>OpenAI Search Engine (SearchGPT) Live Indexer.</strong> Indexes websites specifically to display links and citations in real-time ChatGPT search answers.
+          <span class="bot-hindi">SearchGPT me aapki website ke direct link aur citations lane ke liye sabse important bot hai!</span>
+        </td>
+        <td><strong>Crucial (AI SEO)</strong><br><small>SearchGPT Referrals</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">chatgpt-user</span>
+          <div class="bot-owner">OpenAI Inc.</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Real-Time ChatGPT Live Web Browsing.</strong> Triggered dynamically when a user in ChatGPT asks to read or summarize a URL.
+          <span class="bot-hindi">Jab koi user ChatGPT me aapka URL paste karta hai ya live search karta hai, tab yeh page read karta hai.</span>
+        </td>
+        <td><strong>Direct User Visit</strong><br><small>Real-time User Action</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">gptbot</span>
+          <div class="bot-owner">OpenAI Inc.</div>
+        </td>
+        <td class="bot-desc">
+          <strong>OpenAI Foundation Model Training Scraper.</strong> Collects large datasets to train upcoming GPT model weights. Respects robots.txt.
+          <span class="bot-hindi">OpenAI ke next GPT models ko train karne ke liye site ka data padhta hai.</span>
+        </td>
+        <td><strong>Brand Authority</strong><br><small>LLM Knowledge</small></td>
+        <td><span class="badge badge-monitor">Allow / Track</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">claude-web</span>
+          <div class="bot-owner">Anthropic PBC</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Anthropic Claude Real-Time Web Fetcher.</strong> Fetches live content when Claude users ask for web lookups and source citations.
+          <span class="bot-hindi">Claude AI jab live web browsing karke reference links deta hai tab yeh crawler aata hai.</span>
+        </td>
+        <td><strong>Direct User Visit</strong><br><small>Claude Citations</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">claudebot / anthropic-ai</span>
+          <div class="bot-owner">Anthropic PBC</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Anthropic LLM Dataset Harvester.</strong> Ingests website content for training Claude 3.5 / 4 model weights.
+          <span class="bot-hindi">Anthropic ke AI models ki background training ke liye data collect karta hai.</span>
+        </td>
+        <td><strong>Brand Visibility</strong><br><small>Claude Knowledge</small></td>
+        <td><span class="badge badge-monitor">Allow / Track</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">perplexity</span>
+          <div class="bot-owner">Perplexity AI</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Perplexity AI Live Search Crawler.</strong> Scrapes web pages to formulate referenced answers and citations in Perplexity Search.
+          <span class="bot-hindi">Perplexity AI search engine me direct traffic aur citations dene ke liye crawl karta hai.</span>
+        </td>
+        <td><strong>Very High</strong><br><small>Perplexity Citations</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">deepseek</span>
+          <div class="bot-owner">DeepSeek AI</div>
+        </td>
+        <td class="bot-desc">
+          <strong>DeepSeek LLM Crawler.</strong> Crawls technical documentation, code repositories, and high-value web articles for DeepSeek model training.
+          <span class="bot-hindi">DeepSeek ke AI reasoning models ke training dataset ke liye content collect karta hai.</span>
+        </td>
+        <td><strong>Moderate</strong><br><small>AI Search Presence</small></td>
+        <td><span class="badge badge-monitor">Allow / Track</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">bytespider</span>
+          <div class="bot-owner">ByteDance Ltd. (TikTok)</div>
+        </td>
+        <td class="bot-desc">
+          <strong>ByteDance AI & TikTok Search Crawler.</strong> Powers Doubao LLM and TikTok in-app search indexing. Known to crawl aggressively.
+          <span class="bot-hindi">TikTok aur ByteDance ke AI models ka crawler. Yeh kafi high frequency me crawl karta hai.</span>
+        </td>
+        <td><strong>Moderate</strong><br><small>Watch Bandwidth</small></td>
+        <td><span class="badge badge-monitor">Monitor Rate</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">amazonbot</span>
+          <div class="bot-owner">Amazon Technologies</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Amazon Alexa & Rufus Shopping AI Crawler.</strong> Gathers general web information to answer Alexa questions and Rufus shopping queries.
+          <span class="bot-hindi">Amazon Alexa voice assistant aur Amazon AI shopping assistant ke liye web scan karta hai.</span>
+        </td>
+        <td><strong>Moderate</strong><br><small>Voice Search SEO</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">cohere-ai</span>
+          <div class="bot-owner">Cohere Inc.</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Enterprise LLM & RAG Training Crawler.</strong> Builds datasets for enterprise natural language processing models.
+          <span class="bot-hindi">Enterprise AI aur corporate RAG search models ke liye web crawl karta hai.</span>
+        </td>
+        <td><strong>Low - Moderate</strong><br><small>Enterprise Search</small></td>
+        <td><span class="badge badge-monitor">Allow / Track</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">diffbot</span>
+          <div class="bot-owner">Diffbot Inc.</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Computer Vision & Knowledge Graph Extractor.</strong> Converts unstructured web pages into structured knowledge graphs used by Fortune 500 AI systems.
+          <span class="bot-hindi">Web pages se automatic product, author aur structured knowledge graph data extract karta hai.</span>
+        </td>
+        <td><strong>High (Knowledge)</strong><br><small>Knowledge Graphs</small></td>
+        <td><span class="badge badge-monitor">Allow / Track</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">ccbot</span>
+          <div class="bot-owner">Common Crawl Foundation</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Open Web Crawl Archive.</strong> Provides free open-source crawl datasets used by Meta (Llama), Mistral, and academic AI labs worldwide.
+          <span class="bot-hindi">Duniya ke lagbhag saare open-source AI models (Llama, Mistral) Common Crawl dataset se hi train hote hain.</span>
+        </td>
+        <td><strong>High (Open AI)</strong><br><small>Universal Training</small></td>
+        <td><span class="badge badge-monitor">Allow / Track</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">youbot</span>
+          <div class="bot-owner">You.com</div>
+        </td>
+        <td class="bot-desc">
+          <strong>You.com AI Search Engine Crawler.</strong> Indexes websites for real-time generative search and multi-modal AI answers.
+          <span class="bot-hindi">You.com AI search engine ka primary web indexing bot.</span>
+        </td>
+        <td><strong>Moderate</strong><br><small>AI Search SEO</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-break"></div>
+
+  <!-- SECTION 3: SOCIAL MEDIA LINK PREVIEW BOTS -->
+  <div class="section-heading">
+    <span class="section-tag tag-social">Category 3</span>
+    <span class="section-title-text">Social Media & Messaging App Link Preview Bots</span>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 22%;">Bot Token / Owner</th>
+        <th style="width: 50%;">Detailed Purpose & Function (Kaam Kya Karta Hai)</th>
+        <th style="width: 15%;">Impact on UX</th>
+        <th style="width: 13%;">Recommendation</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <span class="bot-code">facebookexternalhit</span>
+          <div class="bot-owner">Meta Platforms (Facebook)</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Facebook & Instagram Link Share Preview.</strong> Scrapes Open Graph tags (<span class="bot-code">&lt;meta property="og:..."&gt;</span>) whenever a link is shared in Facebook, Messenger, or Instagram.
+          <span class="bot-hindi">Facebook ya Instagram par link share karne par image, title aur summary dikhane ke liye aati hai.</span>
+        </td>
+        <td><strong>Critical</strong><br><small>Social Click-Through</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">meta-externalagent</span>
+          <div class="bot-owner">Meta Platforms</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Meta AI Web Browser & Trainer.</strong> Crawls web resources to power Meta AI chat assistant inside WhatsApp, Instagram, and Ray-Ban smart glasses.
+          <span class="bot-hindi">Meta AI assistant (WhatsApp/Instagram me) ke live search aur AI answers ke liye crawl karta hai.</span>
+        </td>
+        <td><strong>High</strong><br><small>Meta AI Answers</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">twitterbot</span>
+          <div class="bot-owner">X Corp. (Twitter)</div>
+        </td>
+        <td class="bot-desc">
+          <strong>X / Twitter Card Generator.</strong> Reads <span class="bot-code">twitter:card</span> and Open Graph tags to create rich card previews on X timelines.
+          <span class="bot-hindi">Twitter par tweet post hone par rich card (image + title) generate karta hai.</span>
+        </td>
+        <td><strong>Critical</strong><br><small>X Card Display</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">linkedinbot</span>
+          <div class="bot-owner">LinkedIn (Microsoft)</div>
+        </td>
+        <td class="bot-desc">
+          <strong>LinkedIn Feed Link Preview Generator.</strong> Parses Open Graph metadata to render post preview thumbnails and snippet text.
+          <span class="bot-hindi">LinkedIn post me shared link ka rich card preview show karne ke liye aata hai.</span>
+        </td>
+        <td><strong>Critical (B2B)</strong><br><small>B2B Engagement</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">whatsapp</span>
+          <div class="bot-owner">WhatsApp LLC (Meta)</div>
+        </td>
+        <td class="bot-desc">
+          <strong>WhatsApp Chat Link Preview.</strong> Fetches OG image and title to display thumbnail preview card directly inside WhatsApp chats.
+          <span class="bot-hindi">WhatsApp chat me kisi ko link bhejne par automatic preview box banane aata hai.</span>
+        </td>
+        <td><strong>Crucial</strong><br><small>Viral Sharing</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">telegrambot</span>
+          <div class="bot-owner">Telegram FZ-LLC</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Telegram Rich Link & Instant View.</strong> Generates chat message previews and prepares Telegram Instant View layouts.
+          <span class="bot-hindi">Telegram channel ya chat me shared link ka fast preview render karta hai.</span>
+        </td>
+        <td><strong>High</strong><br><small>Chat Engagement</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">slackbot</span>
+          <div class="bot-owner">Slack Technologies (Salesforce)</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Slack Unfurl Service.</strong> Reads metadata to unfurl link previews and document summaries in Slack workspaces.
+          <span class="bot-hindi">Slack channel me link paste hone par preview aur summary dikhata hai.</span>
+        </td>
+        <td><strong>High</strong><br><small>Internal Sharing</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">discordbot</span>
+          <div class="bot-owner">Discord Inc.</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Discord Rich Embed Generator.</strong> Renders interactive link preview embeds in Discord server channels.
+          <span class="bot-hindi">Discord server me link ka interactive embed card show karta hai.</span>
+        </td>
+        <td><strong>High</strong><br><small>Community Sharing</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">pinterest</span>
+          <div class="bot-owner">Pinterest Inc.</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Pinterest Rich Pin Scraper.</strong> Extracts high-resolution imagery and product pricing schema for Pinterest boards.
+          <span class="bot-hindi">Pinterest par pin save karne par product details aur image fetch karta hai.</span>
+        </td>
+        <td><strong>High (Visual)</strong><br><small>Image Discovery</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">redditbot</span>
+          <div class="bot-owner">Reddit Inc.</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Reddit Submission Preview Bot.</strong> Scrapes thumbnails and open graph descriptions for link posts submitted to subreddits.
+          <span class="bot-hindi">Reddit post submission me thumbnail aur summary attach karta hai.</span>
+        </td>
+        <td><strong>High</strong><br><small>Reddit Referrals</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">skypeuripreview</span>
+          <div class="bot-owner">Microsoft Skype</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Skype Link Preview Engine.</strong> Extracts title and thumbnail for messages sent in Skype chats.
+          <span class="bot-hindi">Skype message me link ka preview fetch karta hai.</span>
+        </td>
+        <td><strong>Moderate</strong><br><small>Direct Chat</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">mastodon</span>
+          <div class="bot-owner">Mastodon / Fediverse</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Fediverse Preview Fetcher.</strong> Generates open-graph preview cards across decentralized Mastodon instances.
+          <span class="bot-hindi">Decentralized social networks (Fediverse/Mastodon) par card banata hai.</span>
+        </td>
+        <td><strong>Moderate</strong><br><small>Niche Social</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-break"></div>
+
+  <!-- SECTION 4: SEO AUDIT & MONITORING BOTS -->
+  <div class="section-heading">
+    <span class="section-tag tag-seo">Category 4</span>
+    <span class="section-title-text">SEO Intelligence Tools & Infrastructure Monitoring Bots</span>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 22%;">Bot Token / Owner</th>
+        <th style="width: 50%;">Detailed Purpose & Function (Kaam Kya Karta Hai)</th>
+        <th style="width: 15%;">Impact on SEO</th>
+        <th style="width: 13%;">Recommendation</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <span class="bot-code">ahrefs</span>
+          <div class="bot-owner">Ahrefs Pte. Ltd.</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Ahrefs Backlink & Keyword Analysis Bot.</strong> Crawls the web 24/7 to discover new backlinks, anchor text changes, broken links, and keyword rankings.
+          <span class="bot-hindi">Ahrefs tool me aapki backlinks, rankings aur SEO audit data populate karta hai.</span>
+        </td>
+        <td><strong>High (Audit)</strong><br><small>Competitor & Backlinks</small></td>
+        <td><span class="badge badge-allow">Allow / Track</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">semrush</span>
+          <div class="bot-owner">Semrush Inc.</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Semrush Site Audit & Backlink Crawler.</strong> Checks on-page SEO issues, XML sitemaps, structured data errors, and competitive intelligence.
+          <span class="bot-hindi">SEMrush tool me SEO errors, technical health aur backlink audit report banata hai.</span>
+        </td>
+        <td><strong>High (Audit)</strong><br><small>Technical SEO Score</small></td>
+        <td><span class="badge badge-allow">Allow / Track</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">dotbot / rogerbot</span>
+          <div class="bot-owner">Moz, Inc.</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Moz Domain Authority (DA) & Link Indexer.</strong> Powers the Moz Link Explorer and recalculates Domain Authority and Page Authority scores.
+          <span class="bot-hindi">Moz tool ka crawler jo aapki website ka Domain Authority (DA) score calculate karta hai.</span>
+        </td>
+        <td><strong>Moderate</strong><br><small>DA / PA Calculation</small></td>
+        <td><span class="badge badge-allow">Allow / Track</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">screaming frog</span>
+          <div class="bot-owner">Screaming Frog Ltd.</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Desktop Technical SEO Spider.</strong> Used by SEO professionals to audit redirect chains, broken links (404), missing canonicals, and duplicate meta tags.
+          <span class="bot-hindi">SEO agency aur developers technical audit karne ke liye is tool se crawl karte hain.</span>
+        </td>
+        <td><strong>Diagnostic</strong><br><small>Manual Auditing</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">sitebulb</span>
+          <div class="bot-owner">Sitebulb Ltd.</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Enterprise Website Architecture & Crawl Visualizer.</strong> Audits internal link graph, JavaScript rendering, and crawl depth.
+          <span class="bot-hindi">Website ke internal linking structure aur rendering issues ko scan karta hai.</span>
+        </td>
+        <td><strong>Diagnostic</strong><br><small>Architecture Audit</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">uptimerobot</span>
+          <div class="bot-owner">UptimeRobot</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Website Uptime & Health Monitor.</strong> Pings the site every 1-5 minutes to verify HTTP 200 OK status and alert on downtime.
+          <span class="bot-hindi">Website live hai ya down, har 5 minute me check karta hai.</span>
+        </td>
+        <td><strong>Reliability</strong><br><small>Downtime Alerts</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">pingdom</span>
+          <div class="bot-owner">SolarWinds (Pingdom)</div>
+        </td>
+        <td class="bot-desc">
+          <strong>Page Speed & Availability Monitoring.</strong> Measures page load latency, TTFB, and DNS response times across global regions.
+          <span class="bot-hindi">Website loading speed aur server response time measure karta hai.</span>
+        </td>
+        <td><strong>Performance</strong><br><small>Speed Auditing</small></td>
+        <td><span class="badge badge-allow">Always Allow</span></td>
+      </tr>
+      <tr>
+        <td>
+          <span class="bot-code">crawler / spider</span>
+          <div class="bot-owner">Generic Automated Agents</div>
+        </td>
+        <td class="bot-desc">
+          <strong>General Web Scrapers & Automated Bots.</strong> Catch-all keyword regex pattern to identify any automated agent identifying itself as a crawler.
+          <span class="bot-hindi">Kisi bhi unidentified crawler ya scraper ko catch karne ke liye generic keyword.</span>
+        </td>
+        <td><strong>Various</strong><br><small>Traffic Analytics</small></td>
+        <td><span class="badge badge-monitor">Log & Inspect</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- SECTION 5: ARCHITECTURE & BEST PRACTICES -->
+  <div class="section-heading">
+    <span class="section-tag tag-misc">Best Practices</span>
+    <span class="section-title-text">How Middleware Tracking & Robots.txt Work Together</span>
+  </div>
+
+  <div class="callout-box">
+    <div class="callout-title">1. Real-time Bot Traffic Intelligence (Next.js Middleware)</div>
+    <div class="callout-text">
+      Next.js middleware runs on the <strong>Edge before page rendering</strong>. When any bot matches the regex:
+      <br>• It avoids static bundles (<span class="bot-code">/_next/</span>, <span class="bot-code">/api/</span>).
+      <br>• It extracts the true client IP (<span class="bot-code">x-forwarded-for</span>, <span class="bot-code">cf-connecting-ip</span>).
+      <br>• It sends an asynchronous tracking beacon to <span class="bot-code">/api/track</span> without slowing down the bot's response time (<span class="bot-code">fetch(...).catch(() =&gt; {})</span>).
+      <br><strong>Fayda:</strong> Aapko pata chalta hai ki Googlebot ya OpenAI Searchbot kab aur kaun sa page crawl kar raha hai!
+    </div>
+  </div>
+
+  <div class="callout-box">
+    <div class="callout-title">2. Recommended robots.txt Configuration</div>
+    <div class="callout-text">
+      To ensure search engines and AI search bots index your website smoothly while keeping bad scrapers away:
+    </div>
+    <div class="robots-code">
+# Allow all search engines and AI live search
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+
+# Explicitly welcome modern AI search assistants
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+# XML Sitemaps
+Sitemap: https://yourdomain.com/sitemap.xml
+    </div>
+  </div>
+
+</body>
+</html>

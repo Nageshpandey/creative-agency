@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
+// Comprehensive list of Search Engines, AI Crawlers, Social Previews, and SEO Bots
 const BOT_REGEX =
-  /googlebot|bingbot|yandex|baiduspider|duckduckbot|slurp|twitterbot|facebookexternalhit|meta-externalagent|linkedinbot|whatsapp|telegrambot|slackbot|discordbot|applebot|ahrefs|semrush|petalbot|bytespider|gptbot|claudebot|perplexity|crawler|spider/i;
+  /googlebot|google-extended|mediapartners-google|adsbot-google|bingbot|bingpreview|msnbot|yandex|baiduspider|duckduckbot|slurp|yeti|sogou|seznam|petalbot|applebot|twitterbot|facebookexternalhit|facebookbot|meta-externalagent|linkedinbot|whatsapp|telegrambot|slackbot|discordbot|pinterest|redditbot|skypeuripreview|mastodon|ahrefs|semrush|dotbot|rogerbot|screaming frog|sitebulb|uptimerobot|pingdom|gptbot|chatgpt-user|oai-searchbot|claudebot|claude-web|anthropic-ai|perplexity|bytespider|amazonbot|cohere-ai|diffbot|ccbot|deepseek|youbot|crawler|spider/i;
+
 
 export async function middleware(req: NextRequest) {
   const ua = req.headers.get('user-agent') || '';

@@ -26,6 +26,7 @@ import {
   TableHead,
   TableRow,
   TablePagination,
+  Pagination,
   InputAdornment,
   CircularProgress,
   Tooltip,
@@ -200,6 +201,74 @@ const formatDuration = (seconds?: number) => {
     text: `${hrs}h ${remMin}m`,
     isShort: false,
     full: `${hrs} hr ${remMin}m`,
+  };
+};
+
+const isAiBot = (name: string = '') =>
+  /gpt|chatgpt|openai|claude|anthropic|perplexity|deepseek|bytespider|amazonbot|cohere|diffbot|ccbot|gemini|google-extended|youbot/i.test(name);
+
+const isSearchBot = (name: string = '') =>
+  /googlebot|google inspection|bingbot|msnbot|bingpreview|yandex|baidu|duckduck|slurp|yahoo|applebot|petalbot|yeti|seznam|sogou/i.test(name);
+
+const isSeoBot = (name: string = '') =>
+  /ahrefs|semrush|moz|dotbot|rogerbot|screaming frog|sitebulb|uptimerobot|pingdom/i.test(name);
+
+const isSocialBot = (name: string = '') =>
+  /facebook|meta|twitter|linkedin|whatsapp|telegram|slack|discord|pinterest|reddit|skype|mastodon/i.test(name);
+
+const getBotCategoryMeta = (botName: string = '') => {
+  if (isAiBot(botName)) {
+    return {
+      type: 'ai',
+      label: 'AI Crawler',
+      pillColor: '#C084FC',
+      pillBg: 'rgba(192, 132, 252, 0.15)',
+      borderColor: 'rgba(192, 132, 252, 0.45)',
+      icon: '🧠',
+      tooltip: 'AI & Large Language Model Search Crawler (e.g. SearchGPT, Claude, Perplexity)',
+    };
+  }
+  if (isSearchBot(botName)) {
+    return {
+      type: 'search',
+      label: 'Search Engine',
+      pillColor: '#60A5FA',
+      pillBg: 'rgba(96, 165, 250, 0.15)',
+      borderColor: 'rgba(96, 165, 250, 0.45)',
+      icon: '🔍',
+      tooltip: 'Major Search Engine Crawler (e.g. Google, Bing, Yandex, Apple)',
+    };
+  }
+  if (isSeoBot(botName)) {
+    return {
+      type: 'seo',
+      label: 'SEO Audit',
+      pillColor: '#F59E0B',
+      pillBg: 'rgba(245, 158, 11, 0.15)',
+      borderColor: 'rgba(245, 158, 11, 0.45)',
+      icon: '📊',
+      tooltip: 'SEO Tool & Technical Auditor (e.g. SEMrush, Ahrefs, Moz)',
+    };
+  }
+  if (isSocialBot(botName)) {
+    return {
+      type: 'social',
+      label: 'Social Preview',
+      pillColor: '#34D399',
+      pillBg: 'rgba(52, 211, 153, 0.15)',
+      borderColor: 'rgba(52, 211, 153, 0.45)',
+      icon: '💬',
+      tooltip: 'Social Media & Chat Link Preview Generator (e.g. WhatsApp, Facebook, X)',
+    };
+  }
+  return {
+    type: 'bot',
+    label: 'Web Crawler',
+    pillColor: '#F472B6',
+    pillBg: 'rgba(244, 114, 182, 0.15)',
+    borderColor: 'rgba(244, 114, 182, 0.45)',
+    icon: '🤖',
+    tooltip: 'Automated Web Scraper or Crawler Bot',
   };
 };
 
@@ -435,6 +504,7 @@ export default function AdminDashboardPage() {
   const [visitorCustomEnd, setVisitorCustomEnd] = useState<string>('');
   const [visitorCountryFilter, setVisitorCountryFilter] = useState<string>('all');
   const [visitorDeviceFilter, setVisitorDeviceFilter] = useState<string>('all');
+  const [visitorBotFilter, setVisitorBotFilter] = useState<string>('all');
   const [visitorPageFilter, setVisitorPageFilter] = useState<string>('all');
   const [visitorUniqueOnly, setVisitorUniqueOnly] = useState<boolean>(false);
   const [visitorPage, setVisitorPage] = useState<number>(0);
@@ -463,6 +533,52 @@ export default function AdminDashboardPage() {
       map[key].count++;
     });
     return Object.values(map).sort((a, b) => b.count - a.count);
+  }, [visitorStats?.recentVisitors]);
+
+  // Dynamic Bot Metrics and distinct Bot list for filtering
+  const botMetrics = useMemo(() => {
+    const list = visitorStats?.recentVisitors || [];
+    let humansCount = 0;
+    let totalBotsCount = 0;
+    let aiBotsCount = 0;
+    let searchBotsCount = 0;
+    let seoBotsCount = 0;
+    let socialBotsCount = 0;
+    const botMap: Record<string, number> = {};
+
+    list.forEach((v) => {
+      if (v.deviceType === 'Bot') {
+        totalBotsCount++;
+        const name = v.browser || 'Unknown Bot';
+        botMap[name] = (botMap[name] || 0) + 1;
+
+        if (isAiBot(name)) {
+          aiBotsCount++;
+        } else if (isSearchBot(name)) {
+          searchBotsCount++;
+        } else if (isSeoBot(name)) {
+          seoBotsCount++;
+        } else if (isSocialBot(name)) {
+          socialBotsCount++;
+        }
+      } else {
+        humansCount++;
+      }
+    });
+
+    const availableBots = Object.entries(botMap)
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count);
+
+    return {
+      humansCount,
+      totalBotsCount,
+      aiBotsCount,
+      searchBotsCount,
+      seoBotsCount,
+      socialBotsCount,
+      availableBots,
+    };
   }, [visitorStats?.recentVisitors]);
 
   // Filtered visitor logs based on Date Range, Country, Device, Route, and Search
@@ -508,6 +624,26 @@ export default function AdminDashboardPage() {
       // 3. Device Filter
       if (visitorDeviceFilter !== 'all') {
         if (v.deviceType?.toLowerCase() !== visitorDeviceFilter.toLowerCase()) return false;
+      }
+
+      // 3.1 Bot & Traffic Type Filter
+      if (visitorBotFilter !== 'all') {
+        if (visitorBotFilter === 'human_only') {
+          if (v.deviceType === 'Bot') return false;
+        } else if (visitorBotFilter === 'all_bots') {
+          if (v.deviceType !== 'Bot') return false;
+        } else if (visitorBotFilter === 'ai_bots') {
+          if (v.deviceType !== 'Bot' || !isAiBot(v.browser || '')) return false;
+        } else if (visitorBotFilter === 'search_bots') {
+          if (v.deviceType !== 'Bot' || !isSearchBot(v.browser || '')) return false;
+        } else if (visitorBotFilter === 'seo_bots') {
+          if (v.deviceType !== 'Bot' || !isSeoBot(v.browser || '')) return false;
+        } else if (visitorBotFilter === 'social_bots') {
+          if (v.deviceType !== 'Bot' || !isSocialBot(v.browser || '')) return false;
+        } else {
+          // Specific bot name match
+          if (v.deviceType !== 'Bot' || !(v.browser || '').toLowerCase().includes(visitorBotFilter.toLowerCase())) return false;
+        }
       }
 
       // 4. Page Visited Filter
@@ -562,6 +698,7 @@ export default function AdminDashboardPage() {
     visitorCustomEnd,
     visitorCountryFilter,
     visitorDeviceFilter,
+    visitorBotFilter,
     visitorPageFilter,
     visitorSearch,
     visitorUniqueOnly,
@@ -582,6 +719,7 @@ export default function AdminDashboardPage() {
     visitorCustomEnd,
     visitorCountryFilter,
     visitorDeviceFilter,
+    visitorBotFilter,
     visitorPageFilter,
     visitorSearch,
     visitorUniqueOnly,
@@ -650,6 +788,7 @@ export default function AdminDashboardPage() {
     visitorDatePreset !== 'all' ||
     visitorCountryFilter !== 'all' ||
     visitorDeviceFilter !== 'all' ||
+    visitorBotFilter !== 'all' ||
     visitorPageFilter !== 'all' ||
     visitorUniqueOnly ||
     Boolean(visitorSearch.trim()) ||
@@ -662,6 +801,7 @@ export default function AdminDashboardPage() {
     setVisitorCustomEnd('');
     setVisitorCountryFilter('all');
     setVisitorDeviceFilter('all');
+    setVisitorBotFilter('all');
     setVisitorPageFilter('all');
     setVisitorSearch('');
     setVisitorUniqueOnly(false);
@@ -2625,7 +2765,7 @@ export default function AdminDashboardPage() {
               {/* Row 2: Column Dropdowns & Search Filter */}
               <Grid container spacing={2}>
                 {/* Country Filter */}
-                <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+                <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
                   <TextField
                     select
                     fullWidth
@@ -2661,8 +2801,67 @@ export default function AdminDashboardPage() {
                   </TextField>
                 </Grid>
 
+                {/* Bot & Crawler Filter */}
+                <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
+                  <TextField
+                    select
+                    fullWidth
+                    size="small"
+                    label="Filter by Bot Type"
+                    value={visitorBotFilter}
+                    onChange={(e) => {
+                      setVisitorBotFilter(e.target.value);
+                      setVisitorPage(0);
+                    }}
+                    sx={{
+                      '& .MuiInputLabel-root': { color: '#F0C020 !important', fontWeight: 800 },
+                      '& .MuiOutlinedInput-root': {
+                        backgroundColor: '#1E232F !important',
+                        color: '#ffffff !important',
+                        borderRadius: 0,
+                        '& fieldset': { borderColor: '#30363D !important' },
+                        '&:hover fieldset': { borderColor: '#F0C020 !important' },
+                      },
+                      '& .MuiSelect-select': { color: '#ffffff !important', fontWeight: 700, fontSize: '0.85rem' },
+                      '& .MuiSelect-icon': { color: '#F0C020 !important' },
+                    }}
+                  >
+                    <MenuItem value="all" sx={{ color: '#121212', fontWeight: 800 }}>
+                      🌐 All Traffic ({visitorStats?.recentVisitors?.length ?? 0})
+                    </MenuItem>
+                    <MenuItem value="human_only" sx={{ color: '#121212', fontWeight: 700 }}>
+                      👤 Real Visitors Only ({botMetrics.humansCount})
+                    </MenuItem>
+                    <MenuItem value="all_bots" sx={{ color: '#121212', fontWeight: 700 }}>
+                      🤖 All Bots Combined ({botMetrics.totalBotsCount})
+                    </MenuItem>
+                    <MenuItem value="ai_bots" sx={{ color: '#121212', fontWeight: 700 }}>
+                      🧠 AI & LLM Crawlers ({botMetrics.aiBotsCount})
+                    </MenuItem>
+                    <MenuItem value="search_bots" sx={{ color: '#121212', fontWeight: 700 }}>
+                      🔍 Search Engines ({botMetrics.searchBotsCount})
+                    </MenuItem>
+                    <MenuItem value="seo_bots" sx={{ color: '#121212', fontWeight: 700 }}>
+                      📊 SEO & Audit Tools ({botMetrics.seoBotsCount})
+                    </MenuItem>
+                    <MenuItem value="social_bots" sx={{ color: '#121212', fontWeight: 700 }}>
+                      💬 Social & Chat Previews ({botMetrics.socialBotsCount})
+                    </MenuItem>
+                    {botMetrics.availableBots.length > 0 && (
+                      <MenuItem disabled sx={{ color: '#888888', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase' }}>
+                        ── Specific Detected Bots ──
+                      </MenuItem>
+                    )}
+                    {botMetrics.availableBots.map((b) => (
+                      <MenuItem key={b.name} value={b.name} sx={{ color: '#121212', fontWeight: 700 }}>
+                        🤖 {b.name} ({b.count})
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                </Grid>
+
                 {/* Device Filter */}
-                <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+                <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
                   <TextField
                     select
                     fullWidth
@@ -2702,7 +2901,7 @@ export default function AdminDashboardPage() {
                 </Grid>
 
                 {/* Page Visited Filter */}
-                <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+                <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
                   <TextField
                     select
                     fullWidth
@@ -2745,7 +2944,7 @@ export default function AdminDashboardPage() {
                 </Grid>
 
                 {/* Search Input */}
-                <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+                <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
                   <TextField
                     fullWidth
                     size="small"
@@ -3107,15 +3306,93 @@ export default function AdminDashboardPage() {
               </Grid>
             </Grid>
 
+            {/* Quick Segment Filter Chips for Instant One-Click Filtering */}
+            <Box sx={{ mb: 2.5, display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+              <Typography
+                variant="caption"
+                sx={{
+                  color: '#F0C020',
+                  fontWeight: 900,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.08em',
+                  mr: 0.5,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 0.6,
+                }}
+              >
+                <SmartToyIcon sx={{ fontSize: 16 }} /> QUICK BOT & TRAFFIC FILTER:
+              </Typography>
+              {[
+                { id: 'all', label: 'All Traffic', count: visitorStats?.recentVisitors?.length ?? 0, icon: '🌐', color: '#F0C020' },
+                { id: 'human_only', label: 'Real Visitors', count: botMetrics.humansCount, icon: '👤', color: '#00E676' },
+                { id: 'all_bots', label: 'All Bots', count: botMetrics.totalBotsCount, icon: '🤖', color: '#F472B6' },
+                { id: 'ai_bots', label: 'AI Crawlers', count: botMetrics.aiBotsCount, icon: '🧠', color: '#C084FC' },
+                { id: 'search_bots', label: 'Search Engines', count: botMetrics.searchBotsCount, icon: '🔍', color: '#60A5FA' },
+                { id: 'seo_bots', label: 'SEO Audits', count: botMetrics.seoBotsCount, icon: '📊', color: '#F59E0B' },
+                { id: 'social_bots', label: 'Social Previews', count: botMetrics.socialBotsCount, icon: '💬', color: '#34D399' },
+              ].map((chip) => {
+                const isActive = visitorBotFilter === chip.id;
+                return (
+                  <Chip
+                    key={chip.id}
+                    onClick={() => {
+                      setVisitorBotFilter(chip.id);
+                      setVisitorPage(0);
+                    }}
+                    label={
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
+                        <span>{chip.icon}</span>
+                        <span>{chip.label}</span>
+                        <Box
+                          component="span"
+                          sx={{
+                            px: 0.8,
+                            py: 0.1,
+                            borderRadius: '10px',
+                            fontSize: '0.72rem',
+                            fontWeight: 900,
+                            backgroundColor: isActive ? 'rgba(0,0,0,0.35)' : 'rgba(255,255,255,0.08)',
+                            color: isActive ? '#121212' : '#ffffff',
+                          }}
+                        >
+                          {chip.count}
+                        </Box>
+                      </Box>
+                    }
+                    sx={{
+                      cursor: 'pointer',
+                      fontWeight: 800,
+                      fontSize: '0.78rem',
+                      height: 32,
+                      borderRadius: '4px',
+                      backgroundColor: isActive ? chip.color : '#161B22',
+                      color: isActive ? '#121212' : '#C9D1D9',
+                      border: '1px solid',
+                      borderColor: isActive ? chip.color : '#30363D',
+                      boxShadow: isActive ? `0 0 12px ${chip.color}55` : 'none',
+                      transition: 'all 0.18s ease',
+                      '&:hover': {
+                        backgroundColor: isActive ? chip.color : '#21262D',
+                        borderColor: chip.color,
+                        color: isActive ? '#121212' : '#ffffff',
+                        transform: 'translateY(-1px)',
+                      },
+                    }}
+                  />
+                );
+              })}
+            </Box>
+
             {/* LIVE VISITOR LOGS TABLE */}
             <TableContainer
               component={Paper}
               elevation={0}
               sx={{
-                backgroundColor: '#1E1E1E',
-                border: '3px solid #333333',
-                borderRadius: 0,
-                boxShadow: '8px 8px 0px #121212',
+                backgroundColor: '#0D1117',
+                border: '1px solid #30363D',
+                borderRadius: '6px',
+                boxShadow: '0 12px 32px rgba(0,0,0,0.4)',
                 overflowX: 'auto',
                 mb: 4,
               }}
@@ -3134,8 +3411,8 @@ export default function AdminDashboardPage() {
                   </Typography>
                   <Typography variant="body2" sx={{ color: '#888888', mb: 3 }}>
                     {isAnyVisitorFilterActive
-                      ? 'Try selecting a different date range, country, or clearing your search criteria.'
-                      : 'Every time a user visits www.codeminerals.com from anywhere in the world, their IP, country, city, and device will appear here instantly.'}
+                      ? 'Try selecting a different bot filter, date range, country, or clearing your search criteria.'
+                      : 'Every time a user or crawler visits www.codeminerals.com, their details will appear here instantly.'}
                   </Typography>
                   {isAnyVisitorFilterActive ? (
                     <Button
@@ -3159,16 +3436,16 @@ export default function AdminDashboardPage() {
                 </Box>
               ) : (
                 <>
-                  <Table sx={{ minWidth: 1150 }}>
-                  <TableHead sx={{ backgroundColor: '#0D1117', borderBottom: '3px solid #F0C020' }}>
+                  <Table sx={{ minWidth: 1200 }}>
+                  <TableHead sx={{ backgroundColor: '#161B22', borderBottom: '2px solid #F0C020' }}>
                     <TableRow>
-                      <TableCell sx={{ color: '#F0C020', fontWeight: 900, py: 2, fontSize: '0.8rem', letterSpacing: '0.05em' }}>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900, py: 2, fontSize: '0.8rem', letterSpacing: '0.06em' }}>
                         VISITOR IP & ISP
                       </TableCell>
-                      <TableCell sx={{ color: '#F0C020', fontWeight: 900, py: 2, fontSize: '0.8rem', letterSpacing: '0.05em' }}>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900, py: 2, fontSize: '0.8rem', letterSpacing: '0.06em' }}>
                         LOCATION & COUNTRY
                       </TableCell>
-                      <TableCell sx={{ color: '#F0C020', fontWeight: 900, py: 2, fontSize: '0.8rem', letterSpacing: '0.05em' }}>
+                      <TableCell sx={{ color: '#F0C020', fontWeight: 900, py: 2, fontSize: '0.8rem', letterSpacing: '0.06em' }}>
                         PAGE VISITED
                       </TableCell>
                       <TableCell sx={{ color: '#F0C020', fontWeight: 900, py: 2, fontSize: '0.8rem', letterSpacing: '0.05em' }}>
@@ -3515,73 +3792,142 @@ export default function AdminDashboardPage() {
                               </Box>
                             </TableCell>
 
-                            {/* Device & Browser Column */}
+                            {/* Device & Browser / Crawler Column */}
                             <TableCell sx={{ py: 2, verticalAlign: 'middle' }}>
-                              <Box>
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 0.4 }}>
-                                  <Chip
-                                    icon={
-                                      log.deviceType === 'Mobile' ? (
-                                        <SmartphoneIcon sx={{ fontSize: '13px !important', color: '#93C5FD !important' }} />
-                                      ) : log.deviceType === 'Tablet' ? (
-                                        <TabletIcon sx={{ fontSize: '13px !important', color: '#C084FC !important' }} />
-                                      ) : log.deviceType === 'Bot' ? (
-                                        <SmartToyIcon sx={{ fontSize: '13px !important', color: '#F472B6 !important' }} />
-                                      ) : (
-                                        <ComputerIcon sx={{ fontSize: '13px !important', color: '#FDE047 !important' }} />
-                                      )
-                                    }
-                                    label={log.deviceType}
-                                    size="small"
-                                    sx={{
-                                      backgroundColor:
-                                        log.deviceType === 'Mobile'
-                                          ? 'rgba(37, 99, 235, 0.25)'
-                                          : log.deviceType === 'Tablet'
-                                          ? 'rgba(124, 58, 237, 0.25)'
-                                          : log.deviceType === 'Bot'
-                                          ? 'rgba(236, 72, 153, 0.25)'
-                                          : 'rgba(240, 192, 32, 0.15)',
-                                      color: '#ffffff',
-                                      fontWeight: 800,
-                                      fontSize: '0.68rem',
-                                      height: 22,
-                                      border: '1px solid',
-                                      borderColor:
-                                        log.deviceType === 'Mobile'
-                                          ? '#3B82F6'
-                                          : log.deviceType === 'Tablet'
-                                          ? '#8B5CF6'
-                                          : log.deviceType === 'Bot'
-                                          ? '#EC4899'
-                                          : '#EAB308',
-                                    }}
-                                  />
-                                  <Typography variant="caption" sx={{ color: '#ffffff', fontWeight: 800, fontSize: '0.8rem' }}>
-                                    {log.browser}
+                              {log.deviceType === 'Bot' ? (
+                                (() => {
+                                  const botInfo = getBotCategoryMeta(log.browser);
+                                  return (
+                                    <Box>
+                                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 0.5, flexWrap: 'wrap' }}>
+                                        <Tooltip title={botInfo.tooltip} arrow>
+                                          <Chip
+                                            label={
+                                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                                <span>{botInfo.icon}</span>
+                                                <span>{botInfo.label}</span>
+                                              </Box>
+                                            }
+                                            size="small"
+                                            sx={{
+                                              backgroundColor: botInfo.pillBg,
+                                              color: botInfo.pillColor,
+                                              fontWeight: 900,
+                                              fontSize: '0.68rem',
+                                              height: 22,
+                                              border: `1px solid ${botInfo.borderColor}`,
+                                              borderRadius: '4px',
+                                            }}
+                                          />
+                                        </Tooltip>
+                                        <Typography
+                                          variant="body2"
+                                          sx={{
+                                            color: '#ffffff',
+                                            fontWeight: 800,
+                                            fontSize: '0.86rem',
+                                            letterSpacing: '0.01em',
+                                          }}
+                                        >
+                                          {log.browser}
+                                        </Typography>
+                                      </Box>
+                                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                                        <Typography
+                                          variant="caption"
+                                          sx={{
+                                            color: botInfo.pillColor,
+                                            fontWeight: 700,
+                                            fontSize: '0.72rem',
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: 0.4,
+                                          }}
+                                        >
+                                          <span>⚡</span> OS: {log.os}
+                                        </Typography>
+                                        {log.screenResolution && (
+                                          <Typography
+                                            variant="caption"
+                                            sx={{
+                                              color: '#8B949E',
+                                              display: 'inline-flex',
+                                              alignItems: 'center',
+                                              gap: 0.3,
+                                              fontWeight: 600,
+                                              fontSize: '0.7rem',
+                                            }}
+                                          >
+                                            <AspectRatioIcon sx={{ fontSize: 11, color: '#F0C020' }} />
+                                            {log.screenResolution}
+                                          </Typography>
+                                        )}
+                                      </Box>
+                                    </Box>
+                                  );
+                                })()
+                              ) : (
+                                <Box>
+                                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 0.4 }}>
+                                    <Chip
+                                      icon={
+                                        log.deviceType === 'Mobile' ? (
+                                          <SmartphoneIcon sx={{ fontSize: '13px !important', color: '#93C5FD !important' }} />
+                                        ) : log.deviceType === 'Tablet' ? (
+                                          <TabletIcon sx={{ fontSize: '13px !important', color: '#C084FC !important' }} />
+                                        ) : (
+                                          <ComputerIcon sx={{ fontSize: '13px !important', color: '#FDE047 !important' }} />
+                                        )
+                                      }
+                                      label={log.deviceType}
+                                      size="small"
+                                      sx={{
+                                        backgroundColor:
+                                          log.deviceType === 'Mobile'
+                                            ? 'rgba(37, 99, 235, 0.25)'
+                                            : log.deviceType === 'Tablet'
+                                            ? 'rgba(124, 58, 237, 0.25)'
+                                            : 'rgba(240, 192, 32, 0.15)',
+                                        color: '#ffffff',
+                                        fontWeight: 800,
+                                        fontSize: '0.68rem',
+                                        height: 22,
+                                        border: '1px solid',
+                                        borderColor:
+                                          log.deviceType === 'Mobile'
+                                            ? '#3B82F6'
+                                            : log.deviceType === 'Tablet'
+                                            ? '#8B5CF6'
+                                            : '#EAB308',
+                                        borderRadius: '4px',
+                                      }}
+                                    />
+                                    <Typography variant="caption" sx={{ color: '#ffffff', fontWeight: 800, fontSize: '0.82rem' }}>
+                                      {log.browser}
+                                    </Typography>
+                                  </Box>
+                                  <Typography variant="caption" sx={{ color: '#8B949E', display: 'block', fontWeight: 600, fontSize: '0.72rem' }}>
+                                    OS: {log.os}
                                   </Typography>
+                                  {log.screenResolution && (
+                                    <Typography
+                                      variant="caption"
+                                      sx={{
+                                        color: '#8B949E',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: 0.4,
+                                        fontWeight: 600,
+                                        fontSize: '0.7rem',
+                                        mt: 0.2,
+                                      }}
+                                    >
+                                      <AspectRatioIcon sx={{ fontSize: 11, color: '#F0C020' }} />
+                                      {log.screenResolution}
+                                    </Typography>
+                                  )}
                                 </Box>
-                                <Typography variant="caption" sx={{ color: log.deviceType === 'Bot' ? '#F472B6' : '#8B949E', display: 'block', fontWeight: 600, fontSize: '0.72rem' }}>
-                                  OS: {log.os}
-                                </Typography>
-                                {log.screenResolution && (
-                                  <Typography
-                                    variant="caption"
-                                    sx={{
-                                      color: '#8B949E',
-                                      display: 'flex',
-                                      alignItems: 'center',
-                                      gap: 0.4,
-                                      fontWeight: 600,
-                                      fontSize: '0.7rem',
-                                      mt: 0.2,
-                                    }}
-                                  >
-                                    <AspectRatioIcon sx={{ fontSize: 11, color: '#F0C020' }} />
-                                    {log.screenResolution}
-                                  </Typography>
-                                )}
-                              </Box>
+                              )}
                             </TableCell>
 
                             {/* Referrer / Traffic Source Column */}
@@ -3712,40 +4058,126 @@ export default function AdminDashboardPage() {
                       })}
                   </TableBody>
                 </Table>
-                <TablePagination
-                  component="div"
-                  count={filteredVisitors.length}
-                  page={visitorPage}
-                  onPageChange={(_, newPage) => setVisitorPage(newPage)}
-                  rowsPerPage={visitorRowsPerPage}
-                  onRowsPerPageChange={(e) => {
-                    setVisitorRowsPerPage(parseInt(e.target.value, 10));
-                    setVisitorPage(0);
-                  }}
-                  rowsPerPageOptions={[20, 50, 100]}
-                  labelRowsPerPage="Per page:"
+                {/* NUMBERED PAGINATION BAR (1 2 3 ... LIKE THAT) */}
+                <Box
                   sx={{
-                    color: '#E6EDF3',
+                    display: 'flex',
+                    flexDirection: { xs: 'column', md: 'row' },
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 2,
+                    px: 3,
+                    py: 2.2,
                     backgroundColor: '#161B22',
                     borderTop: '2px solid #30363D',
-                    '.MuiTablePagination-select': {
-                      color: '#F0C020',
-                      fontWeight: 800,
-                    },
-                    '.MuiTablePagination-selectIcon': {
-                      color: '#F0C020',
-                    },
-                    '.MuiTablePagination-actions': {
-                      color: '#F0C020',
-                    },
-                    '.MuiIconButton-root': {
-                      color: '#F0C020',
-                      '&.Mui-disabled': {
-                        color: '#555555',
-                      },
-                    },
                   }}
-                />
+                >
+                  {/* Left: Summary and Rows Per Page Selector */}
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
+                    <Typography variant="body2" sx={{ color: '#8B949E', fontSize: '0.84rem' }}>
+                      Showing{' '}
+                      <Box component="span" sx={{ color: '#ffffff', fontWeight: 800 }}>
+                        {filteredVisitors.length === 0 ? 0 : visitorPage * visitorRowsPerPage + 1}
+                      </Box>{' '}
+                      to{' '}
+                      <Box component="span" sx={{ color: '#ffffff', fontWeight: 800 }}>
+                        {Math.min((visitorPage + 1) * visitorRowsPerPage, filteredVisitors.length)}
+                      </Box>{' '}
+                      of{' '}
+                      <Box component="span" sx={{ color: '#F0C020', fontWeight: 900 }}>
+                        {filteredVisitors.length}
+                      </Box>{' '}
+                      visitors
+                      {isAnyVisitorFilterActive && (
+                        <Box component="span" sx={{ color: '#8B949E', ml: 1, fontSize: '0.76rem' }}>
+                          (Filtered from {visitorStats?.recentVisitors?.length ?? 0} total)
+                        </Box>
+                      )}
+                    </Typography>
+
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Typography variant="caption" sx={{ color: '#8B949E', fontWeight: 700 }}>
+                        Per page:
+                      </Typography>
+                      <TextField
+                        select
+                        size="small"
+                        value={visitorRowsPerPage}
+                        onChange={(e) => {
+                          setVisitorRowsPerPage(parseInt(e.target.value, 10));
+                          setVisitorPage(0);
+                        }}
+                        sx={{
+                          width: 85,
+                          '& .MuiOutlinedInput-root': {
+                            backgroundColor: '#0D1117',
+                            color: '#F0C020',
+                            fontWeight: 800,
+                            fontSize: '0.82rem',
+                            height: 32,
+                            borderRadius: '4px',
+                            '& fieldset': { borderColor: '#30363D' },
+                            '&:hover fieldset': { borderColor: '#F0C020' },
+                          },
+                          '& .MuiSelect-icon': { color: '#F0C020' },
+                        }}
+                      >
+                        <MenuItem value={10}>10</MenuItem>
+                        <MenuItem value={20}>20</MenuItem>
+                        <MenuItem value={50}>50</MenuItem>
+                        <MenuItem value={100}>100</MenuItem>
+                      </TextField>
+                    </Box>
+                  </Box>
+
+                  {/* Right: Numbered 1 2 3 ... Pagination Component */}
+                  <Pagination
+                    count={Math.ceil(filteredVisitors.length / visitorRowsPerPage) || 1}
+                    page={visitorPage + 1}
+                    onChange={(_, newPage) => {
+                      setVisitorPage(newPage - 1);
+                    }}
+                    showFirstButton
+                    showLastButton
+                    siblingCount={1}
+                    boundaryCount={1}
+                    variant="outlined"
+                    shape="rounded"
+                    sx={{
+                      '& .MuiPagination-ul': {
+                        gap: '4px',
+                      },
+                      '& .MuiPaginationItem-root': {
+                        color: '#C9D1D9',
+                        borderColor: '#30363D',
+                        backgroundColor: '#0D1117',
+                        fontWeight: 700,
+                        fontSize: '0.82rem',
+                        minWidth: 32,
+                        height: 32,
+                        borderRadius: '4px',
+                        transition: 'all 0.15s ease',
+                        '&:hover': {
+                          backgroundColor: '#21262D',
+                          borderColor: '#F0C020',
+                          color: '#F0C020',
+                        },
+                        '&.Mui-selected': {
+                          backgroundColor: '#F0C020 !important',
+                          color: '#121212 !important',
+                          borderColor: '#F0C020 !important',
+                          fontWeight: 900,
+                          boxShadow: '0 0 10px rgba(240, 192, 32, 0.35)',
+                        },
+                        '&.Mui-disabled': {
+                          color: '#484F58',
+                          borderColor: '#21262D',
+                          opacity: 0.4,
+                        },
+                      },
+                    }}
+                  />
+                </Box>
               </>
             )}
             </TableContainer>
