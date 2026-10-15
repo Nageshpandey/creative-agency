@@ -347,70 +347,78 @@ const formatPagePath = (path: string) => {
   if (!path || path === '/') {
     return {
       label: 'Homepage ( / )',
-      color: '#121212',
-      bg: '#F0C020',
+      color: '#38BDF8',
+      bg: 'rgba(56, 189, 248, 0.12)',
+      border: 'rgba(56, 189, 248, 0.32)',
       icon: '🏠',
     };
   }
   if (path === '/blogs') {
     return {
       label: 'Blogs Directory',
-      color: '#ffffff',
-      bg: '#1040C0',
+      color: '#A78BFA',
+      bg: 'rgba(167, 139, 250, 0.12)',
+      border: 'rgba(167, 139, 250, 0.32)',
       icon: '📚',
     };
   }
   if (path.startsWith('/blogs/')) {
     const slug = path.replace('/blogs/', '');
     const clean = slug.replace(/-/g, ' ');
-    const display = clean.length > 26 ? clean.substring(0, 26) + '...' : clean;
+    const display = clean.length > 24 ? clean.substring(0, 24) + '...' : clean;
     return {
       label: `Article: "${display}"`,
-      color: '#ffffff',
-      bg: '#D02020',
+      color: '#F472B6',
+      bg: 'rgba(244, 114, 182, 0.12)',
+      border: 'rgba(244, 114, 182, 0.32)',
       icon: '📄',
       fullSlug: slug,
     };
   }
   if (path === '/solutions') {
     return {
-      label: 'Solutions & Calculator',
-      color: '#121212',
-      bg: '#00E676',
+      label: 'Solutions',
+      color: '#34D399',
+      bg: 'rgba(52, 211, 153, 0.12)',
+      border: 'rgba(52, 211, 153, 0.32)',
       icon: '⚡',
     };
   }
   if (path === '/contact') {
     return {
       label: 'Contact Us',
-      color: '#ffffff',
-      bg: '#E91E63',
+      color: '#FB923C',
+      bg: 'rgba(251, 146, 60, 0.12)',
+      border: 'rgba(251, 146, 60, 0.32)',
       icon: '✉️',
     };
   }
   if (path === '/work') {
     return {
-      label: 'Case Studies / Work',
-      color: '#ffffff',
-      bg: '#7C3AED',
+      label: 'Case Studies',
+      color: '#818CF8',
+      bg: 'rgba(129, 140, 248, 0.12)',
+      border: 'rgba(129, 140, 248, 0.32)',
       icon: '💼',
     };
   }
   return {
-    label: path.length > 30 ? path.substring(0, 30) + '...' : path,
-    color: '#ffffff',
-    bg: '#2A2A2A',
+    label: path.length > 26 ? path.substring(0, 26) + '...' : path,
+    color: '#CBD5E1',
+    bg: 'rgba(255, 255, 255, 0.05)',
+    border: 'rgba(255, 255, 255, 0.12)',
     icon: '🔗',
   };
 };
 
 const formatReferrerSource = (ref: string) => {
-  if (!ref || ref === 'Direct' || ref === '' || ref === 'None') {
+  if (!ref || ref === 'Direct' || ref === '' || ref === 'None' || ref === 'Direct Search Crawler') {
     return {
-      label: 'Direct Traffic',
+      label: ref === 'Direct Search Crawler' ? 'Bot Crawler' : 'Direct Traffic',
       type: 'direct',
-      badgeBg: 'rgba(255,255,255,0.06)',
-      badgeColor: '#AAAAAA',
+      badgeBg: 'rgba(255, 255, 255, 0.05)',
+      badgeColor: '#94A3B8',
+      border: 'rgba(255, 255, 255, 0.12)',
     };
   }
   try {
@@ -420,8 +428,9 @@ const formatReferrerSource = (ref: string) => {
       return {
         label: 'Internal Navigation',
         type: 'internal',
-        badgeBg: 'rgba(240, 192, 32, 0.12)',
-        badgeColor: '#F0C020',
+        badgeBg: 'rgba(56, 189, 248, 0.1)',
+        badgeColor: '#38BDF8',
+        border: 'rgba(56, 189, 248, 0.3)',
         detail: url.pathname,
       };
     }
@@ -429,39 +438,51 @@ const formatReferrerSource = (ref: string) => {
       return {
         label: 'Google Search',
         type: 'search',
-        badgeBg: 'rgba(66, 133, 244, 0.15)',
+        badgeBg: 'rgba(66, 133, 244, 0.12)',
         badgeColor: '#60A5FA',
+        border: 'rgba(96, 165, 250, 0.35)',
       };
     }
     if (host.includes('linkedin')) {
       return {
         label: 'LinkedIn',
         type: 'social',
-        badgeBg: 'rgba(10, 102, 194, 0.15)',
+        badgeBg: 'rgba(10, 102, 194, 0.12)',
         badgeColor: '#38BDF8',
+        border: 'rgba(56, 189, 248, 0.35)',
       };
     }
     if (host.includes('twitter') || host.includes('x.com') || host.includes('t.co')) {
       return {
         label: 'X / Twitter',
         type: 'social',
-        badgeBg: 'rgba(255, 255, 255, 0.1)',
-        badgeColor: '#ffffff',
+        badgeBg: 'rgba(255, 255, 255, 0.08)',
+        badgeColor: '#F8FAFC',
+        border: 'rgba(255, 255, 255, 0.2)',
       };
     }
+    // Clean preview hosts (e.g. Vercel deployment preview domains)
+    const cleanLabel = host.includes('vercel.app')
+      ? 'Vercel Preview'
+      : host.length > 22
+      ? host.substring(0, 20) + '...'
+      : host;
+
     return {
-      label: host,
+      label: cleanLabel,
       type: 'external',
-      badgeBg: 'rgba(0, 230, 118, 0.12)',
-      badgeColor: '#00E676',
+      badgeBg: 'rgba(52, 211, 153, 0.1)',
+      badgeColor: '#34D399',
+      border: 'rgba(52, 211, 153, 0.3)',
       fullUrl: ref,
     };
   } catch {
     return {
-      label: ref.length > 25 ? ref.substring(0, 25) + '...' : ref,
+      label: ref.length > 22 ? ref.substring(0, 20) + '...' : ref,
       type: 'external',
-      badgeBg: 'rgba(255,255,255,0.06)',
-      badgeColor: '#AAAAAA',
+      badgeBg: 'rgba(255, 255, 255, 0.05)',
+      badgeColor: '#94A3B8',
+      border: 'rgba(255, 255, 255, 0.1)',
     };
   }
 };
@@ -3311,26 +3332,27 @@ export default function AdminDashboardPage() {
               <Typography
                 variant="caption"
                 sx={{
-                  color: '#F0C020',
-                  fontWeight: 900,
+                  color: '#94A3B8',
+                  fontWeight: 700,
                   textTransform: 'uppercase',
                   letterSpacing: '0.08em',
                   mr: 0.5,
                   display: 'flex',
                   alignItems: 'center',
                   gap: 0.6,
+                  fontSize: '0.72rem',
                 }}
               >
-                <SmartToyIcon sx={{ fontSize: 16 }} /> QUICK BOT & TRAFFIC FILTER:
+                <SmartToyIcon sx={{ fontSize: 16, color: '#38BDF8' }} /> QUICK FILTER:
               </Typography>
               {[
-                { id: 'all', label: 'All Traffic', count: visitorStats?.recentVisitors?.length ?? 0, icon: '🌐', color: '#F0C020' },
-                { id: 'human_only', label: 'Real Visitors', count: botMetrics.humansCount, icon: '👤', color: '#00E676' },
+                { id: 'all', label: 'All Traffic', count: visitorStats?.recentVisitors?.length ?? 0, icon: '🌐', color: '#38BDF8' },
+                { id: 'human_only', label: 'Real Visitors', count: botMetrics.humansCount, icon: '👤', color: '#34D399' },
                 { id: 'all_bots', label: 'All Bots', count: botMetrics.totalBotsCount, icon: '🤖', color: '#F472B6' },
                 { id: 'ai_bots', label: 'AI Crawlers', count: botMetrics.aiBotsCount, icon: '🧠', color: '#C084FC' },
                 { id: 'search_bots', label: 'Search Engines', count: botMetrics.searchBotsCount, icon: '🔍', color: '#60A5FA' },
-                { id: 'seo_bots', label: 'SEO Audits', count: botMetrics.seoBotsCount, icon: '📊', color: '#F59E0B' },
-                { id: 'social_bots', label: 'Social Previews', count: botMetrics.socialBotsCount, icon: '💬', color: '#34D399' },
+                { id: 'seo_bots', label: 'SEO Audits', count: botMetrics.seoBotsCount, icon: '📊', color: '#FBBF24' },
+                { id: 'social_bots', label: 'Social Previews', count: botMetrics.socialBotsCount, icon: '💬', color: '#2DD4BF' },
               ].map((chip) => {
                 const isActive = visitorBotFilter === chip.id;
                 return (
@@ -3350,10 +3372,10 @@ export default function AdminDashboardPage() {
                             px: 0.8,
                             py: 0.1,
                             borderRadius: '10px',
-                            fontSize: '0.72rem',
-                            fontWeight: 900,
-                            backgroundColor: isActive ? 'rgba(0,0,0,0.35)' : 'rgba(255,255,255,0.08)',
-                            color: isActive ? '#121212' : '#ffffff',
+                            fontSize: '0.7rem',
+                            fontWeight: 800,
+                            backgroundColor: isActive ? 'rgba(0,0,0,0.3)' : 'rgba(255,255,255,0.06)',
+                            color: isActive ? '#0A0E17' : '#94A3B8',
                           }}
                         >
                           {chip.count}
@@ -3362,20 +3384,20 @@ export default function AdminDashboardPage() {
                     }
                     sx={{
                       cursor: 'pointer',
-                      fontWeight: 800,
-                      fontSize: '0.78rem',
+                      fontWeight: 700,
+                      fontSize: '0.76rem',
                       height: 32,
-                      borderRadius: '4px',
-                      backgroundColor: isActive ? chip.color : '#161B22',
-                      color: isActive ? '#121212' : '#C9D1D9',
+                      borderRadius: '20px',
+                      backgroundColor: isActive ? chip.color : 'rgba(255, 255, 255, 0.03)',
+                      color: isActive ? '#0A0E17' : '#94A3B8',
                       border: '1px solid',
-                      borderColor: isActive ? chip.color : '#30363D',
+                      borderColor: isActive ? chip.color : 'rgba(255, 255, 255, 0.08)',
                       boxShadow: isActive ? `0 0 12px ${chip.color}55` : 'none',
                       transition: 'all 0.18s ease',
                       '&:hover': {
-                        backgroundColor: isActive ? chip.color : '#21262D',
+                        backgroundColor: isActive ? chip.color : 'rgba(255, 255, 255, 0.06)',
                         borderColor: chip.color,
-                        color: isActive ? '#121212' : '#ffffff',
+                        color: isActive ? '#0A0E17' : '#FFFFFF',
                         transform: 'translateY(-1px)',
                       },
                     }}
@@ -3389,27 +3411,27 @@ export default function AdminDashboardPage() {
               component={Paper}
               elevation={0}
               sx={{
-                backgroundColor: '#0D1117',
-                border: '1px solid #30363D',
-                borderRadius: '6px',
-                boxShadow: '0 12px 32px rgba(0,0,0,0.4)',
+                backgroundColor: '#0B0F19',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                borderRadius: '12px',
+                boxShadow: '0 20px 45px rgba(0, 0, 0, 0.55)',
                 overflowX: 'auto',
                 mb: 4,
               }}
             >
               {loadingVisitors ? (
                 <Box sx={{ p: 8, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-                  <CircularProgress sx={{ color: '#F0C020' }} />
-                  <Typography variant="body2" sx={{ color: '#AAAAAA', fontWeight: 800 }}>
+                  <CircularProgress sx={{ color: '#38BDF8' }} />
+                  <Typography variant="body2" sx={{ color: '#94A3B8', fontWeight: 700, letterSpacing: '0.04em' }}>
                     RESOLVING IP GEOLOCATIONS & RECENT VISITOR RECORDS...
                   </Typography>
                 </Box>
               ) : filteredVisitors.length === 0 ? (
                 <Box sx={{ p: 8, textAlign: 'center' }}>
-                  <Typography variant="h6" sx={{ color: '#DDDDDD', fontWeight: 800, mb: 1 }}>
+                  <Typography variant="h6" sx={{ color: '#F8FAFC', fontWeight: 800, mb: 1 }}>
                     {isAnyVisitorFilterActive ? 'No Visitor Logs Match Active Filters' : 'No Visitor Traffic Recorded Yet'}
                   </Typography>
-                  <Typography variant="body2" sx={{ color: '#888888', mb: 3 }}>
+                  <Typography variant="body2" sx={{ color: '#94A3B8', mb: 3 }}>
                     {isAnyVisitorFilterActive
                       ? 'Try selecting a different bot filter, date range, country, or clearing your search criteria.'
                       : 'Every time a user or crawler visits www.codeminerals.com, their details will appear here instantly.'}
@@ -3419,7 +3441,13 @@ export default function AdminDashboardPage() {
                       onClick={handleResetVisitorFilters}
                       variant="contained"
                       startIcon={<RestartAltIcon />}
-                      sx={{ backgroundColor: '#F0C020', color: '#121212', fontWeight: 900, borderRadius: 0 }}
+                      sx={{
+                        backgroundColor: '#38BDF8',
+                        color: '#0A0E17',
+                        fontWeight: 800,
+                        borderRadius: '6px',
+                        '&:hover': { backgroundColor: '#7DD3FC' },
+                      }}
                     >
                       RESET ALL FILTERS
                     </Button>
@@ -3428,7 +3456,13 @@ export default function AdminDashboardPage() {
                       onClick={fetchVisitorStats}
                       variant="contained"
                       startIcon={<RefreshIcon />}
-                      sx={{ backgroundColor: '#F0C020', color: '#121212', fontWeight: 900, borderRadius: 0 }}
+                      sx={{
+                        backgroundColor: '#38BDF8',
+                        color: '#0A0E17',
+                        fontWeight: 800,
+                        borderRadius: '6px',
+                        '&:hover': { backgroundColor: '#7DD3FC' },
+                      }}
                     >
                       CHECK AGAIN
                     </Button>
@@ -3437,34 +3471,33 @@ export default function AdminDashboardPage() {
               ) : (
                 <>
                   <Table sx={{ minWidth: 1200 }}>
-                  <TableHead sx={{ backgroundColor: '#161B22', borderBottom: '2px solid #F0C020' }}>
-                    <TableRow>
-                      <TableCell sx={{ color: '#F0C020', fontWeight: 900, py: 2, fontSize: '0.8rem', letterSpacing: '0.06em' }}>
-                        VISITOR IP & ISP
-                      </TableCell>
-                      <TableCell sx={{ color: '#F0C020', fontWeight: 900, py: 2, fontSize: '0.8rem', letterSpacing: '0.06em' }}>
-                        LOCATION & COUNTRY
-                      </TableCell>
-                      <TableCell sx={{ color: '#F0C020', fontWeight: 900, py: 2, fontSize: '0.8rem', letterSpacing: '0.06em' }}>
-                        PAGE VISITED
-                      </TableCell>
-                      <TableCell sx={{ color: '#F0C020', fontWeight: 900, py: 2, fontSize: '0.8rem', letterSpacing: '0.05em' }}>
-                        DEVICE & BROWSER
-                      </TableCell>
-                      <TableCell sx={{ color: '#F0C020', fontWeight: 900, py: 2, fontSize: '0.8rem', letterSpacing: '0.05em' }}>
-                        TRAFFIC SOURCE
-                      </TableCell>
-                      <TableCell sx={{ color: '#F0C020', fontWeight: 900, py: 2, fontSize: '0.8rem', letterSpacing: '0.05em' }}>
-                        TIME SPENT / DURATION
-                      </TableCell>
-                      <TableCell sx={{ color: '#F0C020', fontWeight: 900, py: 2, fontSize: '0.8rem', letterSpacing: '0.05em' }}>
-                        TIME LOGGED
-                      </TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {paginatedVisitors
-                      .map((log) => {
+                    <TableHead sx={{ backgroundColor: '#0F1623', borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
+                      <TableRow>
+                        <TableCell sx={{ color: '#94A3B8', fontWeight: 700, py: 2, px: 2.5, fontSize: '0.72rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                          VISITOR IP & ISP
+                        </TableCell>
+                        <TableCell sx={{ color: '#94A3B8', fontWeight: 700, py: 2, px: 2.5, fontSize: '0.72rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                          LOCATION & COUNTRY
+                        </TableCell>
+                        <TableCell sx={{ color: '#94A3B8', fontWeight: 700, py: 2, px: 2.5, fontSize: '0.72rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                          PAGE VISITED
+                        </TableCell>
+                        <TableCell sx={{ color: '#94A3B8', fontWeight: 700, py: 2, px: 2.5, fontSize: '0.72rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                          DEVICE & BROWSER
+                        </TableCell>
+                        <TableCell sx={{ color: '#94A3B8', fontWeight: 700, py: 2, px: 2.5, fontSize: '0.72rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                          TRAFFIC SOURCE
+                        </TableCell>
+                        <TableCell sx={{ color: '#94A3B8', fontWeight: 700, py: 2, px: 2.5, fontSize: '0.72rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                          DURATION
+                        </TableCell>
+                        <TableCell sx={{ color: '#94A3B8', fontWeight: 700, py: 2, px: 2.5, fontSize: '0.72rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                          TIME LOGGED
+                        </TableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {paginatedVisitors.map((log) => {
                         const isDev = log.countryCode === 'DEV' || log.ip === '127.0.0.1' || log.ip === 'localhost';
                         const pageInfo = formatPagePath(log.path);
                         const refInfo = formatReferrerSource(log.referrer);
@@ -3476,25 +3509,25 @@ export default function AdminDashboardPage() {
                             key={log.id}
                             hover
                             sx={{
-                              '&:nth-of-type(odd)': { backgroundColor: '#13171F' },
-                              '&:nth-of-type(even)': { backgroundColor: '#0D1117' },
+                              backgroundColor: '#0A0E17',
+                              '&:nth-of-type(even)': { backgroundColor: '#0D121D' },
                               '&:hover': {
-                                backgroundColor: '#1C212B !important',
+                                backgroundColor: 'rgba(56, 189, 248, 0.04) !important',
                               },
-                              borderBottom: '1px solid #21262D',
+                              borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
                               transition: 'background-color 0.15s ease',
                             }}
                           >
                             {/* IP & ISP Column */}
-                            <TableCell sx={{ py: 2, verticalAlign: 'middle' }}>
-                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
+                            <TableCell sx={{ py: 2.2, px: 2.5, verticalAlign: 'middle' }}>
+                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.8, flexWrap: 'wrap' }}>
                                 <Typography
                                   variant="subtitle2"
                                   sx={{
-                                    fontWeight: 900,
-                                    color: '#ffffff',
-                                    fontFamily: 'monospace',
-                                    fontSize: '0.925rem',
+                                    fontWeight: 700,
+                                    color: '#F8FAFC',
+                                    fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+                                    fontSize: '0.9rem',
                                     letterSpacing: '0.02em',
                                   }}
                                 >
@@ -3507,15 +3540,16 @@ export default function AdminDashboardPage() {
                                     onClick={() => handleCopyIp(log.ip, log.id)}
                                     sx={{
                                       p: 0.4,
-                                      color: isCopied ? '#00E676' : '#777777',
-                                      backgroundColor: isCopied ? 'rgba(0, 230, 118, 0.15)' : 'rgba(255,255,255,0.05)',
-                                      '&:hover': { color: '#F0C020', backgroundColor: 'rgba(240, 192, 32, 0.15)' },
+                                      color: isCopied ? '#10B981' : '#64748B',
+                                      backgroundColor: isCopied ? 'rgba(16, 185, 129, 0.15)' : 'rgba(255,255,255,0.04)',
+                                      borderRadius: '6px',
+                                      '&:hover': { color: '#38BDF8', backgroundColor: 'rgba(56, 189, 248, 0.12)' },
                                     }}
                                   >
                                     {isCopied ? (
-                                      <CheckCircleIcon sx={{ fontSize: 14, color: '#00E676' }} />
+                                      <CheckCircleIcon sx={{ fontSize: 13, color: '#10B981' }} />
                                     ) : (
-                                      <ContentCopyIcon sx={{ fontSize: 13 }} />
+                                      <ContentCopyIcon sx={{ fontSize: 12 }} />
                                     )}
                                   </IconButton>
                                 </Tooltip>
@@ -3525,12 +3559,13 @@ export default function AdminDashboardPage() {
                                     label="DEV"
                                     size="small"
                                     sx={{
-                                      backgroundColor: '#262626',
-                                      color: '#F0C020',
-                                      fontWeight: 900,
+                                      backgroundColor: 'rgba(255,255,255,0.06)',
+                                      color: '#94A3B8',
+                                      fontWeight: 700,
                                       fontSize: '0.62rem',
-                                      height: 18,
-                                      border: '1px solid #444',
+                                      height: 20,
+                                      borderRadius: '20px',
+                                      border: '1px solid rgba(255,255,255,0.12)',
                                     }}
                                   />
                                 ) : (
@@ -3538,12 +3573,12 @@ export default function AdminDashboardPage() {
                                     sx={{
                                       display: 'inline-flex',
                                       alignItems: 'center',
-                                      gap: 0.5,
-                                      backgroundColor: 'rgba(0, 230, 118, 0.12)',
-                                      border: '1px solid #00E676',
-                                      px: 0.7,
-                                      py: 0.1,
-                                      borderRadius: '2px',
+                                      gap: 0.6,
+                                      backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                                      border: '1px solid rgba(16, 185, 129, 0.3)',
+                                      px: 0.8,
+                                      py: 0.2,
+                                      borderRadius: '20px',
                                     }}
                                   >
                                     <Box
@@ -3551,11 +3586,11 @@ export default function AdminDashboardPage() {
                                         width: 6,
                                         height: 6,
                                         borderRadius: '50%',
-                                        backgroundColor: '#00E676',
-                                        boxShadow: '0 0 4px #00E676',
+                                        backgroundColor: '#10B981',
+                                        boxShadow: '0 0 6px #10B981',
                                       }}
                                     />
-                                    <Typography variant="caption" sx={{ color: '#00E676', fontWeight: 900, fontSize: '0.62rem' }}>
+                                    <Typography variant="caption" sx={{ color: '#34D399', fontWeight: 800, fontSize: '0.62rem', letterSpacing: '0.05em' }}>
                                       LIVE
                                     </Typography>
                                   </Box>
@@ -3566,13 +3601,13 @@ export default function AdminDashboardPage() {
                                     label={`${ipVisitCounts[log.ip] || 1} ${(ipVisitCounts[log.ip] || 1) === 1 ? 'visit' : 'visits'}`}
                                     size="small"
                                     sx={{
-                                      backgroundColor: (ipVisitCounts[log.ip] || 1) > 1 ? 'rgba(240, 192, 32, 0.15)' : '#1F242C',
-                                      color: (ipVisitCounts[log.ip] || 1) > 1 ? '#F0C020' : '#8B949E',
-                                      fontWeight: 800,
+                                      backgroundColor: (ipVisitCounts[log.ip] || 1) > 1 ? 'rgba(56, 189, 248, 0.12)' : 'rgba(255, 255, 255, 0.04)',
+                                      color: (ipVisitCounts[log.ip] || 1) > 1 ? '#38BDF8' : '#94A3B8',
+                                      fontWeight: 700,
                                       fontSize: '0.62rem',
-                                      height: 18,
-                                      border: (ipVisitCounts[log.ip] || 1) > 1 ? '1px solid #F0C020' : '1px solid #30363D',
-                                      borderRadius: 0,
+                                      height: 20,
+                                      border: (ipVisitCounts[log.ip] || 1) > 1 ? '1px solid rgba(56, 189, 248, 0.3)' : '1px solid rgba(255, 255, 255, 0.08)',
+                                      borderRadius: '20px',
                                       cursor: 'default',
                                     }}
                                   />
@@ -3584,13 +3619,13 @@ export default function AdminDashboardPage() {
                                       label="VPN / PROXY"
                                       size="small"
                                       sx={{
-                                        backgroundColor: 'rgba(255, 87, 34, 0.18)',
-                                        color: '#FF7043',
-                                        fontWeight: 900,
+                                        backgroundColor: 'rgba(249, 115, 22, 0.12)',
+                                        color: '#FB923C',
+                                        fontWeight: 700,
                                         fontSize: '0.6rem',
-                                        height: 18,
-                                        border: '1px solid #FF5722',
-                                        borderRadius: '2px',
+                                        height: 20,
+                                        border: '1px solid rgba(249, 115, 22, 0.3)',
+                                        borderRadius: '20px',
                                       }}
                                     />
                                   </Tooltip>
@@ -3602,13 +3637,13 @@ export default function AdminDashboardPage() {
                                       label="CLOUD / DC"
                                       size="small"
                                       sx={{
-                                        backgroundColor: 'rgba(171, 71, 188, 0.18)',
-                                        color: '#CE93D8',
-                                        fontWeight: 900,
+                                        backgroundColor: 'rgba(168, 85, 247, 0.12)',
+                                        color: '#C084FC',
+                                        fontWeight: 700,
                                         fontSize: '0.6rem',
-                                        height: 18,
-                                        border: '1px solid #AB47BC',
-                                        borderRadius: '2px',
+                                        height: 20,
+                                        border: '1px solid rgba(168, 85, 247, 0.3)',
+                                        borderRadius: '20px',
                                       }}
                                     />
                                   </Tooltip>
@@ -3618,11 +3653,11 @@ export default function AdminDashboardPage() {
                               <Typography
                                 variant="caption"
                                 sx={{
-                                  color: '#E6EDF3',
+                                  color: '#94A3B8',
                                   display: 'block',
-                                  fontSize: '0.78rem',
-                                  fontWeight: 700,
-                                  mt: 0.3,
+                                  fontSize: '0.74rem',
+                                  fontWeight: 500,
+                                  lineHeight: 1.4,
                                 }}
                               >
                                 {log.isp && log.isp !== 'Unknown' && log.isp !== 'Cloud Edge' ? `ISP: ${log.isp}` : 'ISP: Direct Carrier Network'}
@@ -3631,26 +3666,26 @@ export default function AdminDashboardPage() {
                             </TableCell>
 
                             {/* Geolocation Column */}
-                            <TableCell sx={{ py: 2, verticalAlign: 'middle' }}>
-                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                            <TableCell sx={{ py: 2.2, px: 2.5, verticalAlign: 'middle' }}>
+                              <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
                                 {renderCountryFlag(log.countryCode, log.country)}
                                 <Box>
                                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
-                                    <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#ffffff', fontSize: '0.9rem' }}>
+                                    <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#FFFFFF', fontSize: '0.88rem' }}>
                                       {log.country || 'Unknown'}
                                     </Typography>
                                     {log.countryCode && log.countryCode !== 'DEV' && log.countryCode !== 'UN' && (
                                       <Box
                                         component="span"
                                         sx={{
-                                          fontSize: '0.65rem',
-                                          fontWeight: 900,
-                                          backgroundColor: '#21262D',
-                                          border: '1px solid #30363D',
-                                          color: '#F0C020',
+                                          fontSize: '0.62rem',
+                                          fontWeight: 800,
+                                          backgroundColor: 'rgba(255, 255, 255, 0.06)',
+                                          border: '1px solid rgba(255, 255, 255, 0.12)',
+                                          color: '#CBD5E1',
                                           px: 0.6,
                                           py: 0.1,
-                                          borderRadius: '2px',
+                                          borderRadius: '4px',
                                         }}
                                       >
                                         {log.countryCode}
@@ -3660,16 +3695,16 @@ export default function AdminDashboardPage() {
                                   <Typography
                                     variant="caption"
                                     sx={{
-                                      color: '#E6EDF3',
-                                      fontWeight: 600,
+                                      color: '#94A3B8',
+                                      fontWeight: 500,
                                       display: 'flex',
                                       alignItems: 'center',
                                       gap: 0.4,
                                       mt: 0.3,
-                                      fontSize: '0.78rem',
+                                      fontSize: '0.74rem',
                                     }}
                                   >
-                                    <LocationOnIcon sx={{ fontSize: 13, color: '#F0C020' }} />
+                                    <LocationOnIcon sx={{ fontSize: 13, color: '#38BDF8' }} />
                                     {log.city !== 'Unknown' && log.city ? `${log.city}, ` : ''}
                                     {log.region !== 'Unknown' && log.region ? log.region : (log.city === 'Unknown' ? 'Metro Area' : '')}
                                     {log.postalCode ? ` (${log.postalCode})` : ''}
@@ -3680,16 +3715,15 @@ export default function AdminDashboardPage() {
                                       <Typography
                                         variant="caption"
                                         sx={{
-                                          color: '#81D4FA',
+                                          color: '#38BDF8',
                                           display: '-webkit-box',
-                                          WebkitLineClamp: 2,
+                                          WebkitLineClamp: 1,
                                           WebkitBoxOrient: 'vertical',
                                           overflow: 'hidden',
-                                          fontSize: '0.72rem',
+                                          fontSize: '0.7rem',
                                           fontWeight: 500,
-                                          mt: 0.3,
-                                          lineHeight: 1.25,
-                                          maxWidth: 240,
+                                          mt: 0.2,
+                                          maxWidth: 220,
                                           cursor: 'help',
                                         }}
                                       >
@@ -3699,7 +3733,7 @@ export default function AdminDashboardPage() {
                                   )}
 
                                   {((typeof log.lat === 'number' && typeof log.lon === 'number') || log.timezone) && (
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mt: 0.3, flexWrap: 'wrap' }}>
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mt: 0.4, flexWrap: 'wrap' }}>
                                       {typeof log.lat === 'number' && typeof log.lon === 'number' && (
                                         <Tooltip title={`View coordinates on Google Maps (${log.lat.toFixed(4)}, ${log.lon.toFixed(4)})`}>
                                           <Box
@@ -3711,11 +3745,16 @@ export default function AdminDashboardPage() {
                                               display: 'inline-flex',
                                               alignItems: 'center',
                                               gap: 0.3,
-                                              color: '#64B5F6',
+                                              color: '#38BDF8',
+                                              backgroundColor: 'rgba(56, 189, 248, 0.08)',
+                                              border: '1px solid rgba(56, 189, 248, 0.2)',
+                                              borderRadius: '4px',
+                                              px: 0.6,
+                                              py: 0.1,
                                               textDecoration: 'none',
-                                              fontSize: '0.7rem',
-                                              fontWeight: 700,
-                                              '&:hover': { color: '#90CAF9', textDecoration: 'underline' },
+                                              fontSize: '0.68rem',
+                                              fontWeight: 600,
+                                              '&:hover': { backgroundColor: 'rgba(56, 189, 248, 0.16)' },
                                             }}
                                           >
                                             <MapIcon sx={{ fontSize: 11 }} />
@@ -3728,18 +3767,18 @@ export default function AdminDashboardPage() {
                                           label={log.accuracy ? `GPS ±${log.accuracy}m` : 'GPS'}
                                           size="small"
                                           sx={{
-                                            backgroundColor: 'rgba(0, 230, 118, 0.15)',
-                                            color: '#00E676',
-                                            fontWeight: 900,
+                                            backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                                            color: '#34D399',
+                                            fontWeight: 700,
                                             fontSize: '0.58rem',
                                             height: 16,
-                                            border: '1px solid #00E676',
-                                            borderRadius: '2px',
+                                            border: '1px solid rgba(16, 185, 129, 0.3)',
+                                            borderRadius: '20px',
                                           }}
                                         />
                                       )}
                                       {log.timezone && (
-                                        <Typography variant="caption" sx={{ color: '#6E7681', fontSize: '0.68rem', fontWeight: 600 }}>
+                                        <Typography variant="caption" sx={{ color: '#64748B', fontSize: '0.68rem', fontWeight: 500 }}>
                                           • {log.timezone}
                                         </Typography>
                                       )}
@@ -3750,20 +3789,25 @@ export default function AdminDashboardPage() {
                             </TableCell>
 
                             {/* Page Visited Column */}
-                            <TableCell sx={{ py: 2, verticalAlign: 'middle' }}>
+                            <TableCell sx={{ py: 2.2, px: 2.5, verticalAlign: 'middle' }}>
                               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
                                 <Tooltip title={`Raw URL Path: ${log.path}`}>
                                   <Chip
-                                    label={pageInfo.label}
+                                    label={
+                                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6 }}>
+                                        <span>{pageInfo.icon}</span>
+                                        <span>{pageInfo.label}</span>
+                                      </Box>
+                                    }
                                     size="small"
                                     sx={{
                                       backgroundColor: pageInfo.bg,
                                       color: pageInfo.color,
-                                      fontWeight: 800,
-                                      fontSize: '0.75rem',
+                                      fontWeight: 700,
+                                      fontSize: '0.74rem',
                                       height: 26,
-                                      border: '1px solid rgba(255,255,255,0.2)',
-                                      boxShadow: '1px 1px 0px #000000',
+                                      border: `1px solid ${pageInfo.border}`,
+                                      borderRadius: '20px',
                                       maxWidth: 240,
                                       '& .MuiChip-label': {
                                         overflow: 'hidden',
@@ -3781,9 +3825,10 @@ export default function AdminDashboardPage() {
                                     rel="noopener noreferrer"
                                     size="small"
                                     sx={{
-                                      color: '#8B949E',
-                                      p: 0.5,
-                                      '&:hover': { color: '#F0C020', backgroundColor: 'rgba(240,192,32,0.1)' },
+                                      color: '#64748B',
+                                      p: 0.4,
+                                      borderRadius: '6px',
+                                      '&:hover': { color: '#38BDF8', backgroundColor: 'rgba(56, 189, 248, 0.1)' },
                                     }}
                                   >
                                     <OpenInNewIcon sx={{ fontSize: 13 }} />
@@ -3793,7 +3838,7 @@ export default function AdminDashboardPage() {
                             </TableCell>
 
                             {/* Device & Browser / Crawler Column */}
-                            <TableCell sx={{ py: 2, verticalAlign: 'middle' }}>
+                            <TableCell sx={{ py: 2.2, px: 2.5, verticalAlign: 'middle' }}>
                               {log.deviceType === 'Bot' ? (
                                 (() => {
                                   const botInfo = getBotCategoryMeta(log.browser);
@@ -3812,19 +3857,19 @@ export default function AdminDashboardPage() {
                                             sx={{
                                               backgroundColor: botInfo.pillBg,
                                               color: botInfo.pillColor,
-                                              fontWeight: 900,
-                                              fontSize: '0.68rem',
+                                              fontWeight: 700,
+                                              fontSize: '0.66rem',
                                               height: 22,
                                               border: `1px solid ${botInfo.borderColor}`,
-                                              borderRadius: '4px',
+                                              borderRadius: '20px',
                                             }}
                                           />
                                         </Tooltip>
                                         <Typography
                                           variant="body2"
                                           sx={{
-                                            color: '#ffffff',
-                                            fontWeight: 800,
+                                            color: '#FFFFFF',
+                                            fontWeight: 700,
                                             fontSize: '0.86rem',
                                             letterSpacing: '0.01em',
                                           }}
@@ -3836,8 +3881,8 @@ export default function AdminDashboardPage() {
                                         <Typography
                                           variant="caption"
                                           sx={{
-                                            color: botInfo.pillColor,
-                                            fontWeight: 700,
+                                            color: '#64748B',
+                                            fontWeight: 500,
                                             fontSize: '0.72rem',
                                             display: 'inline-flex',
                                             alignItems: 'center',
@@ -3850,15 +3895,15 @@ export default function AdminDashboardPage() {
                                           <Typography
                                             variant="caption"
                                             sx={{
-                                              color: '#8B949E',
+                                              color: '#64748B',
                                               display: 'inline-flex',
                                               alignItems: 'center',
                                               gap: 0.3,
-                                              fontWeight: 600,
+                                              fontWeight: 500,
                                               fontSize: '0.7rem',
                                             }}
                                           >
-                                            <AspectRatioIcon sx={{ fontSize: 11, color: '#F0C020' }} />
+                                            <AspectRatioIcon sx={{ fontSize: 11, color: '#38BDF8' }} />
                                             {log.screenResolution}
                                           </Typography>
                                         )}
@@ -3876,7 +3921,7 @@ export default function AdminDashboardPage() {
                                         ) : log.deviceType === 'Tablet' ? (
                                           <TabletIcon sx={{ fontSize: '13px !important', color: '#C084FC !important' }} />
                                         ) : (
-                                          <ComputerIcon sx={{ fontSize: '13px !important', color: '#FDE047 !important' }} />
+                                          <ComputerIcon sx={{ fontSize: '13px !important', color: '#38BDF8 !important' }} />
                                         )
                                       }
                                       label={log.deviceType}
@@ -3884,45 +3929,45 @@ export default function AdminDashboardPage() {
                                       sx={{
                                         backgroundColor:
                                           log.deviceType === 'Mobile'
-                                            ? 'rgba(37, 99, 235, 0.25)'
+                                            ? 'rgba(59, 130, 246, 0.12)'
                                             : log.deviceType === 'Tablet'
-                                            ? 'rgba(124, 58, 237, 0.25)'
-                                            : 'rgba(240, 192, 32, 0.15)',
-                                        color: '#ffffff',
-                                        fontWeight: 800,
-                                        fontSize: '0.68rem',
+                                            ? 'rgba(168, 85, 247, 0.12)'
+                                            : 'rgba(56, 189, 248, 0.12)',
+                                        color: '#FFFFFF',
+                                        fontWeight: 700,
+                                        fontSize: '0.66rem',
                                         height: 22,
                                         border: '1px solid',
                                         borderColor:
                                           log.deviceType === 'Mobile'
-                                            ? '#3B82F6'
+                                            ? 'rgba(59, 130, 246, 0.35)'
                                             : log.deviceType === 'Tablet'
-                                            ? '#8B5CF6'
-                                            : '#EAB308',
-                                        borderRadius: '4px',
+                                            ? 'rgba(168, 85, 247, 0.35)'
+                                            : 'rgba(56, 189, 248, 0.35)',
+                                        borderRadius: '20px',
                                       }}
                                     />
-                                    <Typography variant="caption" sx={{ color: '#ffffff', fontWeight: 800, fontSize: '0.82rem' }}>
+                                    <Typography variant="caption" sx={{ color: '#FFFFFF', fontWeight: 700, fontSize: '0.82rem' }}>
                                       {log.browser}
                                     </Typography>
                                   </Box>
-                                  <Typography variant="caption" sx={{ color: '#8B949E', display: 'block', fontWeight: 600, fontSize: '0.72rem' }}>
+                                  <Typography variant="caption" sx={{ color: '#64748B', display: 'block', fontWeight: 500, fontSize: '0.72rem' }}>
                                     OS: {log.os}
                                   </Typography>
                                   {log.screenResolution && (
                                     <Typography
                                       variant="caption"
                                       sx={{
-                                        color: '#8B949E',
+                                        color: '#64748B',
                                         display: 'flex',
                                         alignItems: 'center',
                                         gap: 0.4,
-                                        fontWeight: 600,
+                                        fontWeight: 500,
                                         fontSize: '0.7rem',
                                         mt: 0.2,
                                       }}
                                     >
-                                      <AspectRatioIcon sx={{ fontSize: 11, color: '#F0C020' }} />
+                                      <AspectRatioIcon sx={{ fontSize: 11, color: '#38BDF8' }} />
                                       {log.screenResolution}
                                     </Typography>
                                   )}
@@ -3931,7 +3976,7 @@ export default function AdminDashboardPage() {
                             </TableCell>
 
                             {/* Referrer / Traffic Source Column */}
-                            <TableCell sx={{ py: 2, verticalAlign: 'middle' }}>
+                            <TableCell sx={{ py: 2.2, px: 2.5, verticalAlign: 'middle' }}>
                               <Tooltip title={log.referrer || 'Direct Visit (Typed URL, Bookmark, or App)'}>
                                 <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6 }}>
                                   <Chip
@@ -3940,10 +3985,11 @@ export default function AdminDashboardPage() {
                                     sx={{
                                       backgroundColor: refInfo.badgeBg,
                                       color: refInfo.badgeColor,
-                                      fontWeight: 800,
+                                      fontWeight: 700,
                                       fontSize: '0.72rem',
                                       height: 24,
-                                      border: `1px solid ${refInfo.badgeColor}`,
+                                      border: `1px solid ${refInfo.border}`,
+                                      borderRadius: '20px',
                                       maxWidth: 220,
                                       '& .MuiChip-label': {
                                         overflow: 'hidden',
@@ -3959,7 +4005,7 @@ export default function AdminDashboardPage() {
                                       target="_blank"
                                       rel="noopener noreferrer"
                                       size="small"
-                                      sx={{ color: '#8B949E', p: 0.4, '&:hover': { color: '#00E676' } }}
+                                      sx={{ color: '#64748B', p: 0.4, borderRadius: '6px', '&:hover': { color: '#34D399', backgroundColor: 'rgba(52, 211, 153, 0.1)' } }}
                                     >
                                       <OpenInNewIcon sx={{ fontSize: 13 }} />
                                     </IconButton>
@@ -3967,14 +4013,14 @@ export default function AdminDashboardPage() {
                                 </Box>
                               </Tooltip>
                               {refInfo.type === 'internal' && refInfo.detail && (
-                                <Typography variant="caption" sx={{ color: '#6E7681', display: 'block', mt: 0.3, fontSize: '0.68rem', fontFamily: 'monospace' }}>
+                                <Typography variant="caption" sx={{ color: '#64748B', display: 'block', mt: 0.3, fontSize: '0.68rem', fontFamily: 'monospace' }}>
                                   from {refInfo.detail.length > 25 ? refInfo.detail.substring(0, 25) + '...' : refInfo.detail}
                                 </Typography>
                               )}
                             </TableCell>
 
                             {/* Duration / Time Spent Column */}
-                            <TableCell sx={{ py: 2, verticalAlign: 'middle' }}>
+                            <TableCell sx={{ py: 2.2, px: 2.5, verticalAlign: 'middle' }}>
                               {(() => {
                                 const durInfo = formatDuration(log.duration);
                                 const isLiveNow =
@@ -3985,17 +4031,24 @@ export default function AdminDashboardPage() {
                                   <Box>
                                     <Tooltip title={`Session time spent on page: ${durInfo.full}`}>
                                       <Chip
-                                        icon={<ScheduleIcon sx={{ fontSize: '13px !important', color: isLiveNow ? '#00E676 !important' : '#F0C020 !important' }} />}
+                                        icon={
+                                          <ScheduleIcon
+                                            sx={{
+                                              fontSize: '13px !important',
+                                              color: isLiveNow ? '#10B981 !important' : '#94A3B8 !important',
+                                            }}
+                                          />
+                                        }
                                         label={durInfo.text}
                                         size="small"
                                         sx={{
-                                          backgroundColor: isLiveNow ? 'rgba(0, 230, 118, 0.15)' : 'rgba(240, 192, 32, 0.12)',
-                                          color: isLiveNow ? '#00E676' : '#F0C020',
-                                          fontWeight: 800,
+                                          backgroundColor: isLiveNow ? 'rgba(16, 185, 129, 0.12)' : 'rgba(255, 255, 255, 0.04)',
+                                          color: isLiveNow ? '#34D399' : '#94A3B8',
+                                          fontWeight: 700,
                                           fontSize: '0.74rem',
                                           height: 24,
-                                          border: `1px solid ${isLiveNow ? '#00E676' : '#F0C020'}`,
-                                          borderRadius: 0,
+                                          border: isLiveNow ? '1px solid rgba(16, 185, 129, 0.35)' : '1px solid rgba(255, 255, 255, 0.08)',
+                                          borderRadius: '20px',
                                         }}
                                       />
                                     </Tooltip>
@@ -4003,11 +4056,11 @@ export default function AdminDashboardPage() {
                                       <Typography
                                         variant="caption"
                                         sx={{
-                                          color: '#00E676',
+                                          color: '#34D399',
                                           display: 'block',
                                           mt: 0.3,
                                           fontSize: '0.65rem',
-                                          fontWeight: 800,
+                                          fontWeight: 700,
                                           letterSpacing: '0.02em',
                                         }}
                                       >
@@ -4020,7 +4073,7 @@ export default function AdminDashboardPage() {
                             </TableCell>
 
                             {/* Timestamp Column */}
-                            <TableCell sx={{ py: 2, verticalAlign: 'middle' }}>
+                            <TableCell sx={{ py: 2.2, px: 2.5, verticalAlign: 'middle' }}>
                               <Box>
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, mb: 0.3 }}>
                                   {timeInfo.isRecent ? (
@@ -4029,25 +4082,38 @@ export default function AdminDashboardPage() {
                                         display: 'inline-flex',
                                         alignItems: 'center',
                                         gap: 0.5,
-                                        backgroundColor: 'rgba(0, 230, 118, 0.15)',
-                                        border: '1px solid #00E676',
-                                        px: 0.7,
+                                        backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                                        border: '1px solid rgba(16, 185, 129, 0.3)',
+                                        px: 0.8,
                                         py: 0.1,
-                                        borderRadius: '2px',
+                                        borderRadius: '20px',
                                       }}
                                     >
-                                      <FiberManualRecordIcon sx={{ fontSize: 7, color: '#00E676' }} />
-                                      <Typography variant="caption" sx={{ color: '#00E676', fontWeight: 900, fontSize: '0.7rem' }}>
+                                      <FiberManualRecordIcon sx={{ fontSize: 6, color: '#10B981' }} />
+                                      <Typography variant="caption" sx={{ color: '#34D399', fontWeight: 700, fontSize: '0.7rem' }}>
                                         {timeInfo.text}
                                       </Typography>
                                     </Box>
                                   ) : (
-                                    <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 800, fontSize: '0.75rem' }}>
-                                      {timeInfo.text}
-                                    </Typography>
+                                    <Box
+                                      sx={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: 0.5,
+                                        backgroundColor: 'rgba(255, 255, 255, 0.04)',
+                                        border: '1px solid rgba(255, 255, 255, 0.08)',
+                                        px: 0.8,
+                                        py: 0.1,
+                                        borderRadius: '20px',
+                                      }}
+                                    >
+                                      <Typography variant="caption" sx={{ color: '#94A3B8', fontWeight: 600, fontSize: '0.7rem' }}>
+                                        {timeInfo.text}
+                                      </Typography>
+                                    </Box>
                                   )}
                                 </Box>
-                                <Typography variant="caption" sx={{ color: '#8B949E', display: 'block', fontSize: '0.7rem', fontFamily: 'monospace' }}>
+                                <Typography variant="caption" sx={{ color: '#64748B', display: 'block', fontSize: '0.7rem', fontFamily: 'monospace' }}>
                                   {new Date(log.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} •{' '}
                                   {new Date(log.createdAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
                                 </Typography>
@@ -4056,130 +4122,132 @@ export default function AdminDashboardPage() {
                           </TableRow>
                         );
                       })}
-                  </TableBody>
-                </Table>
-                {/* NUMBERED PAGINATION BAR (1 2 3 ... LIKE THAT) */}
-                <Box
-                  sx={{
-                    display: 'flex',
-                    flexDirection: { xs: 'column', md: 'row' },
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    gap: 2,
-                    px: 3,
-                    py: 2.2,
-                    backgroundColor: '#161B22',
-                    borderTop: '2px solid #30363D',
-                  }}
-                >
-                  {/* Left: Summary and Rows Per Page Selector */}
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
-                    <Typography variant="body2" sx={{ color: '#8B949E', fontSize: '0.84rem' }}>
-                      Showing{' '}
-                      <Box component="span" sx={{ color: '#ffffff', fontWeight: 800 }}>
-                        {filteredVisitors.length === 0 ? 0 : visitorPage * visitorRowsPerPage + 1}
-                      </Box>{' '}
-                      to{' '}
-                      <Box component="span" sx={{ color: '#ffffff', fontWeight: 800 }}>
-                        {Math.min((visitorPage + 1) * visitorRowsPerPage, filteredVisitors.length)}
-                      </Box>{' '}
-                      of{' '}
-                      <Box component="span" sx={{ color: '#F0C020', fontWeight: 900 }}>
-                        {filteredVisitors.length}
-                      </Box>{' '}
-                      visitors
-                      {isAnyVisitorFilterActive && (
-                        <Box component="span" sx={{ color: '#8B949E', ml: 1, fontSize: '0.76rem' }}>
-                          (Filtered from {visitorStats?.recentVisitors?.length ?? 0} total)
-                        </Box>
-                      )}
-                    </Typography>
+                    </TableBody>
+                  </Table>
 
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Typography variant="caption" sx={{ color: '#8B949E', fontWeight: 700 }}>
-                        Per page:
-                      </Typography>
-                      <TextField
-                        select
-                        size="small"
-                        value={visitorRowsPerPage}
-                        onChange={(e) => {
-                          setVisitorRowsPerPage(parseInt(e.target.value, 10));
-                          setVisitorPage(0);
-                        }}
-                        sx={{
-                          width: 85,
-                          '& .MuiOutlinedInput-root': {
-                            backgroundColor: '#0D1117',
-                            color: '#F0C020',
-                            fontWeight: 800,
-                            fontSize: '0.82rem',
-                            height: 32,
-                            borderRadius: '4px',
-                            '& fieldset': { borderColor: '#30363D' },
-                            '&:hover fieldset': { borderColor: '#F0C020' },
-                          },
-                          '& .MuiSelect-icon': { color: '#F0C020' },
-                        }}
-                      >
-                        <MenuItem value={10}>10</MenuItem>
-                        <MenuItem value={20}>20</MenuItem>
-                        <MenuItem value={50}>50</MenuItem>
-                        <MenuItem value={100}>100</MenuItem>
-                      </TextField>
-                    </Box>
-                  </Box>
-
-                  {/* Right: Numbered 1 2 3 ... Pagination Component */}
-                  <Pagination
-                    count={Math.ceil(filteredVisitors.length / visitorRowsPerPage) || 1}
-                    page={visitorPage + 1}
-                    onChange={(_, newPage) => {
-                      setVisitorPage(newPage - 1);
-                    }}
-                    showFirstButton
-                    showLastButton
-                    siblingCount={1}
-                    boundaryCount={1}
-                    variant="outlined"
-                    shape="rounded"
+                  {/* NUMBERED PAGINATION BAR (1 2 3 ... LIKE THAT) */}
+                  <Box
                     sx={{
-                      '& .MuiPagination-ul': {
-                        gap: '4px',
-                      },
-                      '& .MuiPaginationItem-root': {
-                        color: '#C9D1D9',
-                        borderColor: '#30363D',
-                        backgroundColor: '#0D1117',
-                        fontWeight: 700,
-                        fontSize: '0.82rem',
-                        minWidth: 32,
-                        height: 32,
-                        borderRadius: '4px',
-                        transition: 'all 0.15s ease',
-                        '&:hover': {
-                          backgroundColor: '#21262D',
-                          borderColor: '#F0C020',
-                          color: '#F0C020',
-                        },
-                        '&.Mui-selected': {
-                          backgroundColor: '#F0C020 !important',
-                          color: '#121212 !important',
-                          borderColor: '#F0C020 !important',
-                          fontWeight: 900,
-                          boxShadow: '0 0 10px rgba(240, 192, 32, 0.35)',
-                        },
-                        '&.Mui-disabled': {
-                          color: '#484F58',
-                          borderColor: '#21262D',
-                          opacity: 0.4,
-                        },
-                      },
+                      display: 'flex',
+                      flexDirection: { xs: 'column', md: 'row' },
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: 2,
+                      px: 3,
+                      py: 2.2,
+                      backgroundColor: '#0F1623',
+                      borderTop: '1px solid rgba(255, 255, 255, 0.08)',
                     }}
-                  />
-                </Box>
-              </>
-            )}
+                  >
+                    {/* Left: Summary and Rows Per Page Selector */}
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
+                      <Typography variant="body2" sx={{ color: '#94A3B8', fontSize: '0.84rem' }}>
+                        Showing{' '}
+                        <Box component="span" sx={{ color: '#FFFFFF', fontWeight: 700 }}>
+                          {filteredVisitors.length === 0 ? 0 : visitorPage * visitorRowsPerPage + 1}
+                        </Box>{' '}
+                        to{' '}
+                        <Box component="span" sx={{ color: '#FFFFFF', fontWeight: 700 }}>
+                          {Math.min((visitorPage + 1) * visitorRowsPerPage, filteredVisitors.length)}
+                        </Box>{' '}
+                        of{' '}
+                        <Box component="span" sx={{ color: '#38BDF8', fontWeight: 800 }}>
+                          {filteredVisitors.length}
+                        </Box>{' '}
+                        visitors
+                        {isAnyVisitorFilterActive && (
+                          <Box component="span" sx={{ color: '#64748B', ml: 1, fontSize: '0.76rem' }}>
+                            (Filtered from {visitorStats?.recentVisitors?.length ?? 0} total)
+                          </Box>
+                        )}
+                      </Typography>
+
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 600 }}>
+                          Per page:
+                        </Typography>
+                        <TextField
+                          select
+                          size="small"
+                          value={visitorRowsPerPage}
+                          onChange={(e) => {
+                            setVisitorRowsPerPage(parseInt(e.target.value, 10));
+                            setVisitorPage(0);
+                          }}
+                          sx={{
+                            width: 85,
+                            '& .MuiOutlinedInput-root': {
+                              backgroundColor: '#0A0E17',
+                              color: '#F8FAFC',
+                              fontWeight: 700,
+                              fontSize: '0.82rem',
+                              height: 32,
+                              borderRadius: '6px',
+                              '& fieldset': { borderColor: 'rgba(255, 255, 255, 0.1)' },
+                              '&:hover fieldset': { borderColor: '#38BDF8' },
+                              '&.Mui-focused fieldset': { borderColor: '#38BDF8' },
+                            },
+                            '& .MuiSelect-icon': { color: '#94A3B8' },
+                          }}
+                        >
+                          <MenuItem value={10}>10</MenuItem>
+                          <MenuItem value={20}>20</MenuItem>
+                          <MenuItem value={50}>50</MenuItem>
+                          <MenuItem value={100}>100</MenuItem>
+                        </TextField>
+                      </Box>
+                    </Box>
+
+                    {/* Right: Numbered 1 2 3 ... Pagination Component */}
+                    <Pagination
+                      count={Math.ceil(filteredVisitors.length / visitorRowsPerPage) || 1}
+                      page={visitorPage + 1}
+                      onChange={(_, newPage) => {
+                        setVisitorPage(newPage - 1);
+                      }}
+                      showFirstButton
+                      showLastButton
+                      siblingCount={1}
+                      boundaryCount={1}
+                      variant="outlined"
+                      shape="rounded"
+                      sx={{
+                        '& .MuiPagination-ul': {
+                          gap: '6px',
+                        },
+                        '& .MuiPaginationItem-root': {
+                          color: '#94A3B8',
+                          borderColor: 'rgba(255, 255, 255, 0.08)',
+                          backgroundColor: 'rgba(255, 255, 255, 0.03)',
+                          fontWeight: 700,
+                          fontSize: '0.82rem',
+                          minWidth: 32,
+                          height: 32,
+                          borderRadius: '6px',
+                          transition: 'all 0.15s ease',
+                          '&:hover': {
+                            backgroundColor: 'rgba(56, 189, 248, 0.12)',
+                            borderColor: '#38BDF8',
+                            color: '#38BDF8',
+                          },
+                          '&.Mui-selected': {
+                            backgroundColor: '#38BDF8 !important',
+                            color: '#0A0E17 !important',
+                            borderColor: '#38BDF8 !important',
+                            fontWeight: 900,
+                            boxShadow: '0 0 12px rgba(56, 189, 248, 0.35)',
+                          },
+                          '&.Mui-disabled': {
+                            color: '#475569',
+                            borderColor: 'rgba(255, 255, 255, 0.04)',
+                            opacity: 0.35,
+                          },
+                        },
+                      }}
+                    />
+                  </Box>
+                </>
+              )}
             </TableContainer>
           </>
         )}
