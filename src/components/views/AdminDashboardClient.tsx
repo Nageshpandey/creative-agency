@@ -73,7 +73,9 @@ import MapIcon from '@mui/icons-material/Map';
 import AspectRatioIcon from '@mui/icons-material/AspectRatio';
 import ShieldIcon from '@mui/icons-material/Shield';
 import TableViewIcon from '@mui/icons-material/TableView';
+import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import * as XLSX from 'xlsx';
+import { generateBotAuditPdf } from '@/lib/botAuditPdfGenerator';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import RichTextEditor from '@/components/RichTextEditor';
@@ -518,6 +520,7 @@ export default function AdminDashboardPage() {
   const [visitorSearch, setVisitorSearch] = useState<string>('');
   const [clearVisitorsModal, setClearVisitorsModal] = useState<boolean>(false);
   const [copiedIp, setCopiedIp] = useState<string | null>(null);
+  const [downloadingPdf, setDownloadingPdf] = useState<boolean>(false);
 
   // Visitor Filter States
   const [visitorDatePreset, setVisitorDatePreset] = useState<'all' | 'today' | 'yesterday' | '7days' | '30days' | 'custom'>('all');
@@ -1164,6 +1167,28 @@ export default function AdminDashboardPage() {
     setSnackbar({ open: true, message: 'CSV report exported successfully.', severity: 'success' });
   };
 
+  const handleDownloadBotAuditPdf = () => {
+    try {
+      setDownloadingPdf(true);
+      const list = visitorStats?.recentVisitors || [];
+      generateBotAuditPdf(list);
+      setSnackbar({
+        open: true,
+        message: 'Bot Crawl & SEO Audit PDF generated and downloaded successfully!',
+        severity: 'success',
+      });
+    } catch (err) {
+      console.error('Error generating Bot Audit PDF:', err);
+      setSnackbar({
+        open: true,
+        message: 'Failed to generate Bot Audit PDF report.',
+        severity: 'error',
+      });
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
+
   const handleCopyIp = (ip: string, id: string) => {
     if (typeof navigator !== 'undefined') {
       navigator.clipboard.writeText(ip);
@@ -1800,6 +1825,25 @@ export default function AdminDashboardPage() {
 
             {activeTab === 'visitors' && (
               <>
+                <Button
+                  onClick={handleDownloadBotAuditPdf}
+                  disabled={downloadingPdf}
+                  variant="contained"
+                  startIcon={downloadingPdf ? <CircularProgress size={16} sx={{ color: '#ffffff' }} /> : <PictureAsPdfIcon />}
+                  sx={{
+                    background: 'linear-gradient(135deg, #E11D48 0%, #BE123C 100%)',
+                    color: '#ffffff',
+                    fontWeight: 900,
+                    letterSpacing: '0.04em',
+                    border: '2px solid #FB7185',
+                    boxShadow: '4px 4px 0px #FB7185',
+                    '&:hover': {
+                      background: 'linear-gradient(135deg, #BE123C 0%, #9F1239 100%)',
+                    },
+                  }}
+                >
+                  {downloadingPdf ? 'GENERATING...' : 'BOT AUDIT (PDF)'}
+                </Button>
                 <Button
                   onClick={handleExportVisitorExcel}
                   variant="contained"
@@ -3327,83 +3371,128 @@ export default function AdminDashboardPage() {
               </Grid>
             </Grid>
 
-            {/* Quick Segment Filter Chips for Instant One-Click Filtering */}
-            <Box sx={{ mb: 2.5, display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-              <Typography
-                variant="caption"
+            {/* Quick Segment Filter Chips for Instant One-Click Filtering & Bot Audit PDF */}
+            <Box
+              sx={{
+                mb: 2.5,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 1.5,
+                flexWrap: 'wrap',
+              }}
+            >
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                <Typography
+                  variant="caption"
+                  sx={{
+                    color: '#94A3B8',
+                    fontWeight: 700,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.08em',
+                    mr: 0.5,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 0.6,
+                    fontSize: '0.72rem',
+                  }}
+                >
+                  <SmartToyIcon sx={{ fontSize: 16, color: '#38BDF8' }} /> QUICK FILTER:
+                </Typography>
+                {[
+                  { id: 'all', label: 'All Traffic', count: visitorStats?.recentVisitors?.length ?? 0, icon: '🌐', color: '#38BDF8' },
+                  { id: 'human_only', label: 'Real Visitors', count: botMetrics.humansCount, icon: '👤', color: '#34D399' },
+                  { id: 'all_bots', label: 'All Bots', count: botMetrics.totalBotsCount, icon: '🤖', color: '#F472B6' },
+                  { id: 'ai_bots', label: 'AI Crawlers', count: botMetrics.aiBotsCount, icon: '🧠', color: '#C084FC' },
+                  { id: 'search_bots', label: 'Search Engines', count: botMetrics.searchBotsCount, icon: '🔍', color: '#60A5FA' },
+                  { id: 'seo_bots', label: 'SEO Audits', count: botMetrics.seoBotsCount, icon: '📊', color: '#FBBF24' },
+                  { id: 'social_bots', label: 'Social Previews', count: botMetrics.socialBotsCount, icon: '💬', color: '#2DD4BF' },
+                ].map((chip) => {
+                  const isActive = visitorBotFilter === chip.id;
+                  return (
+                    <Chip
+                      key={chip.id}
+                      onClick={() => {
+                        setVisitorBotFilter(chip.id);
+                        setVisitorPage(0);
+                      }}
+                      label={
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
+                          <span>{chip.icon}</span>
+                          <span>{chip.label}</span>
+                          <Box
+                            component="span"
+                            sx={{
+                              px: 0.8,
+                              py: 0.1,
+                              borderRadius: '10px',
+                              fontSize: '0.7rem',
+                              fontWeight: 800,
+                              backgroundColor: isActive ? 'rgba(0,0,0,0.3)' : 'rgba(255,255,255,0.06)',
+                              color: isActive ? '#0A0E17' : '#94A3B8',
+                            }}
+                          >
+                            {chip.count}
+                          </Box>
+                        </Box>
+                      }
+                      sx={{
+                        cursor: 'pointer',
+                        fontWeight: 700,
+                        fontSize: '0.76rem',
+                        height: 32,
+                        borderRadius: '20px',
+                        backgroundColor: isActive ? chip.color : 'rgba(255, 255, 255, 0.03)',
+                        color: isActive ? '#0A0E17' : '#94A3B8',
+                        border: '1px solid',
+                        borderColor: isActive ? chip.color : 'rgba(255, 255, 255, 0.08)',
+                        boxShadow: isActive ? `0 0 12px ${chip.color}55` : 'none',
+                        transition: 'all 0.18s ease',
+                        '&:hover': {
+                          backgroundColor: isActive ? chip.color : 'rgba(255, 255, 255, 0.06)',
+                          borderColor: chip.color,
+                          color: isActive ? '#0A0E17' : '#FFFFFF',
+                          transform: 'translateY(-1px)',
+                        },
+                      }}
+                    />
+                  );
+                })}
+              </Box>
+
+              <Button
+                onClick={handleDownloadBotAuditPdf}
+                disabled={downloadingPdf}
+                size="small"
+                startIcon={
+                  downloadingPdf ? (
+                    <CircularProgress size={14} sx={{ color: '#ffffff' }} />
+                  ) : (
+                    <PictureAsPdfIcon sx={{ fontSize: 17 }} />
+                  )
+                }
                 sx={{
-                  color: '#94A3B8',
-                  fontWeight: 700,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.08em',
-                  mr: 0.5,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 0.6,
-                  fontSize: '0.72rem',
+                  background: 'linear-gradient(135deg, #0284C7 0%, #2563EB 100%)',
+                  color: '#ffffff',
+                  fontWeight: 800,
+                  fontSize: '0.78rem',
+                  letterSpacing: '0.02em',
+                  px: 2,
+                  py: 0.7,
+                  borderRadius: '20px',
+                  border: '1px solid rgba(56, 189, 248, 0.4)',
+                  boxShadow: '0 4px 14px rgba(37, 99, 235, 0.35)',
+                  textTransform: 'none',
+                  transition: 'all 0.2s ease',
+                  '&:hover': {
+                    background: 'linear-gradient(135deg, #0369A1 0%, #1D4ED8 100%)',
+                    boxShadow: '0 6px 20px rgba(37, 99, 235, 0.55)',
+                    transform: 'translateY(-1px)',
+                  },
                 }}
               >
-                <SmartToyIcon sx={{ fontSize: 16, color: '#38BDF8' }} /> QUICK FILTER:
-              </Typography>
-              {[
-                { id: 'all', label: 'All Traffic', count: visitorStats?.recentVisitors?.length ?? 0, icon: '🌐', color: '#38BDF8' },
-                { id: 'human_only', label: 'Real Visitors', count: botMetrics.humansCount, icon: '👤', color: '#34D399' },
-                { id: 'all_bots', label: 'All Bots', count: botMetrics.totalBotsCount, icon: '🤖', color: '#F472B6' },
-                { id: 'ai_bots', label: 'AI Crawlers', count: botMetrics.aiBotsCount, icon: '🧠', color: '#C084FC' },
-                { id: 'search_bots', label: 'Search Engines', count: botMetrics.searchBotsCount, icon: '🔍', color: '#60A5FA' },
-                { id: 'seo_bots', label: 'SEO Audits', count: botMetrics.seoBotsCount, icon: '📊', color: '#FBBF24' },
-                { id: 'social_bots', label: 'Social Previews', count: botMetrics.socialBotsCount, icon: '💬', color: '#2DD4BF' },
-              ].map((chip) => {
-                const isActive = visitorBotFilter === chip.id;
-                return (
-                  <Chip
-                    key={chip.id}
-                    onClick={() => {
-                      setVisitorBotFilter(chip.id);
-                      setVisitorPage(0);
-                    }}
-                    label={
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
-                        <span>{chip.icon}</span>
-                        <span>{chip.label}</span>
-                        <Box
-                          component="span"
-                          sx={{
-                            px: 0.8,
-                            py: 0.1,
-                            borderRadius: '10px',
-                            fontSize: '0.7rem',
-                            fontWeight: 800,
-                            backgroundColor: isActive ? 'rgba(0,0,0,0.3)' : 'rgba(255,255,255,0.06)',
-                            color: isActive ? '#0A0E17' : '#94A3B8',
-                          }}
-                        >
-                          {chip.count}
-                        </Box>
-                      </Box>
-                    }
-                    sx={{
-                      cursor: 'pointer',
-                      fontWeight: 700,
-                      fontSize: '0.76rem',
-                      height: 32,
-                      borderRadius: '20px',
-                      backgroundColor: isActive ? chip.color : 'rgba(255, 255, 255, 0.03)',
-                      color: isActive ? '#0A0E17' : '#94A3B8',
-                      border: '1px solid',
-                      borderColor: isActive ? chip.color : 'rgba(255, 255, 255, 0.08)',
-                      boxShadow: isActive ? `0 0 12px ${chip.color}55` : 'none',
-                      transition: 'all 0.18s ease',
-                      '&:hover': {
-                        backgroundColor: isActive ? chip.color : 'rgba(255, 255, 255, 0.06)',
-                        borderColor: chip.color,
-                        color: isActive ? '#0A0E17' : '#FFFFFF',
-                        transform: 'translateY(-1px)',
-                      },
-                    }}
-                  />
-                );
-              })}
+                {downloadingPdf ? 'Generating PDF Audit...' : 'Download Bot Crawl Audit (PDF)'}
+              </Button>
             </Box>
 
             {/* LIVE VISITOR LOGS TABLE */}
