@@ -20,12 +20,56 @@ export async function generateMetadata({
     };
   }
 
-  const rawOgImg = blog.ogImage && blog.ogImage.trim() ? blog.ogImage.trim() : blog.coverImage;
-  const coverImg = rawOgImg
-    ? rawOgImg.startsWith('http')
-      ? rawOgImg
-      : `https://www.codeminerals.com${rawOgImg.startsWith('/') ? '' : '/'}${rawOgImg}`
-    : 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&h=630&q=80';
+  function getOptimizedOgImage(rawUrl: string | undefined, currentSlug: string) {
+    const dynamicOgUrl = `https://www.codeminerals.com/blogs/${currentSlug}/opengraph-image`;
+
+    if (!rawUrl || !rawUrl.trim()) {
+      return {
+        url: dynamicOgUrl,
+        secureUrl: dynamicOgUrl,
+        width: 1200,
+        height: 630,
+        type: 'image/png',
+      };
+    }
+
+    let formatted = rawUrl.trim();
+    if (!formatted.startsWith('http')) {
+      formatted = `https://www.codeminerals.com${formatted.startsWith('/') ? '' : '/'}${formatted}`;
+    }
+
+    // Optimize Unsplash images for WhatsApp scraper (<300KB, guaranteed JPEG, exact 1200x630)
+    if (formatted.includes('images.unsplash.com')) {
+      try {
+        const u = new URL(formatted);
+        u.searchParams.set('fm', 'jpg');
+        u.searchParams.delete('auto');
+        u.searchParams.set('fit', 'crop');
+        u.searchParams.set('w', '1200');
+        u.searchParams.set('h', '630');
+        u.searchParams.set('q', '75');
+        formatted = u.toString();
+      } catch {
+        // preserve formatted if URL parse fails
+      }
+      return {
+        url: formatted,
+        secureUrl: formatted,
+        width: 1200,
+        height: 630,
+        type: 'image/jpeg',
+      };
+    }
+
+    const isPng = formatted.toLowerCase().endsWith('.png');
+    return {
+      url: formatted,
+      secureUrl: formatted,
+      width: 1200,
+      height: 630,
+      type: isPng ? 'image/png' : 'image/jpeg',
+    };
+  }
 
   const RANGE = { min: 50, max: 60 };
   const SITE_NAME = 'Code Minerals';
@@ -51,6 +95,25 @@ export async function generateMetadata({
   } else if (finalDescription.length < 120 && finalDescription.length > 0) {
     finalDescription = `${finalDescription} Read technical insights, architecture patterns, and engineering guides from Code Minerals.`.slice(0, 155);
   }
+
+  const rawOgImg = blog.ogImage && blog.ogImage.trim() ? blog.ogImage.trim() : blog.coverImage;
+  const primaryOg = getOptimizedOgImage(rawOgImg, slug);
+  const dynamicFallbackUrl = `https://www.codeminerals.com/blogs/${slug}/opengraph-image`;
+  const isPrimaryDynamic = primaryOg.url.includes('/opengraph-image');
+
+  const ogImages = isPrimaryDynamic
+    ? [{ ...primaryOg, alt: fittedTitle }]
+    : [
+        { ...primaryOg, alt: fittedTitle },
+        {
+          url: dynamicFallbackUrl,
+          secureUrl: dynamicFallbackUrl,
+          width: 1200,
+          height: 630,
+          type: 'image/png',
+          alt: fittedTitle,
+        },
+      ];
 
   const canonicalUrl = blog.canonicalUrl && blog.canonicalUrl.trim()
     ? blog.canonicalUrl.trim()
@@ -78,20 +141,13 @@ export async function generateMetadata({
       publishedTime: blog.publishedAt,
       modifiedTime: blog.publishedAt,
       authors: [blog.author || 'Code Minerals Team'],
-      images: [
-        {
-          url: coverImg,
-          width: 1200,
-          height: 630,
-          alt: fittedTitle,
-        },
-      ],
+      images: ogImages,
     },
     twitter: {
       card: 'summary_large_image',
       title: fittedTitle,
       description: finalDescription,
-      images: [coverImg],
+      images: [primaryOg.url],
     },
   };
 }

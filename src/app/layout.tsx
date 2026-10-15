@@ -87,9 +87,11 @@ export const metadata: Metadata = {
       'We craft high-performance digital products, Next.js web applications, SaaS platforms, AI automation systems, and graphic design collateral.',
     images: [
       {
-        url: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80',
+        url: 'https://www.codeminerals.com/opengraph-image',
+        secureUrl: 'https://www.codeminerals.com/opengraph-image',
         width: 1200,
         height: 630,
+        type: 'image/png',
         alt: 'Code Minerals - Software Engineering & Digital Studio',
       },
     ],
@@ -99,7 +101,7 @@ export const metadata: Metadata = {
     title: 'Code Minerals | Software Engineering & AI Solutions',
     description:
       'Engineered for performance: Full-stack web apps, SaaS portals, custom AI engines, and brutalist design systems.',
-    images: ['https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80'],
+    images: ['https://www.codeminerals.com/opengraph-image'],
   },
   other: {
     'article:published_time': '2026-08-01T00:00:00.000Z',
