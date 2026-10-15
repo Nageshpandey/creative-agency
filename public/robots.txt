@@ -3,11 +3,14 @@ Allow: /
 Disallow: /codemineralbase/
 Disallow: /api/admin/
 
-# AI Crawlers Allow Rules (GEO Optimization)
+# AI Search & LLM Crawlers (GEO / SearchGPT Optimization)
 User-agent: GPTBot
 Allow: /
 
 User-agent: ChatGPT-User
+Allow: /
+
+User-agent: OAI-SearchBot
 Allow: /
 
 User-agent: PerplexityBot
@@ -19,4 +22,23 @@ Allow: /
 User-agent: Claude-Web
 Allow: /
 
+User-agent: Applebot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: ByteSpider
+Allow: /
+
+User-agent: Diffbot
+Allow: /
+
+User-agent: Cohere-ai
+Allow: /
+
 Sitemap: https://www.codeminerals.com/sitemap.xml
+
