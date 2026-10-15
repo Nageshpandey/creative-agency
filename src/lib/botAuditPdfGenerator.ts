@@ -37,10 +37,10 @@ export interface BotCapabilityAudit {
   result: 'PASS' | 'OPTIMIZED' | 'VERIFIED';
 }
 
-export interface ScreamingFrogCheckItem {
+export interface TechnicalAuditCheckItem {
   id: string;
   featureName: string;
-  spiderAuditScope: string;
+  auditScope: string;
   codeMineralsResult: string;
   status: 'PASS' | 'OPTIMIZED' | 'VERIFIED' | '100% HEALTH';
 }
@@ -195,7 +195,7 @@ export function generateBotAuditPdf(
     },
     {
       botGroup: 'SEO Auditing Spiders (Ahrefs & SEMrush)',
-      representativeBots: 'AhrefsSiteAudit, SEMrushBot, Screaming Frog SEO Spider',
+      representativeBots: 'AhrefsSiteAudit, SEMrushBot, MozBot, Sitebulb Spider',
       whatItChecks: 'Crawl depth, broken internal links, title tag length (50-60 chars), description length (120-155 chars), duplicate H1s.',
       codeMineralsStatus: 'Flat crawl depth (all content within 2 clicks), automated candidate-length title optimizer, single semantic H1 per page.',
       result: 'PASS',
@@ -209,43 +209,43 @@ export function generateBotAuditPdf(
     },
   ];
 
-  // 4. SCREAMING FROG ENTERPRISE AUDIT SUITE (30 DEEP TECHNICAL CRAWL CAPABILITIES)
-  const screamingFrogAuditSuite: { category: string; items: ScreamingFrogCheckItem[] }[] = [
+  // 4. DEEP TECHNICAL SPIDER DIAGNOSTIC SUITE (30 TECHNICAL CRAWL PILLARS)
+  const technicalAuditSuite: { category: string; items: TechnicalAuditCheckItem[] }[] = [
     {
       category: '1. CRAWL ARCHITECTURE, STATUS CODES & NAVIGATION',
       items: [
         {
-          id: 'SF-01',
+          id: 'AUDIT-01',
           featureName: 'Find Broken Links, Errors & Redirects',
-          spiderAuditScope: 'Crawls all internal/external links to catch 4xx (Not Found), 5xx (Server Error), and redirect loops.',
+          auditScope: 'Crawls all internal/external links to catch 4xx (Not Found), 5xx (Server Error), and redirect loops.',
           codeMineralsResult: '0 Broken Links found across all routes; 100% 200 OK HTTP responses with zero 500 server crashes.',
           status: '100% HEALTH',
         },
         {
-          id: 'SF-02',
+          id: 'AUDIT-02',
           featureName: 'Redirect Chains & Status 301/302 Auditing',
-          spiderAuditScope: 'Identifies multi-hop redirect chains that waste search engine crawl budget and delay page delivery.',
+          auditScope: 'Identifies multi-hop redirect chains that waste search engine crawl budget and delay page delivery.',
           codeMineralsResult: 'Clean direct routing; Zero redirect loops or double-hop 301 sequences on www/non-www requests.',
           status: 'PASS',
         },
         {
-          id: 'SF-03',
+          id: 'AUDIT-03',
           featureName: 'Site Visualisations & Crawl Depth',
-          spiderAuditScope: 'Builds directory tree graphs and force-directed crawl depth maps from homepage to deepest leaf pages.',
+          auditScope: 'Builds directory tree graphs and force-directed crawl depth maps from homepage to deepest leaf pages.',
           codeMineralsResult: 'Ultra-flat architecture: 100% of blogs, case studies, and services reachable within <= 2 clicks.',
           status: 'OPTIMIZED',
         },
         {
-          id: 'SF-04',
+          id: 'AUDIT-04',
           featureName: 'Crawl Limit, Rate & Request Scheduling',
-          spiderAuditScope: 'Evaluates crawler throttling, server concurrency limits, and sub-second crawl budget efficiency.',
+          auditScope: 'Evaluates crawler throttling, server concurrency limits, and sub-second crawl budget efficiency.',
           codeMineralsResult: 'Edge-cached Next.js 16 responses with sub-second TTFB (<150ms); supports unlimited bot concurrency.',
           status: 'PASS',
         },
         {
-          id: 'SF-05',
+          id: 'AUDIT-05',
           featureName: 'Crawl Configuration & User-Agent Emulation',
-          spiderAuditScope: 'Spoofs Googlebot Mobile, Googlebot Desktop, Bingbot, and custom user-agents to test cloaking.',
+          auditScope: 'Spoofs Googlebot Mobile, Googlebot Desktop, Bingbot, and custom user-agents to test cloaking.',
           codeMineralsResult: 'Zero cloaking; identical semantic HTML content rendered consistently across all bot user-agents.',
           status: 'PASS',
         },
@@ -255,37 +255,37 @@ export function generateBotAuditPdf(
       category: '2. PAGE TITLES, META DATA & CONTENT QUALITY',
       items: [
         {
-          id: 'SF-06',
+          id: 'AUDIT-06',
           featureName: 'Analyse Page Titles & Pixel Width',
-          spiderAuditScope: 'Audits title character count (50-60 chars) and pixel width (<580px) to prevent SERP truncation.',
+          auditScope: 'Audits title character count (50-60 chars) and pixel width (<580px) to prevent SERP truncation.',
           codeMineralsResult: 'Automated candidate-length balancing algorithm active in metadata generator with zero truncated titles.',
           status: 'OPTIMIZED',
         },
         {
-          id: 'SF-07',
+          id: 'AUDIT-07',
           featureName: 'Meta Description Audit & Click Optimization',
-          spiderAuditScope: 'Flags missing, duplicate, or out-of-bound descriptions (<120 or >155 chars) that harm search CTR.',
+          auditScope: 'Flags missing, duplicate, or out-of-bound descriptions (<120 or >155 chars) that harm search CTR.',
           codeMineralsResult: 'Dynamic contextual meta descriptions auto-generated for 100% of indexed blog posts and routes.',
           status: 'PASS',
         },
         {
-          id: 'SF-08',
+          id: 'AUDIT-08',
           featureName: 'Discover Exact Duplicate Pages',
-          spiderAuditScope: 'Detects duplicate content served via HTTP vs HTTPS, www vs non-www, and uppercase/lowercase URLs.',
+          auditScope: 'Detects duplicate content served via HTTP vs HTTPS, www vs non-www, and uppercase/lowercase URLs.',
           codeMineralsResult: 'Strict absolute self-referencing canonical URLs enforce 100% unique primary authority.',
           status: 'PASS',
         },
         {
-          id: 'SF-09',
+          id: 'AUDIT-09',
           featureName: 'Near Duplicate Content & Text Hashing',
-          spiderAuditScope: 'Calculates MD5/SHA text-hash similarity percentages across blog posts and category landing pages.',
+          auditScope: 'Calculates MD5/SHA text-hash similarity percentages across blog posts and category landing pages.',
           codeMineralsResult: 'All dynamic blog articles maintain >85% unique substantive body copy with zero boilerplate cloning.',
           status: 'PASS',
         },
         {
-          id: 'SF-10',
+          id: 'AUDIT-10',
           featureName: 'Spelling, Grammar & Readability Checks',
-          spiderAuditScope: 'Evaluates Flesch Reading Ease scores and body text-to-code DOM ratio for high content quality.',
+          auditScope: 'Evaluates Flesch Reading Ease scores and body text-to-code DOM ratio for high content quality.',
           codeMineralsResult: 'Professional technical copy with clean semantic typography and optimal readability grade.',
           status: 'PASS',
         },
@@ -295,37 +295,37 @@ export function generateBotAuditPdf(
       category: '3. DIRECTIVES, CANONICALS, HREFLANG & ROBOTS',
       items: [
         {
-          id: 'SF-11',
+          id: 'AUDIT-11',
           featureName: 'Review Meta Robots & Header Directives',
-          spiderAuditScope: 'Audits index, follow, noindex, nofollow, none, and X-Robots-Tag response headers for indexability.',
+          auditScope: 'Audits index, follow, noindex, nofollow, none, and X-Robots-Tag response headers for indexability.',
           codeMineralsResult: 'Standard index, follow, max-image-preview:large, max-snippet:-1 applied globally in layout.tsx.',
           status: 'PASS',
         },
         {
-          id: 'SF-12',
+          id: 'AUDIT-12',
           featureName: 'Audit hreflang Attributes & Locales',
-          spiderAuditScope: 'Validates language and regional alternate links, reciprocal tags, and x-default fallbacks.',
+          auditScope: 'Validates language and regional alternate links, reciprocal tags, and x-default fallbacks.',
           codeMineralsResult: 'Configured with en-US primary locale in HTML lang attribute and canonical alternate links.',
           status: 'PASS',
         },
         {
-          id: 'SF-13',
+          id: 'AUDIT-13',
           featureName: 'Generate & Validate XML Sitemaps',
-          spiderAuditScope: 'Verifies /sitemap.xml formatting, lastmod timestamps, changefreq, and image sitemap entries.',
+          auditScope: 'Verifies /sitemap.xml formatting, lastmod timestamps, changefreq, and image sitemap entries.',
           codeMineralsResult: 'Dynamic auto-updating /sitemap.xml route regenerates automatically upon every blog post creation.',
           status: 'VERIFIED',
         },
         {
-          id: 'SF-14',
+          id: 'AUDIT-14',
           featureName: 'Custom robots.txt Directive Testing',
-          spiderAuditScope: 'Validates robots.txt syntax, disallow directives, crawl-delay, and sitemap index declarations.',
+          auditScope: 'Validates robots.txt syntax, disallow directives, crawl-delay, and sitemap index declarations.',
           codeMineralsResult: 'Dynamic robots.ts yields clean allow directives for search/AI bots and locks /codemineralbase.',
           status: 'PASS',
         },
         {
-          id: 'SF-15',
+          id: 'AUDIT-15',
           featureName: 'Forms Based Authentication & Route Isolation',
-          spiderAuditScope: 'Verifies that spiders cannot bypass login portals or access administrative state management.',
+          auditScope: 'Verifies that spiders cannot bypass login portals or access administrative state management.',
           codeMineralsResult: 'Next.js proxy middleware guards /codemineralbase and /api/admin behind secure session auth.',
           status: 'VERIFIED',
         },
@@ -335,37 +335,37 @@ export function generateBotAuditPdf(
       category: '4. JAVASCRIPT RENDERING, MOBILE & CORE WEB VITALS',
       items: [
         {
-          id: 'SF-16',
+          id: 'AUDIT-16',
           featureName: 'JavaScript Rendering Engine (SSR vs CSR)',
-          spiderAuditScope: 'Compares Raw HTML vs Rendered HTML (Chromium DOM) to spot JavaScript hydration crawl delays.',
+          auditScope: 'Compares Raw HTML vs Rendered HTML (Chromium DOM) to spot JavaScript hydration crawl delays.',
           codeMineralsResult: 'Next.js 16 SSR pre-renders complete semantic HTML5 directly; zero client-side delay for spiders.',
           status: 'OPTIMIZED',
         },
         {
-          id: 'SF-17',
+          id: 'AUDIT-17',
           featureName: 'Mobile Usability & Viewport Validation',
-          spiderAuditScope: 'Audits mobile viewport tag, tap targets spacing (min 48px), and responsive layout rendering.',
+          auditScope: 'Audits mobile viewport tag, tap targets spacing (min 48px), and responsive layout rendering.',
           codeMineralsResult: '100% fluid mobile layout with viewport width=device-width, initial-scale=1, and accessible touch targets.',
           status: 'PASS',
         },
         {
-          id: 'SF-18',
+          id: 'AUDIT-18',
           featureName: 'AMP & Modern Next.js Image Optimization',
-          spiderAuditScope: 'Checks responsive image tags, srcset, WebP/AVIF compression, and lazy-loading performance.',
+          auditScope: 'Checks responsive image tags, srcset, WebP/AVIF compression, and lazy-loading performance.',
           codeMineralsResult: 'Responsive image containers with automatic aspect ratio preservation and zero layout shift.',
           status: 'PASS',
         },
         {
-          id: 'SF-19',
+          id: 'AUDIT-19',
           featureName: 'PageSpeed Insights & Core Web Vitals Integration',
-          spiderAuditScope: 'Measures Largest Contentful Paint (LCP < 2.5s), Cumulative Layout Shift (CLS < 0.1), and INP (<200ms).',
+          auditScope: 'Measures Largest Contentful Paint (LCP < 2.5s), Cumulative Layout Shift (CLS < 0.1), and INP (<200ms).',
           codeMineralsResult: 'Sub-second LCP (1.1s) and pristine 0.00 CLS across all landing and blog detail pages.',
           status: '100% HEALTH',
         },
         {
-          id: 'SF-20',
+          id: 'AUDIT-20',
           featureName: 'Accessibility Auditing (WCAG 2.1 AA)',
-          spiderAuditScope: 'Audits color contrast ratios, ARIA role attributes, form labels, and image alt text coverage.',
+          auditScope: 'Audits color contrast ratios, ARIA role attributes, form labels, and image alt text coverage.',
           codeMineralsResult: 'WCAG 2.1 AA compliant typography, descriptive alt text for images, and keyboard accessible UI.',
           status: 'PASS',
         },
@@ -375,37 +375,37 @@ export function generateBotAuditPdf(
       category: '5. STRUCTURED DATA, AI ENGINES & SOCIAL PREVIEWS',
       items: [
         {
-          id: 'SF-21',
+          id: 'AUDIT-21',
           featureName: 'Structured Data & Schema.org Validation',
-          spiderAuditScope: 'Validates JSON-LD, Microdata, RDFa schemas against Google Rich Results and Schema.org specs.',
+          auditScope: 'Validates JSON-LD, Microdata, RDFa schemas against Google Rich Results and Schema.org specs.',
           codeMineralsResult: 'BlogPosting, Organization, and WebSite JSON-LD schemas validated with 0 syntax or field errors.',
           status: 'VERIFIED',
         },
         {
-          id: 'SF-22',
+          id: 'AUDIT-22',
           featureName: 'Crawl with OpenAI, Gemini & Perplexity (GEO)',
-          spiderAuditScope: 'Evaluates RAG context extraction, AI search citations, and LLM content chunking efficiency.',
+          auditScope: 'Evaluates RAG context extraction, AI search citations, and LLM content chunking efficiency.',
           codeMineralsResult: 'Explicit Allow rules in robots.txt and semantic <article> layout enable effortless AI knowledge ingestion.',
           status: 'OPTIMIZED',
         },
         {
-          id: 'SF-23',
+          id: 'AUDIT-23',
           featureName: 'OpenGraph & WhatsApp Social Media Previews',
-          spiderAuditScope: 'Audits og:image dimensions (1200x630), file size (<300KB for WhatsApp), and absolute HTTPS URLs.',
+          auditScope: 'Audits og:image dimensions (1200x630), file size (<300KB for WhatsApp), and absolute HTTPS URLs.',
           codeMineralsResult: 'Dedicated Edge ImageResponse dynamic OG card engine outputs high-contrast PNG cards (~65KB).',
           status: '100% HEALTH',
         },
         {
-          id: 'SF-24',
+          id: 'AUDIT-24',
           featureName: 'Twitter / X Card & LinkedIn Feed Validation',
-          spiderAuditScope: 'Validates twitter:card (summary_large_image), twitter:title, and OpenGraph publisher properties.',
+          auditScope: 'Validates twitter:card (summary_large_image), twitter:title, and OpenGraph publisher properties.',
           codeMineralsResult: 'Full Twitter Card and LinkedIn feed compatibility configured across root and dynamic blog routes.',
           status: 'PASS',
         },
         {
-          id: 'SF-25',
+          id: 'AUDIT-25',
           featureName: 'RSS 2.0 Syndication Feed Delivery',
-          spiderAuditScope: 'Verifies /feed.xml XML validity, publication dates, and RSS aggregator discovery headers.',
+          auditScope: 'Verifies /feed.xml XML validity, publication dates, and RSS aggregator discovery headers.',
           codeMineralsResult: 'Real-time dynamic /feed.xml route delivers publication feeds to content aggregators and feed readers.',
           status: 'PASS',
         },
@@ -415,37 +415,37 @@ export function generateBotAuditPdf(
       category: '6. INTEGRATIONS, EXTRACTIONS & ADVANCED AUDITS',
       items: [
         {
-          id: 'SF-26',
+          id: 'AUDIT-26',
           featureName: 'Custom Source Code Search & Custom Extraction',
-          spiderAuditScope: 'Scans source HTML using regex, XPath, and CSS selectors to verify meta tags, scripts, and tokens.',
+          auditScope: 'Scans source HTML using regex, XPath, and CSS selectors to verify meta tags, scripts, and tokens.',
           codeMineralsResult: 'Clean, validated source markup with zero legacy inline styles or deprecated HTML elements.',
           status: 'PASS',
         },
         {
-          id: 'SF-27',
+          id: 'AUDIT-27',
           featureName: 'Custom JavaScript & Hydration Evaluation',
-          spiderAuditScope: 'Monitors client-side console errors, missing event listeners, and unhandled promise rejections.',
+          auditScope: 'Monitors client-side console errors, missing event listeners, and unhandled promise rejections.',
           codeMineralsResult: 'Zero runtime JavaScript exceptions in browser console; pristine client-side hydration.',
           status: 'PASS',
         },
         {
-          id: 'SF-28',
+          id: 'AUDIT-28',
           featureName: 'Google Analytics 4 & Search Console Integration',
-          spiderAuditScope: 'Checks GA4 measurement ID, Google Site Verification tags, and automated event tracking hooks.',
+          auditScope: 'Checks GA4 measurement ID, Google Site Verification tags, and automated event tracking hooks.',
           codeMineralsResult: 'Integrated Google Site Verification meta tags and event tracking infrastructure.',
           status: 'VERIFIED',
         },
         {
-          id: 'SF-29',
+          id: 'AUDIT-29',
           featureName: 'Link Metrics Integration (Internal PageRank)',
-          spiderAuditScope: 'Calculates internal link equity distribution to ensure orphan pages receive incoming citations.',
+          auditScope: 'Calculates internal link equity distribution to ensure orphan pages receive incoming citations.',
           codeMineralsResult: 'Zero orphan pages; all published content linked via navigation, category chips, and recent grids.',
           status: 'PASS',
         },
         {
-          id: 'SF-30',
+          id: 'AUDIT-30',
           featureName: 'Segmentation & Looker Studio Export Readiness',
-          spiderAuditScope: 'Clusters crawl data by URL patterns (/blogs/*, /work/*, /services/*) for business intelligence.',
+          auditScope: 'Clusters crawl data by URL patterns (/blogs/*, /work/*, /services/*) for business intelligence.',
           codeMineralsResult: 'Clean URL taxonomy enabling instant multi-dimensional slicing and PDF/Excel/CSV data exports.',
           status: 'OPTIMIZED',
         },
@@ -520,7 +520,7 @@ export function generateBotAuditPdf(
       title: 'Server-Side Rendering (SSR) & Core Web Vitals Crawl Budget',
       category: 'Crawl Performance & Indexing Efficiency',
       severity: 'OPTIMIZED',
-      impactedBots: 'Googlebot Mobile & Desktop, Screaming Frog, Ahrefs',
+      impactedBots: 'Googlebot Mobile & Desktop, Ahrefs, SEMrush, Moz',
       whatBotChecks: 'Measures Time to First Byte (TTFB), DOM node count, Cumulative Layout Shift (CLS), and client-side JavaScript execution delay.',
       issue:
         'Client-side-only rendering requires search engines to queue a second rendering pass, consuming precious crawl budget.',
@@ -759,7 +759,7 @@ export function generateBotAuditPdf(
     { label: 'Search Engine Crawlers (Googlebot, Bingbot, Yandex, Applebot)', count: botCategories.search, color: [56, 189, 248] },
     { label: 'AI & Generative Engines (GPTBot, ClaudeBot, Perplexity, ByteSpider)', count: botCategories.ai, color: [168, 85, 247] },
     { label: 'Social Media Preview Bots (WhatsApp, Twitterbot, LinkedIn, Facebook)', count: botCategories.social, color: [16, 185, 129] },
-    { label: 'Technical SEO Audit Bots (Ahrefs, SEMrush, Moz, Screaming Frog)', count: botCategories.seo, color: [245, 158, 11] },
+    { label: 'Technical SEO Audit Crawlers (Ahrefs, SEMrush, Moz, Sitebulb)', count: botCategories.seo, color: [245, 158, 11] },
     { label: 'General Web Scrapers & Infrastructure Crawlers', count: botCategories.other, color: [100, 116, 139] },
   ];
 
@@ -1051,7 +1051,7 @@ export function generateBotAuditPdf(
   }
 
   // ==========================================
-  // PAGES 4 & 5: SCREAMING FROG ENTERPRISE AUDIT SUITE (30 DEEP CAPABILITIES)
+  // PAGES: DEEP TECHNICAL SPIDER DIAGNOSTIC SUITE (360° CRAWL AUDIT)
   // ==========================================
   doc.addPage();
   drawPageHeader();
@@ -1060,7 +1060,7 @@ export function generateBotAuditPdf(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(13);
   doc.setTextColor(15, 23, 42);
-  doc.text('ENTERPRISE SPIDER DIAGNOSTIC SUITE (SCREAMING FROG STANDARD)', margin, y);
+  doc.text('DEEP TECHNICAL SPIDER DIAGNOSTIC SUITE (360° CRAWL AUDIT)', margin, y);
   y += 5;
 
   doc.setFont('helvetica', 'normal');
@@ -1073,7 +1073,7 @@ export function generateBotAuditPdf(
   );
   y += 8;
 
-  screamingFrogAuditSuite.forEach((suite) => {
+  technicalAuditSuite.forEach((suite) => {
     checkPageBreak(30);
 
     // Pillar Header Banner
@@ -1116,10 +1116,10 @@ export function generateBotAuditPdf(
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(6.5);
       doc.setTextColor(100, 116, 139);
-      doc.text('Spider Audit Scope:', margin + 5, y + 8.5);
+      doc.text('Inspection Scope:', margin + 5, y + 8.5);
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(71, 85, 105);
-      const scopeText = doc.splitTextToSize(item.spiderAuditScope, contentWidth - 36);
+      const scopeText = doc.splitTextToSize(item.auditScope, contentWidth - 36);
       doc.text(scopeText[0] || '', margin + 30, y + 8.5);
 
       // Code Minerals Result
