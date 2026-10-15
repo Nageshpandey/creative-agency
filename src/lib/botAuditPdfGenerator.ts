@@ -536,12 +536,12 @@ export function generateBotAuditPdf(
       .join(', ');
     auditIssues.push({
       id: 'LIVE-OG-01',
-      title: `Live Social Crawler Request Verified on: ${socialPaths}`,
+      title: 'Live Social Crawler Request Verified (WhatsApp & Social Cards)',
       category: 'Social Link Sharing & Metadata Delivery',
       severity: 'RESOLVED',
       impactedBots: 'WhatsApp, Telegram, Facebook, Twitter/X',
-      whatBotChecks: 'Inspects og:image, og:title, and og:description for live messenger chat card preview.',
-      issue: 'Social crawlers actively requested live pages for link thumbnail and rich card preview rendering.',
+      whatBotChecks: `Inspects og:image, og:title, and og:description for ${socialPaths}`,
+      issue: `Social crawlers actively requested live pages (${socialPaths}) for link thumbnail and rich card preview rendering.`,
       solution:
         'Edge dynamic OpenGraph route generated 1200x630px high-contrast preview cards (<80KB) with 200 OK HTTP response.',
     });
@@ -553,12 +553,12 @@ export function generateBotAuditPdf(
       .join(', ');
     auditIssues.push({
       id: 'LIVE-AI-02',
-      title: `Live AI Knowledge Ingestion Verified: ${aiBotsList}`,
+      title: 'Live AI Knowledge Ingestion Verified (LLM Answer Engines)',
       category: 'Generative Engine Optimization (GEO)',
       severity: 'OPTIMIZED',
       impactedBots: aiBotsList,
       whatBotChecks: 'Verifies robots.txt permission, crawls clean markdown context, and indexes content for LLM answer synthesis.',
-      issue: 'AI LLM crawlers indexed site content to feed conversational search answer engines and AI Overviews.',
+      issue: `AI LLM crawlers (${aiBotsList}) indexed site content to feed conversational search answer engines and AI Overviews.`,
       solution:
         'Robots.txt allow directives and JSON-LD Semantic Article schemas enabled smooth knowledge ingestion with zero 429 rate limits.',
     });
@@ -926,86 +926,82 @@ export function generateBotAuditPdf(
 
   // Table Header
   doc.setFillColor(15, 23, 42);
-  doc.rect(margin, y, contentWidth, 8, 'F');
+  doc.rect(margin, y, contentWidth, 7.5, 'F');
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(7.5);
+  doc.setFontSize(7.2);
   doc.setTextColor(255, 255, 255);
-  doc.text('PAGE PATH / URL', margin + 3, y + 5.5);
-  doc.text('HITS', margin + 60, y + 5.5);
-  doc.text('CRAWLER / USER-AGENTS', margin + 74, y + 5.5);
-  doc.text('LAST CRAWLED', margin + 130, y + 5.5);
-  doc.text('HTTP STATUS', margin + 158, y + 5.5);
-  y += 8;
+  doc.text('PAGE PATH (FULL CANONICAL URL AUDITED)', margin + 4, y + 5);
+  doc.text('CRAWL HITS & ACTIVE BOTS', margin + 102, y + 5);
+  doc.text('STATUS', margin + 162, y + 5);
+  y += 8.5;
 
-  if (crawledPages.length === 0) {
-    // Fallback baseline when no bot has crawled yet in memory
-    const defaultPages = [
-      { path: '/', hits: '1', bots: 'Googlebot, Bingbot, GPTBot', date: 'Active Session' },
-      { path: '/blogs', hits: '1', bots: 'Googlebot, Ahrefs, SEMrush', date: 'Active Session' },
-      { path: '/blogs/[slug]', hits: '1', bots: 'WhatsApp, Facebook, Twitterbot', date: 'Active Session' },
-      { path: '/work', hits: '1', bots: 'Googlebot Mobile, Bingbot', date: 'Active Session' },
-      { path: '/services', hits: '1', bots: 'ClaudeBot, PerplexityBot', date: 'Active Session' },
-      { path: '/contact', hits: '1', bots: 'Googlebot Desktop', date: 'Active Session' },
-    ];
+  const defaultPages = [
+    { path: '/', hits: 1, bots: ['Googlebot, Bingbot, GPTBot'], lastCrawled: new Date().toISOString() },
+    { path: '/blogs', hits: 1, bots: ['Googlebot, Ahrefs, SEMrush'], lastCrawled: new Date().toISOString() },
+    { path: '/blogs/[slug]', hits: 1, bots: ['WhatsApp, Facebook, Twitterbot'], lastCrawled: new Date().toISOString() },
+    { path: '/work', hits: 1, bots: ['Googlebot Mobile, Bingbot'], lastCrawled: new Date().toISOString() },
+    { path: '/services', hits: 1, bots: ['ClaudeBot, PerplexityBot'], lastCrawled: new Date().toISOString() },
+    { path: '/contact', hits: 1, bots: ['Googlebot Desktop'], lastCrawled: new Date().toISOString() },
+  ];
 
-    defaultPages.forEach((pg, idx) => {
-      checkPageBreak(9);
-      const isEven = idx % 2 === 0;
-      doc.setFillColor(isEven ? 255 : 248, isEven ? 255 : 250, isEven ? 255 : 252);
-      doc.setDrawColor(226, 232, 240);
-      doc.rect(margin, y, contentWidth, 8, 'FD');
+  const pagesToRender =
+    crawledPages.length === 0
+      ? defaultPages
+      : crawledPages.map((p) => ({
+          path: p.path,
+          hits: p.totalCrawls,
+          bots: p.bots,
+          lastCrawled: p.lastCrawled,
+        }));
 
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(7);
-      doc.setTextColor(30, 41, 59);
-      doc.text(pg.path, margin + 3, y + 5.2);
+  pagesToRender.forEach((p, idx) => {
+    // Wrap the full path with ample width so that NO URL is ever truncated!
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.2);
+    const pathLines = doc.splitTextToSize(p.path, 94);
+    const rowHeight = Math.max(12, 5 + pathLines.length * 4);
+    checkPageBreak(rowHeight + 2);
 
-      doc.text(pg.hits, margin + 62, y + 5.2);
+    const isEven = idx % 2 === 0;
+    doc.setFillColor(isEven ? 255 : 248, isEven ? 255 : 250, isEven ? 255 : 252);
+    doc.setDrawColor(226, 232, 240);
+    doc.rect(margin, y, contentWidth, rowHeight, 'FD');
 
-      doc.setFont('helvetica', 'normal');
-      doc.setTextColor(71, 85, 105);
-      doc.text(pg.bots, margin + 74, y + 5.2);
+    // Left green accent
+    doc.setFillColor(16, 185, 129);
+    doc.rect(margin, y, 1.8, rowHeight, 'F');
 
-      doc.text(pg.date, margin + 130, y + 5.2);
-
-      doc.setFont('helvetica', 'bold');
-      doc.setTextColor(16, 185, 129);
-      doc.text('200 OK (Pass)', margin + 158, y + 5.2);
-
-      y += 8;
+    // 100% FULL URL PRINTED (no truncation or ellipses)
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.2);
+    doc.setTextColor(15, 23, 42);
+    pathLines.forEach((pLine: string, lIdx: number) => {
+      doc.text(pLine, margin + 4, y + 4.5 + lIdx * 3.8);
     });
-  } else {
-    crawledPages.forEach((p, idx) => {
-      checkPageBreak(9);
-      const isEven = idx % 2 === 0;
-      doc.setFillColor(isEven ? 255 : 248, isEven ? 255 : 250, isEven ? 255 : 252);
-      doc.setDrawColor(226, 232, 240);
-      doc.rect(margin, y, contentWidth, 8, 'FD');
 
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(7);
-      doc.setTextColor(30, 41, 59);
-      const pathDisplay = p.path.length > 30 ? p.path.substring(0, 28) + '...' : p.path;
-      doc.text(pathDisplay, margin + 3, y + 5.2);
+    // Hits & Bots
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6.8);
+    doc.setTextColor(56, 189, 248);
+    doc.text(`${p.hits} Hits`, margin + 102, y + 4.5);
 
-      doc.text(p.totalCrawls.toString(), margin + 62, y + 5.2);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(6.2);
+    doc.setTextColor(71, 85, 105);
+    const botsStr = p.bots.join(', ');
+    const botsDisplay = doc.splitTextToSize(botsStr, 54);
+    doc.text(botsDisplay[0] || 'Active Crawler', margin + 102, y + 8.5);
 
-      doc.setFont('helvetica', 'normal');
-      doc.setTextColor(71, 85, 105);
-      const botsStr = p.bots.join(', ');
-      const botsDisplay = botsStr.length > 32 ? botsStr.substring(0, 30) + '...' : botsStr;
-      doc.text(botsDisplay, margin + 74, y + 5.2);
+    // Status Pill
+    doc.setFillColor(16, 185, 129);
+    doc.roundedRect(pageWidth - margin - 22, y + 3, 18, 4.5, 1.5, 1.5, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6);
+    doc.setTextColor(255, 255, 255);
+    doc.text('200 OK', pageWidth - margin - 19, y + 6.2);
 
-      const dStr = new Date(p.lastCrawled).toLocaleDateString();
-      doc.text(dStr, margin + 130, y + 5.2);
-
-      doc.setFont('helvetica', 'bold');
-      doc.setTextColor(16, 185, 129);
-      doc.text('200 OK (Pass)', margin + 158, y + 5.2);
-
-      y += 8;
-    });
-  }
+    y += rowHeight + 1.5;
+  });
 
   y += 10;
 
@@ -1165,11 +1161,25 @@ export function generateBotAuditPdf(
   y += 9;
 
   auditIssues.forEach((item) => {
-    checkPageBreak(40);
+    // Title width strictly bounded between ID badge and Severity badge
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    const maxTitleWidth = contentWidth - 48; // Leaves 48mm margin for badges
+    const titleLines = doc.splitTextToSize(item.title, maxTitleWidth);
+
+    const checkText = doc.splitTextToSize(item.whatBotChecks, contentWidth - 36);
+    const issueText = doc.splitTextToSize(item.issue, contentWidth - 25);
+    const solLines = doc.splitTextToSize(item.solution, contentWidth - 10);
+
+    const titleExtra = Math.max(0, (titleLines.length - 1) * 3.8);
+    const solExtra = Math.max(0, (solLines.length - 1) * 3.5);
+    const cardHeight = 36 + titleExtra + solExtra;
+
+    checkPageBreak(cardHeight + 4);
 
     doc.setFillColor(255, 255, 255);
     doc.setDrawColor(226, 232, 240);
-    doc.roundedRect(margin, y, contentWidth, 36, 2, 2, 'FD');
+    doc.roundedRect(margin, y, contentWidth, cardHeight, 2, 2, 'FD');
 
     // Severity color code
     const isResolved = item.severity === 'RESOLVED';
@@ -1178,7 +1188,7 @@ export function generateBotAuditPdf(
 
     // Left colored accent border
     doc.setFillColor(sevColor[0], sevColor[1], sevColor[2]);
-    doc.rect(margin, y, 2.5, 36, 'F');
+    doc.rect(margin, y, 2.5, cardHeight, 'F');
 
     // ID Badge
     doc.setFillColor(15, 23, 42);
@@ -1188,13 +1198,15 @@ export function generateBotAuditPdf(
     doc.setTextColor(255, 255, 255);
     doc.text(item.id, margin + 6.5, y + 6.2);
 
-    // Title
+    // Title (wrapped to maxTitleWidth, so it NEVER touches the badge!)
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8.5);
+    doc.setFontSize(8);
     doc.setTextColor(15, 23, 42);
-    doc.text(item.title, margin + 24, y + 6.5);
+    titleLines.forEach((tLine: string, tIdx: number) => {
+      doc.text(tLine, margin + 24, y + 6.2 + tIdx * 3.8);
+    });
 
-    // Severity Pill
+    // Severity Pill (Cleanly placed at top right without ANY text overlapping!)
     doc.setFillColor(sevColor[0], sevColor[1], sevColor[2]);
     doc.roundedRect(pageWidth - margin - 22, y + 3, 18, 4.5, 1.5, 1.5, 'F');
     doc.setFont('helvetica', 'bold');
@@ -1202,44 +1214,48 @@ export function generateBotAuditPdf(
     doc.setTextColor(255, 255, 255);
     doc.text(item.severity, pageWidth - margin - 19.5, y + 6.2);
 
+    let curY = y + 11.5 + titleExtra;
+
     // Category & Impacted bots
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7);
     doc.setTextColor(100, 116, 139);
-    doc.text(`Category: ${item.category}  |  Impacted Bots: ${item.impactedBots}`, margin + 5, y + 11.5);
+    doc.text(`Category: ${item.category}  |  Impacted Bots: ${item.impactedBots}`, margin + 5, curY);
+
+    curY += 5;
 
     // What bot checks
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(7);
     doc.setTextColor(30, 41, 59);
-    doc.text('What Crawler Checks:', margin + 5, y + 16.5);
+    doc.text('What Crawler Checks:', margin + 5, curY);
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(71, 85, 105);
-    const checkText = doc.splitTextToSize(item.whatBotChecks, contentWidth - 36);
-    doc.text(checkText[0] || '', margin + 35, y + 16.5);
+    doc.text(checkText[0] || '', margin + 35, curY);
+
+    curY += 5;
 
     // Problem / Issue
     doc.setFont('helvetica', 'bold');
     doc.setTextColor(225, 29, 72);
-    doc.text('Issue / Risk:', margin + 5, y + 21.5);
+    doc.text('Issue / Risk:', margin + 5, curY);
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(71, 85, 105);
-    const issueText = doc.splitTextToSize(item.issue, contentWidth - 25);
-    doc.text(issueText[0] || '', margin + 24, y + 21.5);
+    doc.text(issueText[0] || '', margin + 24, curY);
+
+    curY += 5.5;
 
     // Engineered Solution
     doc.setFont('helvetica', 'bold');
     doc.setTextColor(16, 185, 129);
-    doc.text('Engineered Solution:', margin + 5, y + 27);
+    doc.text('Engineered Solution:', margin + 5, curY);
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(30, 41, 59);
-    const solLines = doc.splitTextToSize(item.solution, contentWidth - 10);
-    doc.text(solLines[0] || '', margin + 5, y + 31.5);
-    if (solLines[1]) {
-      doc.text(solLines[1], margin + 5, y + 35);
-    }
+    solLines.forEach((sLine: string, sIdx: number) => {
+      doc.text(sLine, margin + 5, curY + 4.5 + sIdx * 3.5);
+    });
 
-    y += 39;
+    y += cardHeight + 3.5;
   });
 
   // ==========================================
