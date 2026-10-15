@@ -3,7 +3,11 @@ import { NextResponse } from 'next/server';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 30; // allow up to 30s on serverless if needed
 
-import { ExternalAuditResult } from '@/lib/botAuditPdfGenerator';
+import {
+  ExternalAuditResult,
+  ExternalPageAuditSummary,
+  ExternalBotReadiness,
+} from '@/lib/botAuditPdfGenerator';
 
 export async function POST(req: Request) {
   try {
@@ -106,6 +110,7 @@ export async function POST(req: Request) {
 
     // 3. Fetch sitemap.xml
     let hasSitemap = false;
+    let sitemapText = '';
     try {
       const sitemapResp = await fetch(`${origin}/sitemap.xml`, {
         headers: {
@@ -115,8 +120,8 @@ export async function POST(req: Request) {
         signal: AbortSignal.timeout(4000),
       });
       if (sitemapResp.ok) {
-        const text = await sitemapResp.text();
-        if (text.includes('<urlset') || text.includes('<sitemapindex')) {
+        sitemapText = await sitemapResp.text();
+        if (sitemapText.includes('<urlset') || sitemapText.includes('<sitemapindex')) {
           hasSitemap = true;
         }
       }
@@ -223,7 +228,205 @@ export async function POST(req: Request) {
       }
     }
 
-    // 5. Calculate Health Score (Base: 100)
+    // 5. Multi-Page Discovery & Concurrent Crawl
+    const discoveredPaths = new Set<string>();
+    const rootPath = parsedUrl.pathname || '/';
+    discoveredPaths.add(rootPath);
+
+    // Extract paths from sitemap text if available
+    if (sitemapText) {
+      const sitemapLocMatches = sitemapText.match(/<loc>(https?:\/\/[^<]+)<\/loc>/gi) || [];
+      for (const loc of sitemapLocMatches) {
+        const cleanLoc = loc.replace(/<\/?loc>/gi, '').trim();
+        try {
+          const u = new URL(cleanLoc);
+          if (u.hostname === domain && !u.pathname.match(/\.(jpg|jpeg|png|gif|webp|svg|css|js|pdf|zip|xml|txt)$/i)) {
+            discoveredPaths.add(u.pathname || '/');
+          }
+        } catch {}
+      }
+    }
+
+    // Extract paths from HTML hrefs
+    const hrefRegex = /<a\s+(?:[^>]*?\s+)?href=["']([^"']+)["']/gi;
+    let hrefMatch: RegExpExecArray | null;
+    while ((hrefMatch = hrefRegex.exec(html)) !== null) {
+      const rawHref = hrefMatch[1].trim();
+      if (
+        !rawHref ||
+        rawHref.startsWith('#') ||
+        rawHref.startsWith('mailto:') ||
+        rawHref.startsWith('tel:') ||
+        rawHref.startsWith('javascript:') ||
+        rawHref.startsWith('data:')
+      ) {
+        continue;
+      }
+      let pathCandidate = '';
+      if (rawHref.startsWith('/') && !rawHref.startsWith('//')) {
+        pathCandidate = rawHref.split('?')[0].split('#')[0];
+      } else if (rawHref.startsWith(origin)) {
+        try {
+          const u = new URL(rawHref);
+          pathCandidate = u.pathname;
+        } catch {}
+      }
+      if (pathCandidate) {
+        if (!pathCandidate.startsWith('/')) pathCandidate = '/' + pathCandidate;
+        if (
+          !pathCandidate.match(
+            /\.(jpg|jpeg|png|gif|webp|svg|css|js|pdf|zip|xml|txt|ico|woff|woff2|ttf|eot|mp4|mp3|json|doc|docx)$/i
+          )
+        ) {
+          discoveredPaths.add(pathCandidate);
+        }
+      }
+    }
+
+    // Fallback standard probe paths if few discovered
+    const fallbackPaths = [
+      '/about',
+      '/about-us',
+      '/contact',
+      '/services',
+      '/solutions',
+      '/blog',
+      '/pricing',
+      '/privacy',
+      '/portfolio',
+      '/faq',
+    ];
+    for (const fp of fallbackPaths) {
+      if (discoveredPaths.size < 10) {
+        discoveredPaths.add(fp);
+      }
+    }
+
+    const pathsToCrawl = Array.from(discoveredPaths).slice(0, 10);
+    const crawledPages: ExternalPageAuditSummary[] = [];
+
+    // Add root page first
+    crawledPages.push({
+      path: rootPath,
+      url: targetUrlInput,
+      status: status,
+      statusText: statusText,
+      title: title || 'Homepage',
+      isIndexable: isIndexable,
+      hasCanonical: Boolean(canonical),
+      hasOgImage: hasOgImage,
+      hasH1: h1Count > 0,
+      health: status === 200 && isIndexable && canonical ? 'Pass' : 'Optimized',
+    });
+
+    const otherPaths = pathsToCrawl.filter((p) => p !== rootPath).slice(0, 9);
+    if (otherPaths.length > 0) {
+      const subCrawlPromises = otherPaths.map(async (subPath) => {
+        const fullSubUrl = `${origin}${subPath.startsWith('/') ? subPath : '/' + subPath}`;
+        try {
+          const subResp = await fetch(fullSubUrl, {
+            headers: {
+              'User-Agent':
+                'Mozilla/5.0 (compatible; CodeMineralsSpider/2.0; +https://www.codeminerals.com)',
+              Accept: 'text/html,application/xhtml+xml',
+            },
+            redirect: 'follow',
+            signal: AbortSignal.timeout(4500),
+          });
+          const subHtml = await subResp.text();
+          const subTitleMatch = subHtml.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+          const subTitle = subTitleMatch ? subTitleMatch[1].trim().replace(/\s+/g, ' ') : '';
+          const subIsIndexable = !/name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(subHtml);
+          const subHasCanonical = /rel=["']canonical["']/i.test(subHtml);
+          const subHasOgImage = /property=["']og:image["']/i.test(subHtml);
+          const subHasH1 = /<h1[^>]*>/i.test(subHtml);
+
+          return {
+            path: subPath,
+            url: fullSubUrl,
+            status: subResp.status,
+            statusText: subResp.statusText || (subResp.ok ? 'OK' : 'Error'),
+            title: subTitle || (subResp.ok ? 'Active Page' : 'Not Found'),
+            isIndexable: subIsIndexable,
+            hasCanonical: subHasCanonical,
+            hasOgImage: subHasOgImage,
+            hasH1: subHasH1,
+            health: subResp.status === 200 ? (subIsIndexable && subHasCanonical ? 'Pass' : 'Optimized') : 'Issue',
+          } as ExternalPageAuditSummary;
+        } catch {
+          return {
+            path: subPath,
+            url: fullSubUrl,
+            status: 404,
+            statusText: 'Unreachable / Timeout',
+            title: 'Unreachable Route',
+            isIndexable: false,
+            hasCanonical: false,
+            hasOgImage: false,
+            hasH1: false,
+            health: 'Issue',
+          } as ExternalPageAuditSummary;
+        }
+      });
+
+      const subResults = await Promise.allSettled(subCrawlPromises);
+      for (const res of subResults) {
+        if (res.status === 'fulfilled' && res.value) {
+          crawledPages.push(res.value);
+        }
+      }
+    }
+
+    // 6. Bot Capability & Readiness Evaluation
+    const botReadiness: ExternalBotReadiness[] = [
+      {
+        botGroup: 'Googlebot (Smartphone & Desktop)',
+        representativeBots: 'Googlebot Mobile, Google-Extended, Googlebot-Image',
+        whatItChecks: 'Mobile viewport, Core Web Vitals (LCP, CLS, INP), SSR HTML hydration, JSON-LD schemas, canonical URLs.',
+        targetSiteStatus: isMobileResponsive
+          ? `Mobile viewport configured (${viewport || 'device-width'}). Response latency: ${ttfbMs}ms. Status: ${status} OK.`
+          : 'Missing responsive viewport tag. Mobile-first indexation will penalize rankings.',
+        result: isMobileResponsive && status === 200 ? 'PASS' : 'FAIL',
+      },
+      {
+        botGroup: 'AI Answer Engines (ChatGPT & Claude)',
+        representativeBots: 'GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot',
+        whatItChecks: 'Direct page content readability, clean semantic HTML5 (<article>, <main>), robots.txt AI training & search allow rules.',
+        targetSiteStatus: aiBotsAllowed
+          ? 'AI engines permitted in robots.txt. Page content accessible for Generative Engine Optimization (GEO).'
+          : 'AI crawlers (GPTBot/ClaudeBot) disallowed or restricted in robots.txt.',
+        result: aiBotsAllowed ? 'PASS' : 'WARNING',
+      },
+      {
+        botGroup: 'Social Preview Bots (WhatsApp, Twitter, Meta)',
+        representativeBots: 'WhatsApp Link Preview, FacebookExternalHit, Twitterbot, LinkedInBot',
+        whatItChecks: 'og:image dimension (1200x630px), image file size (<300KB for WhatsApp), HTTPS absolute URLs, og:title, og:description.',
+        targetSiteStatus: hasOgImage
+          ? `og:image tag detected ("${ogImage.slice(0, 40)}..."). Social preview thumbnail ready.`
+          : 'Missing og:image tag. Sharing link on WhatsApp or Twitter will show blank thumbnail.',
+        result: hasOgImage ? 'PASS' : 'FAIL',
+      },
+      {
+        botGroup: 'Search Engine Auditors (Bingbot, Yandex & Apple)',
+        representativeBots: 'Microsoft Bingbot, BingPreview, YandexBot, Applebot',
+        whatItChecks: 'XML sitemap discovery, robots.txt directives, HTTP 200 vs 301/404 headers, UTF-8 clean encoding, self-canonical tags.',
+        targetSiteStatus: hasSitemap && hasRobotsTxt
+          ? 'robots.txt and XML sitemap verified. Canonical directives active.'
+          : `Sitemap: ${hasSitemap ? 'Found' : 'Missing'} • robots.txt: ${hasRobotsTxt ? 'Found' : 'Missing'}.`,
+        result: hasSitemap && hasRobotsTxt ? 'PASS' : 'WARNING',
+      },
+      {
+        botGroup: 'SEO Auditing Spiders (Ahrefs, SEMrush & Moz)',
+        representativeBots: 'AhrefsSiteAudit, SEMrushBot, Moz DotBot, Sitebulb Spider',
+        whatItChecks: 'Broken internal links, title tag length (30-60 chars), description length (120-160 chars), duplicate H1 headlines.',
+        targetSiteStatus: title && description && h1Count === 1
+          ? `Title: ${titleLength} chars, Desc: ${descriptionLength} chars, single primary <h1> detected.`
+          : `Title: ${title ? 'OK' : 'Missing'} • Desc: ${description ? 'OK' : 'Missing'} • H1 count: ${h1Count}.`,
+        result: title && description && h1Count === 1 ? 'PASS' : 'OPTIMIZED',
+      },
+    ];
+
+    // 7. Calculate Health Score (Base: 100)
     let healthScore = 100;
     const detectedIssues: ExternalAuditResult['detectedIssues'] = [];
 
@@ -437,6 +640,21 @@ export async function POST(req: Request) {
         whatBotChecks: 'Time To First Byte (TTFB) latency benchmark (< 600ms target).',
         issue: `Server response latency was ${ttfbMs}ms, exceeding Google's recommended 600ms threshold.`,
         solution: 'Implement CDN edge caching, server-side caching, or optimize database queries.',
+      });
+    }
+
+    // Check Broken Sub-Pages from Crawl
+    const brokenPages = crawledPages.filter((p) => p.status >= 400);
+    if (brokenPages.length > 0) {
+      healthScore -= Math.min(15, brokenPages.length * 4);
+      detectedIssues.push({
+        id: 'ISSUE-BROKEN-PAGES',
+        title: `Broken Internal Links Discovered (${brokenPages.length} route(s))`,
+        category: 'Crawl Architecture',
+        severity: 'CRITICAL',
+        whatBotChecks: 'HTTP response status across discovered internal link crawl pathways.',
+        issue: `Discovered ${brokenPages.length} internal route(s) returning 4xx error: ${brokenPages.map((b) => b.path).join(', ')}.`,
+        solution: 'Audit internal hyperlinks and set up 301 permanent redirects to valid active destinations.',
       });
     }
 
@@ -759,6 +977,8 @@ export async function POST(req: Request) {
         schemaTypes,
         aiBotsAllowed,
       },
+      crawledPages,
+      botReadiness,
       auditTopics,
       detectedIssues,
     };

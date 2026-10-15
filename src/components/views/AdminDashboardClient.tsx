@@ -5513,6 +5513,44 @@ export default function AdminDashboardPage() {
                 </Box>
               </Box>
 
+              {/* Crawled Internal Pages Breakdown */}
+              {externalAuditResult.crawledPages && externalAuditResult.crawledPages.length > 0 && (
+                <Box
+                  sx={{
+                    p: 1.5,
+                    backgroundColor: 'rgba(255, 255, 255, 0.02)',
+                    borderRadius: '8px',
+                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    mb: 2,
+                  }}
+                >
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
+                    <Typography variant="caption" sx={{ color: '#38BDF8', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                      CRAWLED PAGES INVENTORY ({externalAuditResult.crawledPages.length} ROUTES DISCOVERED):
+                    </Typography>
+                    <Typography variant="caption" sx={{ color: '#94A3B8', fontSize: '0.72rem' }}>
+                      {externalAuditResult.crawledPages.filter((p) => p.status === 200).length} OK • {externalAuditResult.crawledPages.filter((p) => p.status >= 400).length} Broken
+                    </Typography>
+                  </Box>
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.8, maxHeight: 90, overflowY: 'auto' }}>
+                    {externalAuditResult.crawledPages.map((cp, cIdx) => (
+                      <Chip
+                        key={cIdx}
+                        size="small"
+                        label={`${cp.path} (${cp.status})`}
+                        sx={{
+                          fontSize: '0.7rem',
+                          fontWeight: 700,
+                          backgroundColor: cp.status === 200 ? 'rgba(16, 185, 129, 0.15)' : 'rgba(225, 29, 72, 0.15)',
+                          color: cp.status === 200 ? '#34D399' : '#FB7185',
+                          border: `1px solid ${cp.status === 200 ? 'rgba(16, 185, 129, 0.3)' : 'rgba(225, 29, 72, 0.3)'}`,
+                        }}
+                      />
+                    ))}
+                  </Box>
+                </Box>
+              )}
+
               {/* Action Buttons */}
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
                 <Button
@@ -5531,7 +5569,7 @@ export default function AdminDashboardPage() {
                     },
                   }}
                 >
-                  DOWNLOAD AUDIT PDF AGAIN
+                  DOWNLOAD 8-PAGE CLIENT AUDIT PDF
                 </Button>
                 <Button
                   onClick={() => {
