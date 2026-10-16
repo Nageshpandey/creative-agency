@@ -36,6 +36,13 @@ import ImageIcon from '@mui/icons-material/Image';
 import CodeIcon from '@mui/icons-material/Code';
 import TableChartIcon from '@mui/icons-material/TableChart';
 import FormatClearIcon from '@mui/icons-material/FormatClear';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import ContentPasteIcon from '@mui/icons-material/ContentPaste';
+import ContentPasteGoIcon from '@mui/icons-material/ContentPasteGo';
+import CheckIcon from '@mui/icons-material/Check';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import Snackbar from '@mui/material/Snackbar';
+import Alert from '@mui/material/Alert';
 
 interface RichTextEditorProps {
   value: string;
@@ -112,6 +119,163 @@ function parseMarkdownOrTextTable(text: string): string | null {
   return html;
 }
 
+// Clean messy Microsoft Word, Google Docs, and web HTML
+function cleanPastedHtml(html: string): string {
+  if (!html) return '';
+  let clean = html;
+
+  const bodyMatch = clean.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+  if (bodyMatch) {
+    clean = bodyMatch[1];
+  }
+
+  clean = clean
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<meta[\s\S]*?>/gi, '')
+    .replace(/<link[\s\S]*?>/gi, '')
+    .replace(/<xml[\s\S]*?<\/xml>/gi, '')
+    .replace(/<\?xml[\s\S]*?>/gi, '')
+    .replace(/ class="MsoNormal[^"]*"/gi, '')
+    .replace(/ class="mso[^"]*"/gi, '')
+    .replace(/ style="[^"]*mso-[^"]*"/gi, '')
+    .replace(/<o:p>[\s\S]*?<\/o:p>/gi, '')
+    .replace(/<\/?span[^>]*>/gi, '')
+    .replace(/<font[^>]*>([\s\S]*?)<\/font>/gi, '$1');
+
+  if (/<table[\s\S]*?>/i.test(clean)) {
+    clean = clean.replace(
+      /<table([^>]*)>/gi,
+      '<table$1 style="width: 100%; border-collapse: collapse; margin: 16px 0; border: 2px solid #121212;">'
+    );
+    clean = clean.replace(
+      /<th([^>]*)>/gi,
+      '<th$1 style="border: 2px solid #121212; padding: 10px 14px; background: #F0C020; color: #121212; font-weight: 800; text-align: left;">'
+    );
+    clean = clean.replace(
+      /<td([^>]*)>/gi,
+      '<td$1 style="border: 1px solid #CCCCCC; padding: 8px 14px; color: #121212;">'
+    );
+  }
+
+  return clean;
+}
+
+// Formats inline markdown like bold, italic, code, links
+function formatInlineMarkdown(text: string): string {
+  return text
+    .replace(/\*\*\*(.*?)\*\*\*/g, '<strong><em>$1</em></strong>')
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/__(.*?)__/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/_(.*?)_/g, '<em>$1</em>')
+    .replace(/`([^`]+)`/g, '<code style="background: #f1f1f1; padding: 2px 6px; border-radius: 4px; font-family: monospace;">$1</code>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" style="color: #0070F3; text-decoration: underline;">$1</a>');
+}
+
+// Converts plain markdown from ChatGPT, Notion, or text files into structured HTML
+function convertMarkdownOrTextToHtml(text: string): string {
+  if (!text) return '';
+
+  if (/<(p|h[1-6]|ul|ol|li|div|table|blockquote|pre)[^>]*>/i.test(text)) {
+    return cleanPastedHtml(text);
+  }
+
+  const parsedTable = parseMarkdownOrTextTable(text);
+  if (parsedTable) {
+    return parsedTable;
+  }
+
+  const lines = text.split(/\r?\n/);
+  const result: string[] = [];
+  let inUl = false;
+  let inOl = false;
+  let inCode = false;
+  let codeBuffer: string[] = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const rawLine = lines[i];
+    const trimmed = rawLine.trim();
+
+    if (trimmed.startsWith('```')) {
+      if (inCode) {
+        result.push(`<pre style="background: #1E232F; color: #00E676; padding: 14px; border-radius: 6px; overflow-x: auto;"><code>${codeBuffer.join('\n')}</code></pre>`);
+        codeBuffer = [];
+        inCode = false;
+      } else {
+        if (inUl) { result.push('</ul>'); inUl = false; }
+        if (inOl) { result.push('</ol>'); inOl = false; }
+        inCode = true;
+      }
+      continue;
+    }
+
+    if (inCode) {
+      codeBuffer.push(rawLine.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));
+      continue;
+    }
+
+    if (!trimmed) {
+      if (inUl) { result.push('</ul>'); inUl = false; }
+      if (inOl) { result.push('</ol>'); inOl = false; }
+      continue;
+    }
+
+    if (/^#\s+/.test(trimmed)) {
+      if (inUl) { result.push('</ul>'); inUl = false; }
+      if (inOl) { result.push('</ol>'); inOl = false; }
+      result.push(`<h1>${formatInlineMarkdown(trimmed.replace(/^#\s+/, ''))}</h1>`);
+      continue;
+    }
+
+    if (/^##\s+/.test(trimmed)) {
+      if (inUl) { result.push('</ul>'); inUl = false; }
+      if (inOl) { result.push('</ol>'); inOl = false; }
+      result.push(`<h2>${formatInlineMarkdown(trimmed.replace(/^##\s+/, ''))}</h2>`);
+      continue;
+    }
+
+    if (/^###\s+/.test(trimmed)) {
+      if (inUl) { result.push('</ul>'); inUl = false; }
+      if (inOl) { result.push('</ol>'); inOl = false; }
+      result.push(`<h3>${formatInlineMarkdown(trimmed.replace(/^###\s+/, ''))}</h3>`);
+      continue;
+    }
+
+    if (/^>\s+/.test(trimmed)) {
+      if (inUl) { result.push('</ul>'); inUl = false; }
+      if (inOl) { result.push('</ol>'); inOl = false; }
+      result.push(`<blockquote>${formatInlineMarkdown(trimmed.replace(/^>\s+/, ''))}</blockquote>`);
+      continue;
+    }
+
+    if (/^[-*•]\s+/.test(trimmed)) {
+      if (inOl) { result.push('</ol>'); inOl = false; }
+      if (!inUl) { result.push('<ul>'); inUl = true; }
+      result.push(`<li>${formatInlineMarkdown(trimmed.replace(/^[-*•]\s+/, ''))}</li>`);
+      continue;
+    }
+
+    if (/^\d+\.\s+/.test(trimmed)) {
+      if (inUl) { result.push('</ul>'); inUl = false; }
+      if (!inOl) { result.push('<ol>'); inOl = true; }
+      result.push(`<li>${formatInlineMarkdown(trimmed.replace(/^\d+\.\s+/, ''))}</li>`);
+      continue;
+    }
+
+    if (inUl) { result.push('</ul>'); inUl = false; }
+    if (inOl) { result.push('</ol>'); inOl = false; }
+    result.push(`<p>${formatInlineMarkdown(trimmed)}</p>`);
+  }
+
+  if (inUl) result.push('</ul>');
+  if (inOl) result.push('</ol>');
+  if (inCode) result.push(`<pre style="background: #1E232F; color: #00E676; padding: 14px; border-radius: 6px; overflow-x: auto;"><code>${codeBuffer.join('\n')}</code></pre>`);
+
+  return result.join('\n');
+}
+
 export default function RichTextEditor({
   value,
   onChange,
@@ -136,6 +300,12 @@ export default function RichTextEditor({
   const [tableModalOpen, setTableModalOpen] = useState(false);
   const [tableRows, setTableRows] = useState(3);
   const [tableCols, setTableCols] = useState(3);
+
+  // Copy & Paste states
+  const [copied, setCopied] = useState(false);
+  const [pasteModalOpen, setPasteModalOpen] = useState(false);
+  const [pasteInputText, setPasteInputText] = useState('');
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   // Calculate Plain Text, Word Count, Character Count
   const getPlainText = (html: string) => {
@@ -180,31 +350,124 @@ export default function RichTextEditor({
     }
   };
 
+  const handleCopyAll = async () => {
+    if (!editorRef.current) return;
+    const html = editorRef.current.innerHTML;
+    const text = editorRef.current.innerText || plainText;
+
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        if (typeof ClipboardItem !== 'undefined') {
+          const blobHtml = new Blob([html], { type: 'text/html' });
+          const blobText = new Blob([text], { type: 'text/plain' });
+          await navigator.clipboard.write([
+            new ClipboardItem({
+              'text/html': blobHtml,
+              'text/plain': blobText,
+            }),
+          ]);
+        } else {
+          await navigator.clipboard.writeText(text);
+        }
+        setCopied(true);
+        setToastMsg('Article copied to clipboard (Rich HTML + Text)!');
+        setTimeout(() => setCopied(false), 2500);
+        return;
+      }
+    } catch {
+      // Fallback
+    }
+
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      setCopied(true);
+      setToastMsg('Article text copied to clipboard!');
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setToastMsg('Failed to copy to clipboard.');
+    }
+  };
+
+  const handlePasteButtonClick = async () => {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.read) {
+        const items = await navigator.clipboard.read();
+        for (const item of items) {
+          if (item.types.includes('text/html')) {
+            const blob = await item.getType('text/html');
+            const html = await blob.text();
+            const cleaned = cleanPastedHtml(html);
+            execCmd('insertHTML', cleaned);
+            setToastMsg('Pasted formatted content from clipboard!');
+            return;
+          }
+          if (item.types.includes('text/plain')) {
+            const blob = await item.getType('text/plain');
+            const text = await blob.text();
+            const converted = convertMarkdownOrTextToHtml(text);
+            execCmd('insertHTML', converted);
+            setToastMsg('Pasted & formatted from clipboard!');
+            return;
+          }
+        }
+      } else if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.readText) {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          const converted = convertMarkdownOrTextToHtml(text);
+          execCmd('insertHTML', converted);
+          setToastMsg('Pasted & formatted from clipboard!');
+          return;
+        }
+      }
+    } catch (err) {
+      console.warn('Direct clipboard read blocked by browser, opening modal:', err);
+    }
+    // If browser blocks clipboard API or empty, open paste modal
+    setPasteInputText('');
+    setPasteModalOpen(true);
+  };
+
+  const handleModalInsert = (mode: 'rich' | 'plain') => {
+    if (!pasteInputText.trim()) return;
+    if (mode === 'rich') {
+      const formatted = convertMarkdownOrTextToHtml(pasteInputText);
+      execCmd('insertHTML', formatted);
+      setToastMsg('Inserted formatted content into editor!');
+    } else {
+      const paragraphs = pasteInputText
+        .split(/\r?\n\r?\n/)
+        .map((p) => `<p>${p.replace(/\r?\n/g, '<br>').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>`)
+        .join('');
+      execCmd('insertHTML', paragraphs);
+      setToastMsg('Inserted clean plain text into editor!');
+    }
+    setPasteInputText('');
+    setPasteModalOpen(false);
+  };
+
   const handlePaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
     const text = e.clipboardData.getData('text/plain');
     const htmlText = e.clipboardData.getData('text/html');
 
-    // 1. If pasting HTML that contains table elements
-    if (htmlText && /<table[\s\S]*?>/i.test(htmlText)) {
+    // 1. If pasting rich HTML (from Google Docs, MS Word, Web pages)
+    if (htmlText) {
       e.preventDefault();
-      execCmd('insertHTML', htmlText);
+      const cleaned = cleanPastedHtml(htmlText);
+      execCmd('insertHTML', cleaned);
       return;
     }
 
-    // 2. If pasting markdown table or tab/multi-space text
+    // 2. If pasting plain text, auto-detect markdown, headings, tables, or lists
     if (text) {
-      const parsedTable = parseMarkdownOrTextTable(text);
-      if (parsedTable) {
-        e.preventDefault();
-        execCmd('insertHTML', parsedTable);
-        return;
-      }
-
-      if (/<[a-z][\s\S]*>/i.test(text)) {
-        e.preventDefault();
-        execCmd('insertHTML', text);
-        return;
-      }
+      e.preventDefault();
+      const formatted = convertMarkdownOrTextToHtml(text);
+      execCmd('insertHTML', formatted);
+      return;
     }
   };
 
@@ -486,6 +749,72 @@ export default function RichTextEditor({
             <FormatClearIcon fontSize="small" />
           </IconButton>
         </Tooltip>
+
+        <Divider orientation="vertical" flexItem sx={{ mx: 0.5, height: 24, my: 'auto' }} />
+
+        {/* Dedicated Copy & Paste Action Group */}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, ml: { xs: 0, sm: 'auto' } }}>
+          <Tooltip title={copied ? 'Copied Entire Article!' : 'Copy Entire Article (Formatted HTML + Text)'}>
+            <Button
+              size="small"
+              onClick={handleCopyAll}
+              startIcon={copied ? <CheckIcon sx={{ fontSize: 16, color: '#00E676' }} /> : <ContentCopyIcon sx={{ fontSize: 16 }} />}
+              sx={{
+                fontSize: '0.75rem',
+                fontWeight: 900,
+                color: copied ? '#00E676' : '#121212',
+                backgroundColor: copied ? 'rgba(0, 230, 118, 0.15)' : '#F0F0F0',
+                border: copied ? '1.5px solid #00E676' : '1px solid #D0D0D0',
+                px: 1.4,
+                py: 0.4,
+                borderRadius: '4px',
+                '&:hover': { backgroundColor: copied ? 'rgba(0, 230, 118, 0.25)' : '#E0E0E0' },
+              }}
+            >
+              {copied ? 'COPIED!' : 'COPY ALL'}
+            </Button>
+          </Tooltip>
+
+          <Tooltip title="Paste from Clipboard (Word, Docs, ChatGPT formatted)">
+            <Button
+              size="small"
+              onClick={handlePasteButtonClick}
+              startIcon={<ContentPasteIcon sx={{ fontSize: 16 }} />}
+              sx={{
+                fontSize: '0.75rem',
+                fontWeight: 900,
+                color: '#121212',
+                backgroundColor: '#F0C020',
+                border: '1.5px solid #121212',
+                boxShadow: '2px 2px 0px #121212',
+                px: 1.4,
+                py: 0.4,
+                borderRadius: '4px',
+                '&:hover': { backgroundColor: '#e0b010' },
+              }}
+            >
+              PASTE
+            </Button>
+          </Tooltip>
+
+          <Tooltip title="Open Paste Tool (Paste ChatGPT / Word / Plain Text)">
+            <IconButton
+              size="small"
+              onClick={() => {
+                setPasteInputText('');
+                setPasteModalOpen(true);
+              }}
+              sx={{
+                border: '1px solid #D0D0D0',
+                borderRadius: '4px',
+                p: 0.6,
+                '&:hover': { backgroundColor: '#EAEAEA' },
+              }}
+            >
+              <ContentPasteGoIcon fontSize="small" sx={{ color: '#121212' }} />
+            </IconButton>
+          </Tooltip>
+        </Box>
       </Box>
 
       {/* EDITABLE CONTENT AREA */}
@@ -674,6 +1003,77 @@ export default function RichTextEditor({
           </Button>
         </DialogActions>
       </Dialog>
+
+      {/* Smart Paste Dialog */}
+      <Dialog open={pasteModalOpen} onClose={() => setPasteModalOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle sx={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 1 }}>
+          <AutoAwesomeIcon sx={{ color: '#F0C020' }} />
+          Paste Content (Word, Docs, ChatGPT or Web)
+        </DialogTitle>
+        <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+          <Box sx={{ fontSize: '0.85rem', color: '#666666' }}>
+            Paste your text below. You can insert it with <strong>Smart Formatting</strong> (auto-converts Headings, Bold, Lists, Links &amp; Tables) or as <strong>Clean Plain Text</strong>.
+          </Box>
+          <TextField
+            autoFocus
+            multiline
+            rows={8}
+            fullWidth
+            placeholder="Paste your content here (Ctrl+V)..."
+            value={pasteInputText}
+            onChange={(e) => setPasteInputText(e.target.value)}
+            sx={{
+              '& .MuiOutlinedInput-root': {
+                fontFamily: 'Inter, sans-serif',
+                fontSize: '0.9rem',
+              },
+            }}
+          />
+        </DialogContent>
+        <DialogActions sx={{ p: 2, gap: 1, flexWrap: 'wrap' }}>
+          <Button onClick={() => setPasteModalOpen(false)} sx={{ color: '#666666' }}>
+            Cancel
+          </Button>
+          <Button
+            onClick={() => handleModalInsert('plain')}
+            variant="outlined"
+            disabled={!pasteInputText.trim()}
+            sx={{ fontWeight: 700 }}
+          >
+            Insert Plain Text
+          </Button>
+          <Button
+            onClick={() => handleModalInsert('rich')}
+            variant="contained"
+            disabled={!pasteInputText.trim()}
+            startIcon={<AutoAwesomeIcon />}
+            sx={{
+              fontWeight: 800,
+              backgroundColor: '#F0C020',
+              color: '#121212',
+              '&:hover': { backgroundColor: '#e0b010' },
+            }}
+          >
+            Insert Formatted (Smart)
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Action Toast Snackbar */}
+      <Snackbar
+        open={Boolean(toastMsg)}
+        autoHideDuration={3000}
+        onClose={() => setToastMsg(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert
+          onClose={() => setToastMsg(null)}
+          severity="success"
+          sx={{ width: '100%', fontWeight: 700, backgroundColor: '#121212', color: '#ffffff', border: '1.5px solid #00E676' }}
+        >
+          {toastMsg}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 }
