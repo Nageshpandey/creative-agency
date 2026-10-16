@@ -105,11 +105,11 @@ export const metadata: Metadata = {
   },
   other: {
     'article:published_time': '2026-08-01T00:00:00.000Z',
-    'article:modified_time': '2026-08-26T23:00:00.000Z',
-    'og:updated_time': '2026-08-26T23:00:00.000Z',
-    'date': '2026-08-26',
+    'article:modified_time': '2026-10-16T00:00:00.000Z',
+    'og:updated_time': '2026-10-16T00:00:00.000Z',
+    'date': '2026-10-16',
     'dcterms.created': '2026-08-01',
-    'dcterms.modified': '2026-08-26',
+    'dcterms.modified': '2026-10-16',
   },
 };
 

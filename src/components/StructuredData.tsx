@@ -10,13 +10,24 @@ interface StructuredDataProps {
 export default function StructuredData({ type, data }: StructuredDataProps) {
   const organizationSchema = {
     '@context': 'https://schema.org',
-    '@type': 'ProfessionalService',
+    '@type': ['Organization', 'Corporation', 'ProfessionalService'],
     '@id': 'https://www.codeminerals.com/#organization',
     legalName: 'Code Minerals',
-    alternateName: ['CodeMinerals', 'codeminerals', 'codeminerals.com', 'Code Minerals Agency', 'Code Minerals Studio'],
+    alternateName: ['CodeMinerals', 'codeminerals', 'codeminerals.com', 'Code Minerals Agency', 'Code Minerals Studio', 'Code Minerals Technologies'],
     name: 'Code Minerals',
     url: 'https://www.codeminerals.com',
     foundingDate: '2024',
+    disambiguatingDescription:
+      'Code Minerals is a proprietary software engineering agency, full-stack web development firm, multi-tenant SaaS architecture studio, and enterprise AI systems creator. It is a corporate technology company, completely distinct and independent from geological mineral codes, mining industry standards, or raw commodity classifications.',
+    brand: {
+      '@type': 'Brand',
+      name: 'Code Minerals',
+      alternateName: 'CodeMinerals',
+      url: 'https://www.codeminerals.com',
+      logo: 'https://www.codeminerals.com/icon.png',
+      slogan: 'Architecting Scalable Software & High-Impact Digital Products',
+      description: 'Official corporate technology brand of Code Minerals full-stack software and AI engineering studio.',
+    },
     logo: {
       '@type': 'ImageObject',
       url: 'https://www.codeminerals.com/icon.png',
@@ -33,7 +44,7 @@ export default function StructuredData({ type, data }: StructuredDataProps) {
       caption: 'Code Minerals - Custom Software Engineering, SaaS & AI Agency',
     },
     description:
-      'Code Minerals is a full-stack software development agency engineering scalable web applications, multi-tenant SaaS platforms, custom AI systems, native Android/iOS mobile apps, and visual graphic design collateral.',
+      'Code Minerals is a premier full-stack software development agency engineering scalable Next.js web applications, multi-tenant SaaS platforms, custom AI systems, and mobile apps.',
     slogan: 'Architecting Scalable Software & High-Impact Digital Products',
     email: 'hello@codeminerals.com',
     priceRange: '$$$',
@@ -47,12 +58,15 @@ export default function StructuredData({ type, data }: StructuredDataProps) {
     },
     areaServed: ['Worldwide', 'United States', 'India', 'Europe', 'United Kingdom'],
     datePublished: '2024-01-01T00:00:00.000Z',
-    dateModified: '2026-08-27T00:00:00.000Z',
+    dateModified: '2026-10-16T00:00:00.000Z',
     sameAs: [
       'https://www.wikidata.org/wiki/Q141663979',
       'https://www.linkedin.com/company/code-minerals/',
       'https://www.linkedin.com/company/code-minerals/services/',
       'https://www.instagram.com/code.minerals',
+      'https://github.com/codeminerals',
+      'https://www.crunchbase.com/organization/code-minerals',
+      'https://clutch.co/profile/code-minerals',
     ],
     contactPoint: [
       {
@@ -101,8 +115,10 @@ export default function StructuredData({ type, data }: StructuredDataProps) {
     url: 'https://www.codeminerals.com',
     name: 'Code Minerals',
     alternateName: ['CodeMinerals', 'codeminerals', 'codeminerals.com'],
+    disambiguatingDescription:
+      'Official web portal and engineering agency platform for Code Minerals, specializing in custom SaaS development, Next.js architecture, and AI automation systems.',
     datePublished: '2026-08-01T00:00:00.000Z',
-    dateModified: '2026-08-27T00:00:00.000Z',
+    dateModified: '2026-10-16T00:00:00.000Z',
     image: {
       '@type': 'ImageObject',
       '@id': 'https://www.codeminerals.com/#websiteImage',
