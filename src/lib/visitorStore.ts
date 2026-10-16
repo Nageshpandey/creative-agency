@@ -979,7 +979,37 @@ export async function getVisitorStats(): Promise<{
   topPages: Array<{ path: string; count: number }>;
   recentVisitors: VisitorLogItem[];
 }> {
-  const logs = await getVisitorLogsFromStore(300);
+  const now = new Date();
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+
+  let realTotalVisits = 0;
+  let realTodayVisits = 0;
+  let realUniqueVisitors = 0;
+
+  // 1. Get true, uncapped total counts directly from MongoDB database
+  try {
+    const db = await connectToDatabase();
+    if (db) {
+      realTotalVisits = await VisitorLog.countDocuments();
+      realTodayVisits = await VisitorLog.countDocuments({
+        createdAt: { $gte: new Date(todayStart) },
+      });
+      const distinctIps = await VisitorLog.distinct('ip');
+      realUniqueVisitors = distinctIps.length;
+    }
+  } catch (err) {
+    console.warn('[VisitorStore] MongoDB countDocuments failed, using memory count:', err);
+  }
+
+  // 2. Fetch up to 1000 recent logs for the analytics table and breakdown charts
+  const logs = await getVisitorLogsFromStore(1000);
+
+  // Fallback to local memory / JSON array if MongoDB not configured or empty
+  if (realTotalVisits === 0 && logs.length > 0) {
+    realTotalVisits = logs.length;
+    realTodayVisits = logs.filter((l) => new Date(l.createdAt).getTime() >= todayStart).length;
+    realUniqueVisitors = new Set(logs.map((l) => l.ip)).size;
+  }
 
   // Auto-enrich any existing logs with real ISP / Geo data if they were previously saved with "Cloud Edge" or missing ASN
   const unEnrichedIps = Array.from(
@@ -1045,14 +1075,9 @@ export async function getVisitorStats(): Promise<{
     } catch {}
   }
 
-  const now = new Date();
-  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-
-  const totalVisits = logs.length;
-  const todayVisits = logs.filter((l) => new Date(l.createdAt).getTime() >= todayStart).length;
-
-  const uniqueIps = new Set(logs.map((l) => l.ip));
-  const uniqueVisitors = uniqueIps.size;
+  const finalTotal = Math.max(realTotalVisits, logs.length);
+  const finalToday = realTodayVisits || logs.filter((l) => new Date(l.createdAt).getTime() >= todayStart).length;
+  const finalUnique = realUniqueVisitors || new Set(logs.map((l) => l.ip)).size;
 
   // Group by Country
   const countryMap: Record<string, { count: number; countryCode: string }> = {};
@@ -1076,7 +1101,7 @@ export async function getVisitorStats(): Promise<{
       country,
       countryCode: data.countryCode,
       count: data.count,
-      percentage: totalVisits > 0 ? Math.round((data.count / totalVisits) * 100) : 0,
+      percentage: finalTotal > 0 ? Math.round((data.count / finalTotal) * 100) : 0,
     }))
     .sort((a, b) => b.count - a.count);
 
@@ -1093,12 +1118,12 @@ export async function getVisitorStats(): Promise<{
     .slice(0, 6);
 
   return {
-    totalVisits,
-    todayVisits,
-    uniqueVisitors,
+    totalVisits: finalTotal,
+    todayVisits: finalToday,
+    uniqueVisitors: finalUnique,
     topCountries,
     topPages,
-    recentVisitors: logs.slice(0, 200),
+    recentVisitors: logs,
   };
 }
 

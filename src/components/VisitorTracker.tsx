@@ -3,10 +3,10 @@
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 
-function sendTrackingData(data: Record<string, unknown>) {
+function sendTrackingData(data: Record<string, unknown>, useBeaconPriority = false) {
   const payload = JSON.stringify(data);
 
-  if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+  if (useBeaconPriority && typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
     const blob = new Blob([payload], { type: 'application/json' });
     const sent = navigator.sendBeacon('/api/track', blob);
     if (sent) return;
@@ -19,7 +19,12 @@ function sendTrackingData(data: Record<string, unknown>) {
     },
     body: payload,
     keepalive: true,
-  }).catch(() => {});
+  }).catch(() => {
+    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+      const blob = new Blob([payload], { type: 'application/json' });
+      navigator.sendBeacon('/api/track', blob);
+    }
+  });
 }
 
 function getClientEnvironment() {
@@ -86,14 +91,17 @@ export default function VisitorTracker() {
   const lastTrackedPath = useRef<string | null>(null);
 
   // Send duration update for current session
-  const flushCurrentSessionDuration = () => {
+  const flushCurrentSessionDuration = (isClosing = false) => {
     if (!currentSessionId.current) return;
     const elapsedSeconds = Math.max(1, Math.round((Date.now() - sessionStartTime.current) / 1000));
-    sendTrackingData({
-      action: 'heartbeat',
-      sessionId: currentSessionId.current,
-      duration: elapsedSeconds,
-    });
+    sendTrackingData(
+      {
+        action: 'heartbeat',
+        sessionId: currentSessionId.current,
+        duration: elapsedSeconds,
+      },
+      isClosing
+    );
   };
 
   useEffect(() => {
@@ -150,7 +158,7 @@ export default function VisitorTracker() {
     };
 
     const handleBeforeUnload = () => {
-      flushCurrentSessionDuration();
+      flushCurrentSessionDuration(true);
     };
 
     window.addEventListener('visibilitychange', handleVisibilityChange);
@@ -162,7 +170,7 @@ export default function VisitorTracker() {
       window.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('beforeunload', handleBeforeUnload);
       window.removeEventListener('pagehide', handleBeforeUnload);
-      flushCurrentSessionDuration();
+      flushCurrentSessionDuration(true);
     };
   }, [pathname]);
 

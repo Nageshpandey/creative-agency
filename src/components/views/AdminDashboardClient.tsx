@@ -760,14 +760,29 @@ export default function AdminDashboardPage() {
     visitorUniqueOnly,
   ]);
 
+  // Check if any filter is active
+  const isAnyVisitorFilterActive =
+    visitorDatePreset !== 'all' ||
+    visitorCountryFilter !== 'all' ||
+    visitorDeviceFilter !== 'all' ||
+    visitorBotFilter !== 'all' ||
+    visitorPageFilter !== 'all' ||
+    visitorUniqueOnly ||
+    Boolean(visitorSearch.trim()) ||
+    Boolean(visitorCustomStart) ||
+    Boolean(visitorCustomEnd);
+
   // Recalculated dynamic metrics for active filtered selection
   const filteredMetrics = useMemo(() => {
     const list = filteredVisitors;
-    const total = list.length;
     const now = new Date();
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    const todayCount = list.filter((v) => new Date(v.createdAt).getTime() >= todayStart).length;
-    const uniqueIPs = new Set(list.map((v) => v.ip)).size;
+    const calculatedToday = list.filter((v) => new Date(v.createdAt).getTime() >= todayStart).length;
+    const calculatedUnique = new Set(list.map((v) => v.ip)).size;
+
+    const total = !isAnyVisitorFilterActive && visitorStats ? visitorStats.totalVisits : list.length;
+    const todayCount = !isAnyVisitorFilterActive && visitorStats ? visitorStats.todayVisits : calculatedToday;
+    const uniqueIPs = !isAnyVisitorFilterActive && visitorStats ? visitorStats.uniqueVisitors : calculatedUnique;
 
     // Countries breakdown
     const countryMap: Record<string, { countryName: string; countryCode: string; count: number }> = {};
@@ -816,19 +831,7 @@ export default function AdminDashboardPage() {
       topPages,
       avgDurationSeconds,
     };
-  }, [filteredVisitors]);
-
-  // Check if any filter is active
-  const isAnyVisitorFilterActive =
-    visitorDatePreset !== 'all' ||
-    visitorCountryFilter !== 'all' ||
-    visitorDeviceFilter !== 'all' ||
-    visitorBotFilter !== 'all' ||
-    visitorPageFilter !== 'all' ||
-    visitorUniqueOnly ||
-    Boolean(visitorSearch.trim()) ||
-    Boolean(visitorCustomStart) ||
-    Boolean(visitorCustomEnd);
+  }, [filteredVisitors, isAnyVisitorFilterActive, visitorStats]);
 
   const handleResetVisitorFilters = () => {
     setVisitorDatePreset('all');
@@ -1007,8 +1010,9 @@ export default function AdminDashboardPage() {
   }, [searchBlogs, blogCategoryFilter, blogStatusFilter, blogs.length]);
 
   // Fetch Visitor Geo Stats
-  const fetchVisitorStats = useCallback(async () => {
-    setLoadingVisitors(true);
+  const fetchVisitorStats = useCallback(async (silent?: unknown) => {
+    const isSilent = silent === true;
+    if (!isSilent) setLoadingVisitors(true);
     try {
       const res = await fetch(`/api/admin/visitors?_t=${Date.now()}`, {
         cache: 'no-store',
@@ -1019,9 +1023,9 @@ export default function AdminDashboardPage() {
         setVisitorStats(data.stats);
       }
     } catch {
-      setSnackbar({ open: true, message: 'Error loading visitor traffic logs.', severity: 'error' });
+      if (!isSilent) setSnackbar({ open: true, message: 'Error loading visitor traffic logs.', severity: 'error' });
     } finally {
-      setLoadingVisitors(false);
+      if (!isSilent) setLoadingVisitors(false);
     }
   }, []);
 
@@ -1287,14 +1291,25 @@ export default function AdminDashboardPage() {
         fetchVisitorStats();
       }
 
-      // Auto-refresh inquiries only in background every 20 seconds (traffic auto-reload disabled per user request)
+      // Populate visitor tab count immediately on authentication
+      fetchVisitorStats(true);
+
+      // Background auto-refresh intervals
+      let pollTimer: NodeJS.Timeout | null = null;
       if (activeTab === 'inquiries') {
-        const pollTimer = setInterval(() => {
+        pollTimer = setInterval(() => {
           fetchInquiries();
         }, 20000);
-
-        return () => clearInterval(pollTimer);
+      } else if (activeTab === 'visitors') {
+        // Poll every 12 seconds so new visits appear live without clicking REFRESH
+        pollTimer = setInterval(() => {
+          fetchVisitorStats(true);
+        }, 12000);
       }
+
+      return () => {
+        if (pollTimer) clearInterval(pollTimer);
+      };
     }
   }, [isAuthenticated, activeTab, fetchInquiries, fetchBlogs, fetchVisitorStats]);
 
