@@ -36,9 +36,9 @@ export const faqItems: FAQItem[] = [
   {
     id: 'faq-gen-2',
     question: 'Where is Code Minerals based and how do you work with clients?',
-    answer: 'We operate as a global remote software engineering agency. We collaborate seamlessly with clients via Slack, Microsoft Teams, GitHub, linear/Jira, and async daily video updates. We accommodate US, European, and Asian time zones with overlapping working hours.',
+    answer: 'Code Minerals is headquartered in Delhi, India, operating as a premier software engineering and IT services agency. We serve clients across Delhi NCR, India, the United States, Europe, and globally via Slack, Teams, GitHub, Linear, and daily video syncs with flexible timezone overlap.',
     category: 'general',
-    tags: ['remote', 'location', 'communication'],
+    tags: ['delhi', 'it-services', 'location', 'remote', 'global'],
   },
   {
     id: 'faq-gen-3',

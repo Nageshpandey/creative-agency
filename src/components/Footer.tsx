@@ -154,9 +154,14 @@ export default function Footer() {
               >
                 <Box sx={{ width: 16, height: 16, backgroundColor: '#F0C020' }} />
               </Box>
-              <Typography variant="h4" sx={{ fontWeight: 900, color: '#ffffff', letterSpacing: '-0.03em' }}>
-                CODE MINERALS
-              </Typography>
+              <Box>
+                <Typography variant="h4" sx={{ fontWeight: 900, color: '#ffffff', letterSpacing: '-0.03em', lineHeight: 1.1 }}>
+                  CODE MINERALS
+                </Typography>
+                <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', display: 'block', mt: 0.5 }}>
+                  The Core of Modern Software
+                </Typography>
+              </Box>
             </Box>
             <Typography variant="body1" sx={{ color: '#E0E0E0', mb: 3, maxWidth: 360, lineHeight: 1.75, fontWeight: 500 }}>
               Transforming Ideas Into Scalable Software, Graphic Design, Web Apps & AI Solutions. Fast, scalable digital products built for real business impact.

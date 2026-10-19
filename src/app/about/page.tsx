@@ -47,7 +47,7 @@ export default function AboutPage() {
       name: 'Code Minerals',
       url: 'https://www.codeminerals.com',
       logo: 'https://www.codeminerals.com/icon.png',
-      slogan: 'Architecting Scalable Software & High-Impact Digital Products',
+      slogan: 'The Core of Modern Software.',
       founder: {
         '@type': 'Person',
         name: 'Nikita Pandey',

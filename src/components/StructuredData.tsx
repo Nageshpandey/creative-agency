@@ -7,25 +7,48 @@ interface StructuredDataProps {
   data?: Record<string, unknown>;
 }
 
+const BRAND_ALIASES = [
+  'Code Minerals',
+  'CodeMinerals',
+  'Code Mineral',
+  'CodeMineral',
+  'codeminerals',
+  'codemineral',
+  'codeminerals.com',
+  'codemineral.com',
+  'Code Minerals Agency',
+  'Code Mineral Agency',
+  'Code Minerals Studio',
+  'Code Mineral Studio',
+  'Code Minerals Technologies',
+  'Code Mineral Technologies',
+  'CodeMinerals Agency',
+  'CodeMinerals Studio',
+  'Code Minerals Software',
+  'Code Minerals India',
+  'Code Minerals Delhi',
+  'Code Mineral Delhi',
+];
+
 const organizationSchema = {
   '@context': 'https://schema.org',
   '@type': ['Organization', 'Corporation', 'ProfessionalService'],
   '@id': 'https://www.codeminerals.com/#organization',
   legalName: 'Code Minerals',
-  alternateName: ['CodeMinerals', 'codeminerals', 'codeminerals.com', 'Code Minerals Agency', 'Code Minerals Studio', 'Code Minerals Technologies'],
+  alternateName: BRAND_ALIASES,
   name: 'Code Minerals',
   url: 'https://www.codeminerals.com',
   foundingDate: '2024',
   disambiguatingDescription:
-    'Code Minerals is a proprietary software engineering agency, full-stack web development firm, multi-tenant SaaS architecture studio, and enterprise AI systems creator. It is a corporate technology company, completely distinct and independent from geological mineral codes, mining industry standards, or raw commodity classifications.',
+    'Code Minerals (also known as Code Mineral, CodeMinerals, or codemineral) is a premier software engineering agency, full-stack IT services firm, multi-tenant SaaS architecture studio, and enterprise AI systems creator based in Delhi, India. It is a corporate technology company, completely distinct and independent from geological mineral codes, mining industry standards, or raw commodity classifications.',
   brand: {
     '@type': 'Brand',
     name: 'Code Minerals',
-    alternateName: 'CodeMinerals',
+    alternateName: BRAND_ALIASES,
     url: 'https://www.codeminerals.com',
     logo: 'https://www.codeminerals.com/icon.png',
-    slogan: 'Architecting Scalable Software & High-Impact Digital Products',
-    description: 'Official corporate technology brand of Code Minerals full-stack software and AI engineering studio.',
+    slogan: 'The Core of Modern Software.',
+    description: 'Official corporate technology brand of Code Minerals full-stack software, IT services and AI engineering studio.',
   },
   logo: {
     '@type': 'ImageObject',
@@ -43,8 +66,8 @@ const organizationSchema = {
     caption: 'Code Minerals - Custom Software Engineering, SaaS & AI Agency',
   },
   description:
-    'Code Minerals is a premier full-stack software development agency engineering scalable Next.js web applications, multi-tenant SaaS platforms, custom AI systems, and mobile apps.',
-  slogan: 'Architecting Scalable Software & High-Impact Digital Products',
+    'Code Minerals is a premier full-stack software development and IT services agency in Delhi NCR, engineering scalable Next.js web applications, multi-tenant SaaS platforms, custom AI systems, and mobile apps for clients in India and worldwide.',
+  slogan: 'The Core of Modern Software.',
   email: 'hello@codeminerals.com',
   priceRange: '$$$',
   address: {
@@ -55,7 +78,19 @@ const organizationSchema = {
     postalCode: '110096',
     addressCountry: 'IN',
   },
-  areaServed: ['Worldwide', 'United States', 'India', 'Europe', 'United Kingdom'],
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: 28.5901,
+    longitude: 77.3079,
+  },
+  areaServed: [
+    { '@type': 'City', name: 'Delhi', '@id': 'https://www.wikidata.org/wiki/Q1353' },
+    { '@type': 'AdministrativeArea', name: 'Delhi NCR' },
+    { '@type': 'Country', name: 'India', '@id': 'https://www.wikidata.org/wiki/Q668' },
+    { '@type': 'Country', name: 'United States' },
+    { '@type': 'Country', name: 'United Kingdom' },
+    'Worldwide',
+  ],
   datePublished: '2024-01-01T00:00:00.000Z',
   dateModified: '2026-10-16T00:00:00.000Z',
   sameAs: [
@@ -83,7 +118,7 @@ const organizationSchema = {
   },
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
-    name: 'Software Engineering Services',
+    name: 'Software Engineering & IT Services',
     itemListElement: servicesData.map((s, idx) => ({
       '@type': 'Offer',
       position: idx + 1,
@@ -99,10 +134,16 @@ const organizationSchema = {
     'https://www.wikidata.org/wiki/Q80993',
     'https://www.wikidata.org/wiki/Q11660',
     'https://www.wikidata.org/wiki/Q4671277',
+    'https://www.wikidata.org/wiki/Q1353',
+    'Best IT Services in Delhi',
+    'Software Development Company in Delhi',
+    'Best Web Development Company Delhi NCR',
+    'Top IT Company in Delhi NCR',
+    'SaaS Development Agency Delhi',
     'Full Stack Development',
     'Next.js & React Frameworks',
     'AI & Machine Learning Systems',
-    'Mobile App Development',
+    'Mobile App Development Delhi',
     'Search Engine Optimization (SEO)',
   ],
 };
@@ -113,9 +154,9 @@ const websiteSchema = {
   '@id': 'https://www.codeminerals.com/#website',
   url: 'https://www.codeminerals.com',
   name: 'Code Minerals',
-  alternateName: ['CodeMinerals', 'codeminerals', 'codeminerals.com'],
+  alternateName: BRAND_ALIASES,
   disambiguatingDescription:
-    'Official web portal and engineering agency platform for Code Minerals, specializing in custom SaaS development, Next.js architecture, and AI automation systems.',
+    'Official web portal and engineering agency platform for Code Minerals (also known as Code Mineral, CodeMinerals, codemineral), specializing in custom SaaS development, Next.js architecture, and AI automation systems.',
   datePublished: '2026-08-01T00:00:00.000Z',
   dateModified: '2026-10-16T00:00:00.000Z',
   image: {

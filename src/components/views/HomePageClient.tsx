@@ -165,7 +165,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                     }}
                   >
                     <Typography variant="body2" sx={{ fontWeight: 900, letterSpacing: '0.08em', fontSize: { xs: '0.72rem', md: '0.75rem' } }}>
-                      SOFTWARE • DESIGN • AI SOLUTIONS
+                      THE CORE OF MODERN SOFTWARE
                     </Typography>
                   </Box>
 
