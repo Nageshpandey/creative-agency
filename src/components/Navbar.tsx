@@ -20,8 +20,6 @@ import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 
-import BookingModal from '@/components/BookingModal';
-
 const navItems = [
   { label: 'HOME', href: '/' },
   { label: 'ABOUT', href: '/about' },
@@ -36,11 +34,7 @@ const navItems = [
 export default function Navbar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [bookingOpen, setBookingOpen] = useState(false);
-
-  const handleDrawerToggle = () => {
-    setMobileOpen(!mobileOpen);
-  };
+  const toggleDrawer = () => setMobileOpen((prev) => !prev);
 
   return (
     <AppBar position="sticky" elevation={0}>
@@ -130,7 +124,7 @@ export default function Navbar() {
               color="inherit"
               aria-label="open mobile navigation menu"
               edge="start"
-              onClick={handleDrawerToggle}
+              onClick={toggleDrawer}
               sx={{
                 display: { md: 'none' },
                 border: '3px solid #121212',
@@ -150,7 +144,7 @@ export default function Navbar() {
       <Drawer
         anchor="right"
         open={mobileOpen}
-        onClose={handleDrawerToggle}
+        onClose={toggleDrawer}
         slotProps={{
           paper: {
             sx: {
@@ -167,7 +161,7 @@ export default function Navbar() {
             CODE MINERALS
           </Typography>
           <IconButton
-            onClick={handleDrawerToggle}
+            onClick={toggleDrawer}
             sx={{ border: '3px solid #121212', backgroundColor: '#ffffff', borderRadius: 0 }}
           >
             <CloseIcon />
@@ -176,7 +170,7 @@ export default function Navbar() {
         <List sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
           {navItems.map((item) => (
             <ListItem key={item.label} disablePadding>
-              <Link href={item.href} style={{ textDecoration: 'none', width: '100%' }} onClick={handleDrawerToggle}>
+              <Link href={item.href} style={{ textDecoration: 'none', width: '100%' }} onClick={toggleDrawer}>
                 <ListItemButton
                   sx={{
                     border: '3px solid #121212',
@@ -195,14 +189,13 @@ export default function Navbar() {
           ))}
         </List>
         <Box sx={{ mt: 4 }}>
-          <Link href="/contact" style={{ textDecoration: 'none' }} onClick={handleDrawerToggle}>
+          <Link href="/contact" style={{ textDecoration: 'none' }} onClick={toggleDrawer}>
             <Button variant="contained" color="warning" fullWidth endIcon={<ArrowForwardIcon />}>
               START A PROJECT
             </Button>
           </Link>
         </Box>
       </Drawer>
-      <BookingModal open={bookingOpen} onClose={() => setBookingOpen(false)} />
     </AppBar>
   );
 }

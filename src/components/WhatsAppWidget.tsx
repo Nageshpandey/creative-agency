@@ -4,32 +4,19 @@ import React from 'react';
 import { Box, Tooltip, Fab } from '@mui/material';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 
+const WHATSAPP_NUMBER = '';
+const DEFAULT_MESSAGE = encodeURIComponent(
+  'Hi Code Minerals! I would like to inquire about building a web application / SaaS / AI project.'
+);
+
 export default function WhatsAppWidget() {
-  const whatsappNumber = ''; // Removed for now
-  const defaultMessage = encodeURIComponent(
-    'Hi Code Minerals! I would like to inquire about building a web application / SaaS / AI project.'
-  );
-
-  if (!whatsappNumber) {
-    return null;
-  }
-
-  const handleClick = () => {
-    window.open(`https://wa.me/${whatsappNumber}?text=${defaultMessage}`, '_blank');
-  };
+  if (!WHATSAPP_NUMBER) return null;
 
   return (
-    <Box
-      sx={{
-        position: 'fixed',
-        bottom: 24,
-        right: 24,
-        zIndex: 1300,
-      }}
-    >
+    <Box sx={{ position: 'fixed', bottom: 24, right: 24, zIndex: 1300 }}>
       <Tooltip title="Instant WhatsApp Chat with Lead Engineers" placement="left" arrow>
         <Fab
-          onClick={handleClick}
+          onClick={() => window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${DEFAULT_MESSAGE}`, '_blank')}
           aria-label="chat on whatsapp"
           sx={{
             backgroundColor: '#25D366',

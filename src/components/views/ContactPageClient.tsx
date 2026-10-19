@@ -38,15 +38,16 @@ const projectTypeOptions = [
 export default function ContactPage() {
   const { heroRef } = useBauhausAnimation();
 
-  const [formData, setFormData] = useState({
+  const INITIAL_FORM = {
     name: '',
     email: '',
     company: '',
     phone: '',
-    projectType: [projectTypeOptions[0]] as string[],
+    projectType: [projectTypeOptions[0]],
     message: '',
-  });
+  };
 
+  const [formData, setFormData] = useState(INITIAL_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
@@ -55,8 +56,10 @@ export default function ContactPage() {
   });
 
   const handleFormChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
+
+  const closeSnackbar = () => setSnackbar((prev) => ({ ...prev, open: false }));
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,9 +71,7 @@ export default function ContactPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...formData,
-          projectType: Array.isArray(formData.projectType)
-            ? formData.projectType.join(', ')
-            : formData.projectType,
+          projectType: formData.projectType.join(', '),
         }),
       });
 
@@ -78,14 +79,7 @@ export default function ContactPage() {
 
       if (data.success) {
         setSnackbar({ open: true, message: data.message, severity: 'success' });
-        setFormData({
-          name: '',
-          email: '',
-          company: '',
-          phone: '',
-          projectType: [projectTypeOptions[0]],
-          message: '',
-        });
+        setFormData(INITIAL_FORM);
       } else {
         setSnackbar({ open: true, message: data.message || 'Submission failed.', severity: 'error' });
       }
@@ -246,7 +240,7 @@ export default function ContactPage() {
                     >
                       {projectTypeOptions.map((opt) => (
                         <MenuItem key={opt} value={opt}>
-                          <Checkbox checked={formData.projectType.indexOf(opt) > -1} />
+                          <Checkbox checked={formData.projectType.includes(opt)} />
                           <ListItemText primary={opt} />
                         </MenuItem>
                       ))}
@@ -269,8 +263,8 @@ export default function ContactPage() {
         </Container>
       </Box>
 
-      <Snackbar open={snackbar.open} autoHideDuration={6000} onClose={() => setSnackbar({ ...snackbar, open: false })} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}>
-        <Alert severity={snackbar.severity} variant="filled" onClose={() => setSnackbar({ ...snackbar, open: false })} icon={<CheckCircleIcon />} sx={{ border: '3px solid #121212', borderRadius: 0, fontWeight: 700 }}>
+      <Snackbar open={snackbar.open} autoHideDuration={6000} onClose={closeSnackbar} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}>
+        <Alert severity={snackbar.severity} variant="filled" onClose={closeSnackbar} icon={<CheckCircleIcon />} sx={{ border: '3px solid #121212', borderRadius: 0, fontWeight: 700 }}>
           {snackbar.message}
         </Alert>
       </Snackbar>

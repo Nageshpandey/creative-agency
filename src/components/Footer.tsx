@@ -64,11 +64,7 @@ export default function Footer() {
       .catch(() => {});
   }, []);
 
-  const scrollToTop = () => {
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
+  const scrollToTop = () => window?.scrollTo({ top: 0, behavior: 'smooth' });
 
   return (
     <Box

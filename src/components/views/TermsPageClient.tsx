@@ -8,8 +8,7 @@ import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 
-export default function TermsPage() {
-  const sections = [
+const sections = [
     {
       id: 'term-1',
       title: '1. BINDING ACCEPTANCE & ELECTRONIC CONTRACTING',
@@ -124,8 +123,9 @@ C. Contact & Inquiries:
 • Email: hello@codeminerals.com
 • Domain: https://www.codeminerals.com`,
     },
-  ];
+];
 
+export default function TermsPage() {
   return (
     <Box sx={{ backgroundColor: '#F0F0F0', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Navbar />

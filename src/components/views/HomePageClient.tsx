@@ -28,8 +28,6 @@ import Footer from '@/components/Footer';
 import BauhausAccordion from '@/components/BauhausAccordion';
 import IntegrationHubGraphic from '@/components/IntegrationHubGraphic';
 import StructuredData from '@/components/StructuredData';
-import BookingModal from '@/components/BookingModal';
-import LeadMagnetModal from '@/components/LeadMagnetModal';
 import WhatsAppWidget from '@/components/WhatsAppWidget';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import StarIcon from '@mui/icons-material/Star';
@@ -72,18 +70,8 @@ export interface HomePageClientProps {
 
 export default function Home({ latestBlogs = [] }: HomePageClientProps) {
   const { heroRef } = useBauhausAnimation();
-  const [bookingOpen, setBookingOpen] = useState(false);
-  const [leadMagnetOpen, setLeadMagnetOpen] = useState(false);
   const [activeWorkTab, setActiveWorkTab] = useState<string>('ALL');
-
-  const scrollToSection = (id: string) => {
-    if (typeof window !== 'undefined') {
-      const el = document.getElementById(id);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
-      }
-    }
-  };
+  const scrollToSection = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 
   const [formData, setFormData] = useState({
     name: '',
@@ -1331,8 +1319,6 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
       </Snackbar>
 
       <WhatsAppWidget />
-      <BookingModal open={bookingOpen} onClose={() => setBookingOpen(false)} />
-      <LeadMagnetModal open={leadMagnetOpen} onClose={() => setLeadMagnetOpen(false)} />
       <Footer />
     </Box>
   );

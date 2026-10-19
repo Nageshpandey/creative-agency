@@ -8,8 +8,7 @@ import GavelIcon from '@mui/icons-material/Gavel';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 
-export default function PrivacyPage() {
-  const sections = [
+const sections = [
     {
       id: 'section-1',
       title: '1. INTRODUCTION & SCOPE OF POLICY',
@@ -128,8 +127,9 @@ For privacy enquiries, statutory rights requests, or data protection questions:
 • Direct Email: hello@codeminerals.com
 • Official Domain: https://www.codeminerals.com`,
     },
-  ];
+];
 
+export default function PrivacyPage() {
   return (
     <Box sx={{ backgroundColor: '#F0F0F0', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Navbar />

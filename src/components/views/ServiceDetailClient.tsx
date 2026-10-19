@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Container, Box, Typography, Grid, Button, Card, CardContent, Chip } from '@mui/material';
@@ -11,14 +11,12 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import StructuredData from '@/components/StructuredData';
-import BookingModal from '@/components/BookingModal';
 import WhatsAppWidget from '@/components/WhatsAppWidget';
 import { servicesData } from '@/data/servicesData';
 
 export default function ServiceDetailClient() {
   const params = useParams();
   const slug = params?.slug as string;
-  const [bookingOpen, setBookingOpen] = useState(false);
 
   const service = servicesData.find((s) => s.slug === slug);
 
@@ -296,7 +294,6 @@ export default function ServiceDetailClient() {
         </Container>
       </Box>
 
-      <BookingModal open={bookingOpen} onClose={() => setBookingOpen(false)} />
       <WhatsAppWidget />
       <Footer />
     </Box>

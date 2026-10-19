@@ -147,6 +147,91 @@ export async function fetchReverseAddress(lat: number, lon: number): Promise<str
   return '';
 }
 
+const BOT_RULES: readonly [RegExp, string][] = [
+  [/ahrefssiteaudit|ahrefsbot|ahrefs/i, 'AhrefsBot (SEO Audit)'],
+  [/oai-searchbot/i, 'OpenAI SearchBot (SearchGPT)'],
+  [/chatgpt-user/i, 'ChatGPT User (Live Browse)'],
+  [/gptbot|chatgpt/i, 'GPTBot (OpenAI)'],
+  [/claude-web/i, 'Claude-Web (Anthropic Live)'],
+  [/claudebot|anthropic/i, 'ClaudeBot (Anthropic)'],
+  [/perplexity/i, 'PerplexityBot'],
+  [/deepseek/i, 'DeepSeek Bot'],
+  [/google-extended/i, 'Google-Extended (Gemini AI)'],
+  [/google-inspectiontool/i, 'Google InspectionTool'],
+  [/googlebot/i, 'Googlebot'],
+  [/bingbot|msnbot|bingpreview/i, 'Bingbot'],
+  [/semrush/i, 'SemrushBot'],
+  [/yandex/i, 'YandexBot'],
+  [/baiduspider/i, 'Baiduspider'],
+  [/duckduckbot/i, 'DuckDuckBot'],
+  [/slurp/i, 'Yahoo! Slurp'],
+  [/applebot/i, 'Applebot'],
+  [/petalbot/i, 'PetalBot'],
+  [/bytespider/i, 'ByteDance Bot (TikTok)'],
+  [/amazonbot/i, 'AmazonBot (Alexa/AI)'],
+  [/cohere/i, 'Cohere AI Bot'],
+  [/diffbot/i, 'Diffbot Knowledge Scraper'],
+  [/ccbot/i, 'CCBot (Common Crawl)'],
+  [/yeti/i, 'Naver Yeti (Korea)'],
+  [/sogou/i, 'Sogou Spider'],
+  [/seznam/i, 'Seznam Bot'],
+  [/facebookexternalhit|facebookbot|meta-externalagent/i, 'Meta / Facebook Crawler'],
+  [/twitterbot/i, 'Twitterbot (X)'],
+  [/linkedinbot/i, 'LinkedInBot'],
+  [/whatsapp/i, 'WhatsApp Bot'],
+  [/telegrambot/i, 'TelegramBot'],
+  [/slackbot/i, 'Slackbot'],
+  [/discordbot/i, 'Discordbot'],
+  [/pinterest/i, 'Pinterest Bot'],
+  [/redditbot/i, 'RedditBot'],
+  [/screaming frog/i, 'Screaming Frog SEO'],
+  [/sitebulb/i, 'Sitebulb SEO'],
+  [/dotbot|rogerbot/i, 'Moz Bot (DotBot)'],
+  [/uptimerobot/i, 'UptimeRobot Monitor'],
+  [/pingdom/i, 'Pingdom Monitor'],
+  [/headlesschrome/i, 'Headless Chrome'],
+  [/python/i, 'Python Script'],
+  [/curl/i, 'cURL'],
+  [/wget/i, 'Wget'],
+  [/postman/i, 'Postman'],
+];
+
+const BROWSER_RULES: readonly [RegExp, string][] = [
+  [/brave/i, 'Brave'],
+  [/samsungbrowser/i, 'Samsung Internet'],
+  [/edg\/|edge\/|edga\/|edgios\//i, 'Edge'],
+  [/opr\/|opera|opx\//i, 'Opera'],
+  [/vivaldi/i, 'Vivaldi'],
+  [/duckduckgo/i, 'DuckDuckGo'],
+  [/arc\//i, 'Arc'],
+  [/ucbrowser|ubrowser/i, 'UC Browser'],
+  [/qqbrowser|mqqbrowser/i, 'QQ Browser'],
+  [/instagram/i, 'Instagram In-App'],
+  [/fban|fbav/i, 'Facebook In-App'],
+  [/linkedinapp/i, 'LinkedIn In-App'],
+  [/micromessenger/i, 'WeChat'],
+  [/firefox|fxios|focus/i, 'Firefox'],
+  [/chrome|crios|chromium/i, 'Chrome'],
+  [/safari/i, 'Safari'],
+];
+
+const OS_RULES: readonly [RegExp, string][] = [
+  [/windows nt 10\.0/i, 'Windows 10/11'],
+  [/windows nt 6\.3/i, 'Windows 8.1'],
+  [/windows nt 6\.2/i, 'Windows 8'],
+  [/windows nt 6\.1/i, 'Windows 7'],
+  [/windows/i, 'Windows'],
+  [/iphone/i, 'iOS (iPhone)'],
+  [/ipad/i, 'iPadOS'],
+  [/ipod/i, 'iOS'],
+  [/macintosh|mac os x/i, 'macOS'],
+  [/cros/i, 'Chrome OS'],
+  [/ubuntu/i, 'Ubuntu Linux'],
+  [/debian/i, 'Debian Linux'],
+  [/fedora/i, 'Fedora Linux'],
+  [/linux|x11/i, 'Linux'],
+];
+
 export function parseUserAgent(ua: string, hint?: ClientEnvironmentHint): {
   deviceType: 'Mobile' | 'Desktop' | 'Tablet' | 'Bot';
   browser: string;
@@ -154,166 +239,39 @@ export function parseUserAgent(ua: string, hint?: ClientEnvironmentHint): {
 } {
   const cleanUa = (ua || '').trim();
 
-  // 1. Check if it's a Bot / Crawler / Scraper / Automated Search Engine Bot
+  // 1. Bot check
   const isBot =
     /bot|crawler|spider|slurp|ahrefs|semrush|petalbot|yandex|bytespider|facebookexternalhit|meta-externalagent|twitterbot|linkedinbot|whatsapp|telegrambot|slackbot|discordbot|applebot|googlebot|bingbot|baiduspider|duckduckbot|gptbot|claudebot|perplexity|cohere|headless|phantomjs|puppeteer|playwright|scraper|archiver|curl|wget|python|axios|postman|insomnia/i.test(
       cleanUa
     );
 
   if (isBot) {
-    let botBrowser = 'Web Crawler / Bot';
-    if (/ahrefssiteaudit|ahrefsbot|ahrefs/i.test(cleanUa)) botBrowser = 'AhrefsBot (SEO Audit)';
-    else if (/oai-searchbot/i.test(cleanUa)) botBrowser = 'OpenAI SearchBot (SearchGPT)';
-    else if (/chatgpt-user/i.test(cleanUa)) botBrowser = 'ChatGPT User (Live Browse)';
-    else if (/gptbot|chatgpt/i.test(cleanUa)) botBrowser = 'GPTBot (OpenAI)';
-    else if (/claude-web/i.test(cleanUa)) botBrowser = 'Claude-Web (Anthropic Live)';
-    else if (/claudebot|anthropic/i.test(cleanUa)) botBrowser = 'ClaudeBot (Anthropic)';
-    else if (/perplexity/i.test(cleanUa)) botBrowser = 'PerplexityBot';
-    else if (/deepseek/i.test(cleanUa)) botBrowser = 'DeepSeek Bot';
-    else if (/google-extended/i.test(cleanUa)) botBrowser = 'Google-Extended (Gemini AI)';
-    else if (/google-inspectiontool/i.test(cleanUa)) botBrowser = 'Google InspectionTool';
-    else if (/googlebot/i.test(cleanUa)) botBrowser = 'Googlebot';
-    else if (/bingbot|msnbot|bingpreview/i.test(cleanUa)) botBrowser = 'Bingbot';
-    else if (/semrush/i.test(cleanUa)) botBrowser = 'SemrushBot';
-    else if (/yandex/i.test(cleanUa)) botBrowser = 'YandexBot';
-    else if (/baiduspider/i.test(cleanUa)) botBrowser = 'Baiduspider';
-    else if (/duckduckbot/i.test(cleanUa)) botBrowser = 'DuckDuckBot';
-    else if (/slurp/i.test(cleanUa)) botBrowser = 'Yahoo! Slurp';
-    else if (/applebot/i.test(cleanUa)) botBrowser = 'Applebot';
-    else if (/petalbot/i.test(cleanUa)) botBrowser = 'PetalBot';
-    else if (/bytespider/i.test(cleanUa)) botBrowser = 'ByteDance Bot (TikTok)';
-    else if (/amazonbot/i.test(cleanUa)) botBrowser = 'AmazonBot (Alexa/AI)';
-    else if (/cohere/i.test(cleanUa)) botBrowser = 'Cohere AI Bot';
-    else if (/diffbot/i.test(cleanUa)) botBrowser = 'Diffbot Knowledge Scraper';
-    else if (/ccbot/i.test(cleanUa)) botBrowser = 'CCBot (Common Crawl)';
-    else if (/yeti/i.test(cleanUa)) botBrowser = 'Naver Yeti (Korea)';
-    else if (/sogou/i.test(cleanUa)) botBrowser = 'Sogou Spider';
-    else if (/seznam/i.test(cleanUa)) botBrowser = 'Seznam Bot';
-    else if (/facebookexternalhit|facebookbot|meta-externalagent/i.test(cleanUa)) botBrowser = 'Meta / Facebook Crawler';
-    else if (/twitterbot/i.test(cleanUa)) botBrowser = 'Twitterbot (X)';
-    else if (/linkedinbot/i.test(cleanUa)) botBrowser = 'LinkedInBot';
-    else if (/whatsapp/i.test(cleanUa)) botBrowser = 'WhatsApp Bot';
-    else if (/telegrambot/i.test(cleanUa)) botBrowser = 'TelegramBot';
-    else if (/slackbot/i.test(cleanUa)) botBrowser = 'Slackbot';
-    else if (/discordbot/i.test(cleanUa)) botBrowser = 'Discordbot';
-    else if (/pinterest/i.test(cleanUa)) botBrowser = 'Pinterest Bot';
-    else if (/redditbot/i.test(cleanUa)) botBrowser = 'RedditBot';
-    else if (/screaming frog/i.test(cleanUa)) botBrowser = 'Screaming Frog SEO';
-    else if (/sitebulb/i.test(cleanUa)) botBrowser = 'Sitebulb SEO';
-    else if (/dotbot|rogerbot/i.test(cleanUa)) botBrowser = 'Moz Bot (DotBot)';
-    else if (/uptimerobot/i.test(cleanUa)) botBrowser = 'UptimeRobot Monitor';
-    else if (/pingdom/i.test(cleanUa)) botBrowser = 'Pingdom Monitor';
-    else if (/headlesschrome/i.test(cleanUa)) botBrowser = 'Headless Chrome';
-    else if (/python/i.test(cleanUa)) botBrowser = 'Python Script';
-    else if (/curl/i.test(cleanUa)) botBrowser = 'cURL';
-    else if (/wget/i.test(cleanUa)) botBrowser = 'Wget';
-    else if (/postman/i.test(cleanUa)) botBrowser = 'Postman';
-
-    return {
-      deviceType: 'Bot',
-      browser: botBrowser,
-      os: 'Bot / Crawler',
-    };
+    const botBrowser = BOT_RULES.find(([regex]) => regex.test(cleanUa))?.[1] ?? 'Web Crawler / Bot';
+    return { deviceType: 'Bot', browser: botBrowser, os: 'Bot / Crawler' };
   }
 
-  // 2. Determine Device Type
-  let deviceType: 'Mobile' | 'Desktop' | 'Tablet' | 'Bot' = 'Desktop';
+  // 2. Device Type
+  const isTablet =
+    hint?.isTabletHint ||
+    /ipad|tablet|playbook|silk/i.test(cleanUa) ||
+    (/android/i.test(cleanUa) && !/mobile/i.test(cleanUa)) ||
+    Boolean(hint?.screenWidth && hint.screenWidth > 640 && hint.screenWidth <= 1024);
 
-  if (hint?.isTabletHint || /ipad|tablet|playbook|silk/i.test(cleanUa)) {
-    deviceType = 'Tablet';
-  } else if (
+  const isMobile =
     hint?.isMobileHint ||
-    /mobi|iphone|ipod|android.*mobile|blackberry|iemobile|opera mini|wpdesktop/i.test(cleanUa)
-  ) {
-    deviceType = 'Mobile';
-  } else if (/android/i.test(cleanUa) && !/mobile/i.test(cleanUa)) {
-    deviceType = 'Tablet';
-  } else if (hint?.screenWidth && hint.screenWidth <= 640) {
-    deviceType = 'Mobile';
-  } else if (hint?.screenWidth && hint.screenWidth <= 1024 && hint.screenWidth > 640) {
-    deviceType = 'Tablet';
-  }
+    /mobi|iphone|ipod|android.*mobile|blackberry|iemobile|opera mini|wpdesktop/i.test(cleanUa) ||
+    Boolean(hint?.screenWidth && hint.screenWidth <= 640);
 
-  // 3. Determine Browser (Order matters: specific browsers first)
-  let browser = 'Unknown Browser';
+  const deviceType: 'Mobile' | 'Desktop' | 'Tablet' | 'Bot' = isTablet ? 'Tablet' : isMobile ? 'Mobile' : 'Desktop';
 
-  if (hint?.browserHint && hint.browserHint !== 'Unknown' && hint.browserHint !== 'Unknown Browser') {
-    browser = hint.browserHint;
-  } else if (/brave/i.test(cleanUa)) {
-    browser = 'Brave';
-  } else if (/samsungbrowser/i.test(cleanUa)) {
-    browser = 'Samsung Internet';
-  } else if (/edg\/|edge\/|edga\/|edgios\//i.test(cleanUa)) {
-    browser = 'Edge';
-  } else if (/opr\/|opera|opx\//i.test(cleanUa)) {
-    browser = 'Opera';
-  } else if (/vivaldi/i.test(cleanUa)) {
-    browser = 'Vivaldi';
-  } else if (/duckduckgo/i.test(cleanUa)) {
-    browser = 'DuckDuckGo';
-  } else if (/arc\//i.test(cleanUa)) {
-    browser = 'Arc';
-  } else if (/ucbrowser|ubrowser/i.test(cleanUa)) {
-    browser = 'UC Browser';
-  } else if (/qqbrowser|mqqbrowser/i.test(cleanUa)) {
-    browser = 'QQ Browser';
-  } else if (/instagram/i.test(cleanUa)) {
-    browser = 'Instagram In-App';
-  } else if (/fban|fbav/i.test(cleanUa)) {
-    browser = 'Facebook In-App';
-  } else if (/linkedinapp/i.test(cleanUa)) {
-    browser = 'LinkedIn In-App';
-  } else if (/micromessenger/i.test(cleanUa)) {
-    browser = 'WeChat';
-  } else if (/firefox|fxios|focus/i.test(cleanUa)) {
-    browser = 'Firefox';
-  } else if (/chrome|crios|chromium/i.test(cleanUa)) {
-    browser = 'Chrome';
-  } else if (/safari/i.test(cleanUa)) {
-    browser = 'Safari';
-  } else if (cleanUa.length === 0) {
-    browser = 'Direct / Unknown';
-  }
+  // 3. Browser
+  const browserHint = hint?.browserHint && !hint.browserHint.startsWith('Unknown') ? hint.browserHint : null;
+  const browser = browserHint ?? BROWSER_RULES.find(([regex]) => regex.test(cleanUa))?.[1] ?? (cleanUa ? 'Unknown Browser' : 'Direct / Unknown');
 
-  // 4. Determine Operating System
-  let os = 'Unknown OS';
-
-  if (hint?.osHint && hint.osHint !== 'Unknown' && hint.osHint !== 'Unknown OS') {
-    os = hint.osHint;
-  } else if (/windows nt 10\.0/i.test(cleanUa)) {
-    os = 'Windows 10/11';
-  } else if (/windows nt 6\.3/i.test(cleanUa)) {
-    os = 'Windows 8.1';
-  } else if (/windows nt 6\.2/i.test(cleanUa)) {
-    os = 'Windows 8';
-  } else if (/windows nt 6\.1/i.test(cleanUa)) {
-    os = 'Windows 7';
-  } else if (/windows/i.test(cleanUa)) {
-    os = 'Windows';
-  } else if (/iphone/i.test(cleanUa)) {
-    os = 'iOS (iPhone)';
-  } else if (/ipad/i.test(cleanUa)) {
-    os = 'iPadOS';
-  } else if (/ipod/i.test(cleanUa)) {
-    os = 'iOS';
-  } else if (/macintosh|mac os x/i.test(cleanUa)) {
-    os = 'macOS';
-  } else if (/cros/i.test(cleanUa)) {
-    os = 'Chrome OS';
-  } else if (/android ([\d.]+)/i.test(cleanUa)) {
-    const v = cleanUa.match(/android ([\d.]+)/i);
-    os = v ? `Android ${v[1]}` : 'Android';
-  } else if (/android/i.test(cleanUa)) {
-    os = 'Android';
-  } else if (/ubuntu/i.test(cleanUa)) {
-    os = 'Ubuntu Linux';
-  } else if (/debian/i.test(cleanUa)) {
-    os = 'Debian Linux';
-  } else if (/fedora/i.test(cleanUa)) {
-    os = 'Fedora Linux';
-  } else if (/linux|x11/i.test(cleanUa)) {
-    os = 'Linux';
-  }
+  // 4. Operating System
+  const osHint = hint?.osHint && !hint.osHint.startsWith('Unknown') ? hint.osHint : null;
+  const androidMatch = cleanUa.match(/android ([\d.]+)/i);
+  const os = osHint ?? (androidMatch ? `Android ${androidMatch[1]}` : /android/i.test(cleanUa) ? 'Android' : OS_RULES.find(([regex]) => regex.test(cleanUa))?.[1] ?? 'Unknown OS');
 
   return { deviceType, browser, os };
 }

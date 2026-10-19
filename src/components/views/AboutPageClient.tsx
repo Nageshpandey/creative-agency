@@ -39,15 +39,7 @@ import { useBauhausAnimation } from '@/hooks/useBauhausAnimation';
 
 export default function AboutPageClient() {
   const { heroRef } = useBauhausAnimation();
-
-  const scrollToSection = (id: string) => {
-    if (typeof window !== 'undefined') {
-      const el = document.getElementById(id);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
-      }
-    }
-  };
+  const scrollToSection = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 
   return (
     <Box ref={heroRef} sx={{ backgroundColor: '#F0F0F0', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
