@@ -80,6 +80,81 @@ export function autoInjectAltTags(content: string, title: string, category?: str
   return processed;
 }
 
+export function deriveOptimalSeoMetadata(
+  title: string,
+  excerpt: string,
+  category?: string,
+  content?: string,
+  slug?: string
+) {
+  const cleanTitle = (title || '').trim();
+  const cleanCategory = (category || 'Engineering').trim();
+  const cleanExcerpt = (excerpt || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+  // 1. Meta Title (Ideal: 50-60 characters, with Code Minerals branding)
+  const RANGE = { min: 50, max: 60 };
+  const SITE_NAME = 'Code Minerals';
+  const distance = (len: number) => Math.max(RANGE.min - len, len - RANGE.max, 0);
+
+  const candidates = [
+    `${cleanTitle} | ${SITE_NAME}`,
+    cleanTitle.length > 42 ? `${cleanTitle.slice(0, 42).trim()} | ${SITE_NAME}` : `${cleanTitle} | ${SITE_NAME}`,
+    cleanTitle.length < 35 ? `${cleanTitle} Architecture & Guide | ${SITE_NAME}` : `${cleanTitle} | ${SITE_NAME}`,
+    cleanTitle,
+  ];
+
+  const optimalTitle = candidates.reduce((best, t) => (distance(t.length) < distance(best.length) ? t : best));
+
+  // 2. Meta Description (Ideal: 130-158 characters)
+  let optimalDesc = cleanExcerpt;
+  if (optimalDesc.length > 158) {
+    optimalDesc = optimalDesc.slice(0, 155).trim() + '...';
+  } else if (optimalDesc.length < 125 && optimalDesc.length > 0) {
+    optimalDesc = `${optimalDesc} Read architectural patterns, production benchmarks, and engineering insights from Code Minerals.`.slice(0, 155);
+  } else if (!optimalDesc) {
+    optimalDesc = `${cleanTitle} - Explore software engineering patterns, scalable architecture, and development insights from Code Minerals studio.`.slice(0, 155);
+  }
+
+  // 3. Keywords
+  const baseKeywords = [
+    cleanCategory,
+    'Code Minerals',
+    'Software Engineering Agency',
+    'Full Stack Development',
+    'Next.js 16',
+    'SaaS Architecture',
+    'AI Solutions',
+  ];
+  if (cleanTitle) {
+    cleanTitle.split(/\s+/).forEach((w) => {
+      const cleanW = w.replace(/[^a-zA-Z0-9]/g, '');
+      if (cleanW.length > 3 && !baseKeywords.includes(cleanW)) {
+        baseKeywords.push(cleanW);
+      }
+    });
+  }
+  const optimalKeywords = baseKeywords.slice(0, 9).join(', ');
+
+  // 4. Canonical & OG Image
+  const finalSlug = slug || generateSlug(cleanTitle);
+  const canonicalUrl = `https://www.codeminerals.com/blogs/${finalSlug}`;
+  const ogImage = `https://www.codeminerals.com/blogs/${finalSlug}/opengraph-image`;
+
+  // 5. Reading Time
+  const cleanContent = (content || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const wordCount = cleanContent ? cleanContent.split(' ').length : 0;
+  const readTime = `${Math.max(1, Math.ceil(wordCount / 200))} min read`;
+
+  return {
+    metaTitle: optimalTitle,
+    metaDescription: optimalDesc,
+    keywords: optimalKeywords,
+    canonicalUrl,
+    ogImage,
+    readTime,
+  };
+}
+
 // In-memory set of deleted IDs for immediate tombstoning
 const deletedBlogIds = new Set<string>();
 
@@ -103,6 +178,41 @@ export async function addBlogToStore(data: {
   const now = new Date().toISOString();
   const processedContent = autoInjectAltTags(data.content, data.title, data.category);
 
+  // Automatically derive best-in-class SEO values whenever not fully specified
+  const seo = deriveOptimalSeoMetadata(data.title, data.excerpt, data.category, processedContent, finalSlug);
+
+  const finalMetaTitle =
+    data.metaTitle && data.metaTitle.trim().length >= 40
+      ? data.metaTitle.trim()
+      : seo.metaTitle;
+
+  const finalMetaDesc =
+    data.metaDescription && data.metaDescription.trim().length >= 100
+      ? data.metaDescription.trim()
+      : seo.metaDescription;
+
+  const finalKeywords =
+    data.keywords && data.keywords.trim().length >= 5
+      ? data.keywords.trim()
+      : seo.keywords;
+
+  const finalCanonical =
+    data.canonicalUrl && data.canonicalUrl.trim().startsWith('http')
+      ? data.canonicalUrl.trim()
+      : seo.canonicalUrl;
+
+  const finalOgImage =
+    data.ogImage && data.ogImage.trim().startsWith('http')
+      ? data.ogImage.trim()
+      : data.coverImage && data.coverImage.startsWith('http')
+      ? data.coverImage
+      : seo.ogImage;
+
+  const finalReadTime =
+    data.readTime && data.readTime.includes('min')
+      ? data.readTime
+      : seo.readTime;
+
   const newItem: BlogItem = {
     id: `blog_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
     title: data.title.trim(),
@@ -111,16 +221,16 @@ export async function addBlogToStore(data: {
     content: processedContent,
     category: data.category || 'Engineering',
     coverImage: data.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80',
-    readTime: data.readTime || '5 min read',
-    author: data.author || 'Code Minerals Team',
+    readTime: finalReadTime,
+    author: data.author && data.author.trim() ? data.author.trim() : 'Code Minerals Team',
     status: data.status || 'Published',
     views: 0,
     publishedAt: now,
-    metaTitle: data.metaTitle ? data.metaTitle.trim() : '',
-    metaDescription: data.metaDescription ? data.metaDescription.trim() : '',
-    keywords: data.keywords ? data.keywords.trim() : '',
-    canonicalUrl: data.canonicalUrl ? data.canonicalUrl.trim() : '',
-    ogImage: data.ogImage ? data.ogImage.trim() : '',
+    metaTitle: finalMetaTitle,
+    metaDescription: finalMetaDesc,
+    keywords: finalKeywords,
+    canonicalUrl: finalCanonical,
+    ogImage: finalOgImage,
     createdAt: now,
   };
 
@@ -246,7 +356,7 @@ export async function getBlogsFromStore(filters?: {
   // 2. OFFLINE LOCAL DEV FALLBACK: Only used when MONGODB_URI is absent in local dev environment
   const localList = getLocalBlogs();
   let list = localList.filter(
-    (b) => b.status !== ('Deleted' as any) && !deletedBlogIds.has(b.id) && !deletedBlogIds.has(b.slug)
+    (b) => (b.status as string) !== 'Deleted' && !deletedBlogIds.has(b.id) && !deletedBlogIds.has(b.slug)
   );
 
   if (!filters?.includeDrafts) {
@@ -334,7 +444,7 @@ export async function getBlogBySlugFromStore(slug: string): Promise<BlogItem | n
   const localFound = localList.find((b) => b.slug.toLowerCase() === cleanSlug || b.id === slug);
   if (
     localFound &&
-    localFound.status !== ('Deleted' as any) &&
+    (localFound.status as string) !== 'Deleted' &&
     !deletedBlogIds.has(localFound.id) &&
     !deletedBlogIds.has(localFound.slug)
   ) {
@@ -354,10 +464,34 @@ export async function updateBlogInStore(
   const localList = getLocalBlogs();
   const idx = localList.findIndex((item) => item.id === id || item.slug === id);
 
-  if (updates.content) {
-    const targetTitle = updates.title || (idx !== -1 ? localList[idx].title : 'Code Minerals Blog');
-    const targetCategory = updates.category || (idx !== -1 ? localList[idx].category : 'Engineering');
-    updates.content = autoInjectAltTags(updates.content, targetTitle, targetCategory);
+  const existing = idx !== -1 ? localList[idx] : null;
+  const currentTitle = updates.title || existing?.title || '';
+  const currentExcerpt = updates.excerpt || existing?.excerpt || '';
+  const currentCategory = updates.category || existing?.category || 'Engineering';
+  const currentContent = updates.content || existing?.content || '';
+  const currentSlug = updates.slug || existing?.slug || generateSlug(currentTitle);
+
+  if (currentTitle) {
+    const seo = deriveOptimalSeoMetadata(currentTitle, currentExcerpt, currentCategory, currentContent, currentSlug);
+
+    if (!updates.metaTitle && (!existing?.metaTitle || existing.metaTitle.length < 40)) {
+      updates.metaTitle = seo.metaTitle;
+    }
+    if (!updates.metaDescription && (!existing?.metaDescription || existing.metaDescription.length < 100)) {
+      updates.metaDescription = seo.metaDescription;
+    }
+    if (!updates.keywords && (!existing?.keywords || existing.keywords.length < 5)) {
+      updates.keywords = seo.keywords;
+    }
+    if (!updates.canonicalUrl && !existing?.canonicalUrl) {
+      updates.canonicalUrl = seo.canonicalUrl;
+    }
+    if (!updates.ogImage && !existing?.ogImage) {
+      updates.ogImage = seo.ogImage;
+    }
+    if (!updates.readTime && !existing?.readTime) {
+      updates.readTime = seo.readTime;
+    }
   }
 
   if (idx !== -1) {

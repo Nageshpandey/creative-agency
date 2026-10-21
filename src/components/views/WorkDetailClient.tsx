@@ -8,7 +8,6 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import StructuredData from '@/components/StructuredData';
 import { workData } from '@/data/workData';
 
 export default function WorkDetailClient() {
@@ -39,29 +38,8 @@ export default function WorkDetailClient() {
     );
   }
 
-  const caseStudySchema = {
-    '@context': 'https://schema.org',
-    '@type': 'CreativeWork',
-    name: project.title,
-    description: project.fullDescription,
-    image: {
-      '@type': 'ImageObject',
-      url: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80',
-      width: '1200',
-      height: '630',
-      caption: `Code Minerals Case Study: ${project.title}`,
-    },
-    provider: {
-      '@type': 'Organization',
-      name: 'Code Minerals',
-      url: 'https://www.codeminerals.com',
-    },
-    keywords: project.technologies.join(', '),
-  };
-
   return (
     <Box sx={{ backgroundColor: '#F0F0F0', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <StructuredData data={caseStudySchema} />
       <Navbar />
       <Box component="main" sx={{ flexGrow: 1, py: { xs: 8, md: 12 } }}>
         <Container maxWidth="lg">

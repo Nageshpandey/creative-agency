@@ -120,12 +120,6 @@ export const metadata: Metadata = {
     'geo.placename': 'Delhi, India',
     'geo.position': '28.5901;77.3079',
     'ICBM': '28.5901, 77.3079',
-    'article:published_time': '2026-08-01T00:00:00.000Z',
-    'article:modified_time': '2026-10-16T00:00:00.000Z',
-    'og:updated_time': '2026-10-16T00:00:00.000Z',
-    'date': '2026-10-16',
-    'dcterms.created': '2026-08-01',
-    'dcterms.modified': '2026-10-16',
   },
 };
 
@@ -138,12 +132,6 @@ export default function RootLayout({
     <html lang="en" data-scroll-behavior="smooth" className={`${spaceGrotesk.variable} ${plusJakartaSans.variable}`}>
       <head>
         <StructuredData />
-        <meta name="article:published_time" content="2026-08-01T00:00:00.000Z" />
-        <meta name="article:modified_time" content="2026-08-26T23:00:00.000Z" />
-        <meta name="og:updated_time" content="2026-08-26T23:00:00.000Z" />
-        <meta name="date" content="2026-08-26" />
-        <meta name="dcterms.created" content="2026-08-01" />
-        <meta name="dcterms.modified" content="2026-08-26" />
       </head>
       <body className={plusJakartaSans.className}>
         <ThemeRegistry>

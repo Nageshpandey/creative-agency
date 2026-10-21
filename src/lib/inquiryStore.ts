@@ -220,7 +220,7 @@ export async function updateInquiryStatusInStore(
 
   // Local JSON update
   const localList = getLocalInquiries();
-  let idx = localList.findIndex((item) => item.id === id);
+  const idx = localList.findIndex((item) => item.id === id);
   if (idx !== -1) {
     if (updates.status) localList[idx].status = updates.status;
     if (updates.notes !== undefined) localList[idx].notes = updates.notes;

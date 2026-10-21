@@ -41,35 +41,49 @@ export async function generateMetadata({
       ? project.shortDescription.slice(0, 155) + '...'
       : `${project.shortDescription} Discover architectural decisions, stack, and metrics by Code Minerals.`.slice(0, 155);
 
-  return {
-    title: {
-      absolute: fittedTitle,
-    },
-    description: desc,
-    alternates: {
-      canonical: `https://www.codeminerals.com/work/${slug}`,
-    },
-    openGraph: {
-      title: `${project.title} - Code Minerals Case Study`,
-      description: project.shortDescription,
-      url: `https://www.codeminerals.com/work/${slug}`,
-      siteName: 'Code Minerals',
-      images: [
-        {
-          url: defaultImage,
-          width: 1200,
-          height: 630,
-          alt: project.title,
-        },
-      ],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: `${project.title} - Case Study`,
-      description: project.shortDescription,
-      images: [defaultImage],
-    },
-  };
+    const dynamicOgUrl = `https://www.codeminerals.com/work/${slug}/opengraph-image`;
+
+    return {
+      title: {
+        absolute: fittedTitle,
+      },
+      description: desc,
+      alternates: {
+        canonical: `https://www.codeminerals.com/work/${slug}`,
+      },
+      openGraph: {
+        type: 'article',
+        locale: 'en_US',
+        url: `https://www.codeminerals.com/work/${slug}`,
+        siteName: 'Code Minerals',
+        title: fittedTitle,
+        description: desc,
+        images: [
+          {
+            url: dynamicOgUrl,
+            secureUrl: dynamicOgUrl,
+            width: 1200,
+            height: 630,
+            type: 'image/png',
+            alt: project.title,
+          },
+          {
+            url: defaultImage,
+            secureUrl: defaultImage,
+            width: 1200,
+            height: 630,
+            type: 'image/jpeg',
+            alt: project.title,
+          },
+        ],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: fittedTitle,
+        description: desc,
+        images: [dynamicOgUrl],
+      },
+    };
 }
 
 export default async function CaseStudyDetailPage({
@@ -87,16 +101,58 @@ export default async function CaseStudyDetailPage({
         '@context': 'https://schema.org',
         '@graph': [
           {
-            '@type': 'CreativeWork',
-            name: project.title,
-            genre: project.category,
+            '@type': 'TechArticle',
+            '@id': `https://www.codeminerals.com/work/${slug}#article`,
+            headline: `${project.title} - Architectural Case Study`,
             description: project.fullDescription || project.shortDescription,
+            genre: project.category,
+            image: defaultImage,
+            inLanguage: 'en-US',
+            url: `https://www.codeminerals.com/work/${slug}`,
+            mainEntityOfPage: {
+              '@type': 'WebPage',
+              '@id': `https://www.codeminerals.com/work/${slug}`,
+            },
             author: {
               '@type': 'Organization',
               name: 'Code Minerals',
               url: 'https://www.codeminerals.com',
             },
+            publisher: {
+              '@type': 'Organization',
+              name: 'Code Minerals',
+              url: 'https://www.codeminerals.com',
+              logo: {
+                '@type': 'ImageObject',
+                url: 'https://www.codeminerals.com/icon.png',
+              },
+            },
+            about: {
+              '@type': 'SoftwareApplication',
+              name: project.title,
+              applicationCategory: project.category === 'Mobile App' ? 'MobileApplication' : 'BusinessApplication',
+              operatingSystem: project.category === 'Mobile App' ? 'Android, iOS' : 'Web, Cloud',
+            },
+          },
+          {
+            '@type': 'SoftwareApplication',
+            '@id': `https://www.codeminerals.com/work/${slug}#software`,
+            name: project.title,
+            applicationCategory: project.category === 'Mobile App' ? 'MobileApplication' : 'BusinessApplication',
+            operatingSystem: project.category === 'Mobile App' ? 'Android, iOS' : 'Web Browser, Cloud',
+            description: project.shortDescription,
             image: defaultImage,
+            author: {
+              '@type': 'Organization',
+              name: 'Code Minerals',
+              url: 'https://www.codeminerals.com',
+            },
+            offers: {
+              '@type': 'Offer',
+              price: '0',
+              priceCurrency: 'USD',
+              availability: 'https://schema.org/InStock',
+            },
           },
           {
             '@type': 'BreadcrumbList',

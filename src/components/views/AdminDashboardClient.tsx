@@ -1559,6 +1559,39 @@ export default function AdminDashboardPage() {
       return;
     }
 
+    // Auto-synthesize optimal SEO if not filled in
+    const cleanTitle = finalFormData.title.trim();
+    const cleanExcerpt = finalFormData.excerpt.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    const targetSlug =
+      finalFormData.slug ||
+      cleanTitle
+        .toLowerCase()
+        .replace(/[^\w\s-]/g, '')
+        .replace(/[\s_-]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+
+    if (!finalFormData.metaTitle || finalFormData.metaTitle.trim().length < 40) {
+      finalFormData.metaTitle = cleanTitle.length <= 44 ? `${cleanTitle} | Code Minerals` : cleanTitle;
+    }
+    if (!finalFormData.metaDescription || finalFormData.metaDescription.trim().length < 100) {
+      finalFormData.metaDescription =
+        cleanExcerpt.length >= 130 && cleanExcerpt.length <= 158
+          ? cleanExcerpt
+          : `${cleanExcerpt} Discover technical architecture patterns and software engineering insights from Code Minerals.`.slice(0, 155);
+    }
+    if (!finalFormData.keywords || finalFormData.keywords.trim().length < 5) {
+      finalFormData.keywords = `${finalFormData.category}, Code Minerals, Software Engineering Agency, Full Stack, Next.js 16, SaaS`;
+    }
+    if (!finalFormData.canonicalUrl) {
+      finalFormData.canonicalUrl = `https://www.codeminerals.com/blogs/${targetSlug}`;
+    }
+    if (!finalFormData.ogImage) {
+      finalFormData.ogImage =
+        finalFormData.coverImage && finalFormData.coverImage.startsWith('http')
+          ? finalFormData.coverImage
+          : `https://www.codeminerals.com/blogs/${targetSlug}/opengraph-image`;
+    }
+
     setSavingBlog(true);
     try {
       const isEditing = Boolean(editingBlogId);

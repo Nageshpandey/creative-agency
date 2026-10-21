@@ -10,7 +10,6 @@ import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import StructuredData from '@/components/StructuredData';
 import WhatsAppWidget from '@/components/WhatsAppWidget';
 import { servicesData } from '@/data/servicesData';
 
@@ -42,41 +41,8 @@ export default function ServiceDetailClient() {
     );
   }
 
-  const serviceSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Service',
-    name: service.title,
-    description: service.fullDescription,
-    provider: {
-      '@type': 'Organization',
-      name: 'Code Minerals',
-      url: 'https://www.codeminerals.com',
-    },
-    areaServed: 'Global',
-    offers: {
-      '@type': 'Offer',
-      priceSpecification: {
-        '@type': 'UnitPriceSpecification',
-        priceCurrency: 'USD',
-        description: service.pricingHint,
-      },
-    },
-    hasOfferCatalog: {
-      '@type': 'OfferCatalog',
-      name: service.title,
-      itemListElement: service.servicesIncluded.map((item) => ({
-        '@type': 'Offer',
-        itemOffered: {
-          '@type': 'Service',
-          name: item,
-        },
-      })),
-    },
-  };
-
   return (
     <Box sx={{ backgroundColor: '#F0F0F0', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <StructuredData data={serviceSchema} />
       <Navbar />
       <Box component="main" sx={{ flexGrow: 1, py: { xs: 8, md: 12 } }}>
         <Container maxWidth="lg">
@@ -125,7 +91,7 @@ export default function ServiceDetailClient() {
                 mb: 2,
               }}
             >
-              SERVICE {service.number} // {service.category.toUpperCase()}
+              SERVICE {service.number} {'//'} {service.category.toUpperCase()}
             </Box>
             <Typography variant="h2" component="h1" sx={{ color: '#ffffff', fontWeight: 900, mb: 2, textShadow: '2px 2px 0px #121212' }}>
               {service.title}

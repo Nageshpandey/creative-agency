@@ -33,6 +33,34 @@ export const metadata: Metadata = {
   },
 };
 
+import StructuredData from '@/components/StructuredData';
+import { workData } from '@/data/workData';
+
 export default function WorkPage() {
-  return <WorkPageClient />;
+  const workCollectionSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': 'https://www.codeminerals.com/work/#collection',
+    name: 'Code Minerals Selected Work & Architectural Case Studies',
+    description:
+      'Explore selected case studies and engineering projects: SaaS platforms, AI document intelligence engines, Android apps, and high-concurrency web portals.',
+    url: 'https://www.codeminerals.com/work',
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: workData.map((project, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        url: `https://www.codeminerals.com/work/${project.slug}`,
+        name: project.title,
+        description: project.shortDescription,
+      })),
+    },
+  };
+
+  return (
+    <>
+      <StructuredData data={workCollectionSchema} />
+      <WorkPageClient />
+    </>
+  );
 }

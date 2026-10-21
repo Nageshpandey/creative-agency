@@ -89,10 +89,8 @@ const organizationSchema = {
     { '@type': 'Country', name: 'India', '@id': 'https://www.wikidata.org/wiki/Q668' },
     { '@type': 'Country', name: 'United States' },
     { '@type': 'Country', name: 'United Kingdom' },
-    'Worldwide',
+    { '@type': 'AdministrativeArea', name: 'Worldwide' },
   ],
-  datePublished: '2024-01-01T00:00:00.000Z',
-  dateModified: '2026-10-16T00:00:00.000Z',
   sameAs: [
     'https://www.wikidata.org/wiki/Q141663979',
     'https://www.linkedin.com/company/code-minerals/',
@@ -119,15 +117,11 @@ const organizationSchema = {
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
     name: 'Software Engineering & IT Services',
-    itemListElement: servicesData.map((s, idx) => ({
-      '@type': 'Offer',
-      position: idx + 1,
-      itemOffered: {
-        '@type': 'Service',
-        name: s.title,
-        description: s.shortDescription,
-        url: `https://www.codeminerals.com/services/${s.slug}`,
-      },
+    itemListElement: servicesData.map((s) => ({
+      '@type': 'Service',
+      name: s.title,
+      description: s.shortDescription,
+      url: `https://www.codeminerals.com/services/${s.slug}`,
     })),
   },
   knowsAbout: [
@@ -248,7 +242,7 @@ const faqSchema = {
 
 const defaultGraphSchema = {
   '@context': 'https://schema.org',
-  '@graph': [organizationSchema, websiteSchema, siteNavigationSchema, faqSchema],
+  '@graph': [organizationSchema, websiteSchema, siteNavigationSchema],
 };
 
 const schemaMap: Record<string, Record<string, unknown>> = {

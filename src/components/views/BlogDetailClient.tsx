@@ -42,7 +42,6 @@ import MenuBookIcon from '@mui/icons-material/MenuBook';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import StructuredData from '@/components/StructuredData';
 
 interface BlogArticle {
   id: string;
@@ -295,41 +294,8 @@ export default function BlogDetailClient({
     );
   }
 
-  const blogPostingSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
-    headline: blog.title,
-    description: blog.excerpt,
-    image: {
-      '@type': 'ImageObject',
-      url: blog.coverImage || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80',
-      width: '1200',
-      height: '630',
-      caption: `Cover image for article: ${blog.title}`,
-    },
-    datePublished: blog.publishedAt,
-    author: {
-      '@type': 'Organization',
-      name: blog.author || 'Code Minerals Team',
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: 'Code Minerals',
-      url: 'https://www.codeminerals.com',
-      logo: {
-        '@type': 'ImageObject',
-        url: 'https://www.codeminerals.com/icon.png',
-      },
-    },
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': `https://www.codeminerals.com/blogs/${blog.slug}`,
-    },
-  };
-
   return (
     <Box sx={{ backgroundColor: '#F0F0F0', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <StructuredData data={blogPostingSchema} />
 
       {/* Brutalist Reading Progress Bar */}
       <Box
