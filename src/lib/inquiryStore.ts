@@ -110,78 +110,56 @@ export async function getInquiriesFromStore(filters?: {
   projectType?: string;
   status?: string;
 }): Promise<InquiryItem[]> {
-  const localList = getLocalInquiries();
-  let dbList: InquiryItem[] = [];
+  const isMongoConfigured = Boolean(process.env.MONGODB_URI);
 
-  try {
-    const fetchDbInquiriesPromise = async (): Promise<InquiryItem[]> => {
+  if (isMongoConfigured) {
+    try {
       const db = await connectToDatabase();
-      if (!db) return [];
-      const dbDocs = await ContactInquiry.find().sort({ createdAt: -1 }).lean();
-      if (!dbDocs || dbDocs.length === 0) return [];
-      return dbDocs.map((doc: Record<string, unknown>) => ({
-        id: String(doc._id),
-        name: String(doc.name || ''),
-        email: String(doc.email || ''),
-        company: String(doc.company || ''),
-        phone: String(doc.phone || ''),
-        projectType: String(doc.projectType || ''),
-        budget: String(doc.budget || 'To be discussed'),
-        message: String(doc.message || ''),
-        status: (doc.status as InquiryItem['status']) || 'New',
-        notes: String(doc.notes || ''),
-        ip: String(doc.ip || 'Unknown'),
-        location: String(doc.location || 'Unknown'),
-        createdAt: doc.createdAt ? new Date(doc.createdAt as string | Date).toISOString() : new Date().toISOString(),
-      }));
-    };
+      if (db) {
+        const query: Record<string, unknown> = {};
+        if (filters?.projectType && filters.projectType !== 'All') {
+          query.projectType = filters.projectType;
+        }
+        if (filters?.status && filters.status !== 'All') {
+          query.status = filters.status;
+        }
+        if (filters?.search) {
+          const s = filters.search.trim();
+          query.$or = [
+            { name: { $regex: s, $options: 'i' } },
+            { email: { $regex: s, $options: 'i' } },
+            { company: { $regex: s, $options: 'i' } },
+            { message: { $regex: s, $options: 'i' } },
+          ];
+        }
 
-    const timeoutPromise = new Promise<InquiryItem[]>((resolve) =>
-      setTimeout(() => {
-        console.warn('[InquiryStore] MongoDB query timed out (1000ms), falling back to local store');
-        resolve([]);
-      }, 1000)
-    );
-
-    dbList = await Promise.race([fetchDbInquiriesPromise(), timeoutPromise]);
-  } catch (err) {
-    console.warn('[InquiryStore] MongoDB fetch fallback to local store:', err);
-  }
-
-  // Combine local and DB items without duplicates
-  const combinedMap = new Map<string, InquiryItem>();
-
-  // Add local items first (excluding deleted)
-  for (const item of localList) {
-    if (!deletedInquiryIds.has(item.id) && !deletedInquiryIds.has(item.email)) {
-      combinedMap.set(item.id, item);
-    }
-  }
-
-  // Add/Merge DB items (excluding deleted)
-  for (const dbItem of dbList) {
-    if (deletedInquiryIds.has(dbItem.id) || deletedInquiryIds.has(dbItem.email)) {
-      continue;
-    }
-    let matchedKey: string | null = null;
-    for (const [key, localItem] of Array.from(combinedMap.entries())) {
-      if (key === dbItem.id || (localItem.email.toLowerCase() === dbItem.email.toLowerCase() && localItem.projectType === dbItem.projectType)) {
-        matchedKey = key;
-        break;
+        const dbDocs = await ContactInquiry.find(query).sort({ createdAt: -1 }).lean();
+        return (dbDocs || []).map((doc: Record<string, unknown>) => ({
+          id: String(doc._id),
+          name: String(doc.name || ''),
+          email: String(doc.email || ''),
+          company: String(doc.company || ''),
+          phone: String(doc.phone || ''),
+          projectType: String(doc.projectType || ''),
+          budget: String(doc.budget || 'To be discussed'),
+          message: String(doc.message || ''),
+          status: (doc.status as InquiryItem['status']) || 'New',
+          notes: String(doc.notes || ''),
+          ip: String(doc.ip || 'Unknown'),
+          location: String(doc.location || 'Unknown'),
+          createdAt: doc.createdAt ? new Date(doc.createdAt as string | Date).toISOString() : new Date().toISOString(),
+        }));
       }
+    } catch (err) {
+      console.warn('[InquiryStore] MongoDB fetch error:', err);
+      return [];
     }
-    if (matchedKey) {
-      combinedMap.set(matchedKey, {
-        ...combinedMap.get(matchedKey)!,
-        ...dbItem,
-        id: matchedKey,
-      });
-    } else {
-      combinedMap.set(dbItem.id, dbItem);
-    }
+    return [];
   }
 
-  let list = Array.from(combinedMap.values());
+  // Offline local fallback when MongoDB is not configured
+  const localList = getLocalInquiries();
+  let list = localList.filter((i) => !deletedInquiryIds.has(i.id) && !deletedInquiryIds.has(i.email));
 
   // Filter out any explicitly deleted items
   list = list.filter((i) => !deletedInquiryIds.has(i.id) && !deletedInquiryIds.has(i.email));

@@ -882,9 +882,16 @@ export async function getVisitorLogsFromStore(limit = 100): Promise<VisitorLogIt
           };
         });
       }
+
+      if (Boolean(process.env.MONGODB_URI)) {
+        return [];
+      }
     }
   } catch (err) {
     console.warn('[VisitorStore] MongoDB query failed, reading local JSON:', err);
+    if (Boolean(process.env.MONGODB_URI)) {
+      return [];
+    }
   }
 
   const locals = getLocalVisitors().slice(0, limit);
@@ -962,8 +969,8 @@ export async function getVisitorStats(): Promise<{
   // 2. Fetch up to 1000 recent logs for the analytics table and breakdown charts
   const logs = await getVisitorLogsFromStore(1000);
 
-  // Fallback to local memory / JSON array if MongoDB not configured or empty
-  if (realTotalVisits === 0 && logs.length > 0) {
+  // Fallback to local memory / JSON array only if MongoDB is not configured
+  if (!Boolean(process.env.MONGODB_URI) && realTotalVisits === 0 && logs.length > 0) {
     realTotalVisits = logs.length;
     realTodayVisits = logs.filter((l) => new Date(l.createdAt).getTime() >= todayStart).length;
     realUniqueVisitors = new Set(logs.map((l) => l.ip)).size;
