@@ -115,6 +115,12 @@ export const metadata: Metadata = {
       'Engineered for performance: Full-stack web apps, SaaS portals, custom AI engines, and brutalist design systems.',
     images: ['https://www.codeminerals.com/opengraph-image'],
   },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || process.env.GOOGLE_SITE_VERIFICATION,
+    ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION || process.env.BING_SITE_VERIFICATION
+      ? { other: { 'msvalidate.01': (process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION || process.env.BING_SITE_VERIFICATION)! } }
+      : {}),
+  },
   other: {
     'geo.region': 'IN-DL',
     'geo.placename': 'Delhi, India',

@@ -3,7 +3,23 @@ Allow: /
 Disallow: /codemineralbase/
 Disallow: /api/admin/
 
-# AI Search & LLM Crawlers (GEO / SearchGPT Optimization)
+# Search Engine Crawlers
+User-agent: Googlebot
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: msnbot
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+# AI Search & LLM Crawlers (GEO / Answer Engine Optimization)
 User-agent: GPTBot
 Allow: /
 
@@ -41,4 +57,3 @@ User-agent: Cohere-ai
 Allow: /
 
 Sitemap: https://www.codeminerals.com/sitemap.xml
-

@@ -1,0 +1,121 @@
+# Code Minerals — Complete Technical & Organizational Context
+
+> Code Minerals is a full-stack software development agency, SaaS engineering studio, AI integration partner, and digital product design firm based in Delhi, India. We design, build, and deploy high-performance web applications, native and cross-platform mobile apps, enterprise cloud SaaS platforms, and custom AI automation workflows.
+
+---
+
+## 1. Brand & Organization Identity
+
+- **Official Brand Name**: Code Minerals
+- **Tagline**: The Core of Modern Software
+- **Official Website**: https://www.codeminerals.com
+- **Direct Contact**: hello@codeminerals.com
+- **Headquarters**: Delhi NCR, India (Geo: 28.5901° N, 77.3079° E)
+- **Founding Standard**: Modern Bauhaus & Brutalist Design Systems coupled with High-Concurrency Cloud Architecture
+- **Official Profiles**:
+  - LinkedIn: https://www.linkedin.com/company/code-minerals/
+  - Instagram: https://www.instagram.com/code.minerals
+  - Wikidata: https://www.wikidata.org/wiki/Q141663979
+
+---
+
+## 2. Core Service Catalog & Capabilities
+
+### 01. Web Development
+- **Canonical URL**: https://www.codeminerals.com/services/web-development
+- **Overview**: High-performance web applications and corporate portals engineered on Next.js 16 App Router, React 19, and Node.js.
+- **Key Capabilities**: Server-Side Rendering (SSR), Incremental Static Regeneration (ISR), sub-second Largest Contentful Paint (LCP < 800ms), REST & GraphQL API integrations.
+- **Tech Stack**: Next.js 16, React 19, TypeScript, Node.js, PostgreSQL, Material UI.
+- **Use Cases**: Corporate Web Portals, High-Traffic Editorial Platforms, Dynamic Customer Account Dashboards, E-Commerce Storefronts.
+
+### 02. SaaS Platform Development
+- **Canonical URL**: https://www.codeminerals.com/services/saas-development
+- **Overview**: Multi-tenant software platforms engineered from 0 to scale with automated recurring subscription billing and enterprise isolation.
+- **Key Capabilities**: Database multi-tenancy, Stripe Billing & customer portals, Role-Based Access Control (RBAC), automated onboarding, webhooks.
+- **Tech Stack**: Next.js, Node.js, MongoDB, Stripe Billing, AWS, Docker.
+- **Use Cases**: B2B Workflow SaaS, Analytics Platforms, Subscription Marketplaces, Customer Management Portals.
+
+### 03. Mobile Application Development
+- **Canonical URL**: https://www.codeminerals.com/services/mobile-app-development
+- **Overview**: Cross-platform and native mobile apps with 60fps fluid UI, offline-first SQLite sync, and real-time push notification pipelines.
+- **Tech Stack**: React Native, Flutter, Swift, Kotlin, Firebase, SQLite.
+- **Use Cases**: FinTech Wallets, Consumer On-Demand Apps, Field Operations Tools, SaaS Mobile Companions.
+
+### 04. Android Development
+- **Canonical URL**: https://www.codeminerals.com/services/android-development
+- **Overview**: Native Android applications built with modern Jetpack Compose, Kotlin Coroutines, and clean MVVM / MVI architecture.
+- **Tech Stack**: Kotlin, Jetpack Compose, Room Database, Retrofit, Android SDK.
+- **Use Cases**: Enterprise Android Portals, Hardware-Integrated Android Utilities, High-Security Banking Apps.
+
+### 05. Application Development & APIs
+- **Canonical URL**: https://www.codeminerals.com/services/application-development
+- **Overview**: Resilient microservices, cloud-native APIs, and backend event pipelines engineered for high throughput and fault tolerance.
+- **Tech Stack**: Node.js, Express, Go, PostgreSQL, Redis, Docker, RabbitMQ.
+- **Use Cases**: API Gateways, Data Processing Engines, Enterprise Integration Bridges.
+
+### 06. Search Engine Optimization (SEO & GEO)
+- **Canonical URL**: https://www.codeminerals.com/services/seo-search-engine-optimization
+- **Overview**: Advanced Technical SEO, Generative Engine Optimization (GEO), and Answer Engine Optimization (AEO) to capture traditional Google Search and AI engines (ChatGPT, Perplexity, Claude).
+- **Key Capabilities**: Schema.org JSON-LD microdata, Core Web Vitals audit, automated sitemaps, crawl-budget optimization, keyword topical authority.
+
+### 07. Graphic Design Systems
+- **Canonical URL**: https://www.codeminerals.com/services/graphic-design
+- **Overview**: Brand identity kits, marketing collateral, social media design templates, and high-impact visual design guidelines.
+- **Tech Stack**: Figma, Adobe Illustrator, Photoshop, After Effects.
+
+### 08. User Experience Design (UED / UX)
+- **Canonical URL**: https://www.codeminerals.com/services/user-experience-design-ued
+- **Overview**: Information architecture, wireframing, high-fidelity prototypes, and design systems designed to minimize cognitive friction and maximize conversion rates.
+
+### 09. Web Design
+- **Canonical URL**: https://www.codeminerals.com/services/web-design
+- **Overview**: Bauhaus-inspired brutalist and modern responsive web layouts that merge striking typography with clear visual hierarchy.
+
+### 10. Logo & Identity Design
+- **Canonical URL**: https://www.codeminerals.com/services/logo-design
+- **Overview**: Vector logo packages, typography palettes, iconography libraries, and comprehensive brand books.
+
+---
+
+## 3. Case Studies & Architectural Highlights
+
+### Enterprise E-Commerce Storefront
+- **URL**: https://www.codeminerals.com/work/nextjs-enterprise-e-commerce-portal
+- **Stack**: Next.js 16, TypeScript, Node.js, PostgreSQL, Stripe.
+- **Outcome**: 68% improvement in Core Web Vitals, sub-800ms page load times, 42% lift in completed checkouts, zero downtime during 50k concurrent visitor spikes.
+
+### SaaS AI Content Workflow Engine
+- **URL**: https://www.codeminerals.com/work/saas-ai-content-workflow-engine
+- **Stack**: Next.js 16, OpenAI API, Anthropic Claude, MongoDB, Pinecone Vector DB, Stripe.
+- **Outcome**: 85% reduction in content drafting turnaround, 12,000+ active SaaS seats supported, 99.98% platform availability.
+
+### Cross-Platform FinTech Mobile App
+- **URL**: https://www.codeminerals.com/work/cross-platform-fintech-mobile-app
+- **Stack**: React Native, Node.js, PostgreSQL, Redis, Plaid API.
+- **Outcome**: Sub-100ms wallet sync, bank-grade biometric encryption, 4.9 App Store rating across 100k+ downloads.
+
+---
+
+## 4. Key Public Site Navigation URLs
+
+- **Homepage**: https://www.codeminerals.com
+- **About Studio**: https://www.codeminerals.com/about
+- **All Services**: https://www.codeminerals.com/services
+- **Solutions**: https://www.codeminerals.com/solutions
+- **Selected Work**: https://www.codeminerals.com/work
+- **Technical Journal / Blogs**: https://www.codeminerals.com/blogs
+- **Frequently Asked Questions**: https://www.codeminerals.com/faq
+- **Contact & Inquiry**: https://www.codeminerals.com/contact
+- **Privacy Policy**: https://www.codeminerals.com/privacy
+- **Terms of Service**: https://www.codeminerals.com/terms
+- **XML Sitemap**: https://www.codeminerals.com/sitemap.xml
+- **RSS Feed**: https://www.codeminerals.com/feed.xml
+- **LLM Summary**: https://www.codeminerals.com/llms.txt
+
+---
+
+## 5. Frequently Asked Questions & Policies
+
+- **IP & Code Ownership**: Clients retain 100% intellectual property ownership upon final delivery. Full source code, git repositories, and cloud credentials are transferred securely.
+- **Delivery Timelines**: Standard MVP development cycles span 3 to 8 weeks depending on scope complexity.
+- **Security & Confidentiality**: Non-Disclosure Agreements (NDAs) are executed prior to deep architectural consultations. Production environments employ HTTPS/TLS 1.3, strict Content Security Policies, and SOC2/GDPR-compliant data handling.

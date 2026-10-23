@@ -27,6 +27,7 @@
 - [Selected Client Case Studies & Portfolio](https://www.codeminerals.com/work)
 - [Engineering & Design Blog Articles](https://www.codeminerals.com/blogs)
 - [Start a Project / Inquiry Form](https://www.codeminerals.com/contact)
+- [Complete Technical Specifications (llms-full.txt)](https://www.codeminerals.com/llms-full.txt)
 
 ## Core Service Catalog
 
@@ -36,7 +37,7 @@
 - [Search Engine Optimization (SEO)](https://www.codeminerals.com/services/seo-search-engine-optimization): Growth, AEO & GEO search strategies.
 - [Graphic Design](https://www.codeminerals.com/services/graphic-design): Brand collateral & visual design systems.
 - [User Experience Design (UED)](https://www.codeminerals.com/services/user-experience-design-ued): High-converting SaaS interface design.
-- [Web Design](https://.codeminerals.com/services/web-design): Responsive landing pages and corporate portals.
+- [Web Design](https://www.codeminerals.com/services/web-design): Responsive landing pages and corporate portals.
 - [Logo Design](https://www.codeminerals.com/services/logo-design): Brand identity & iconography systems.
 - [Application Development](https://www.codeminerals.com/services/application-development): Enterprise APIs & microservices.
 - [SaaS Development](https://www.codeminerals.com/services/saas-development): End-to-end multi-tenant SaaS platforms.

@@ -11,6 +11,11 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/codemineralbase/', '/api/admin/'],
       },
       {
+        userAgent: ['Googlebot', 'Bingbot', 'msnbot', 'Slurp', 'DuckDuckBot', 'Baiduspider', 'YandexBot'],
+        allow: '/',
+        disallow: ['/codemineralbase/', '/api/admin/'],
+      },
+      {
         userAgent: [
           'GPTBot',
           'ChatGPT-User',
