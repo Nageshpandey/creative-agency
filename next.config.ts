@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
     removeConsole: process.env.NODE_ENV === 'production' ? { exclude: ['error', 'warn'] } : false,
   },
   experimental: {
-    optimizePackageImports: ['@mui/material', '@mui/icons-material', 'lodash', 'jspdf', 'xlsx'],
+    optimizePackageImports: ['@mui/material', '@mui/icons-material', 'lodash'],
   },
   async headers() {
     return [
