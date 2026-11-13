@@ -38,8 +38,7 @@ export const metadata: Metadata = {
 
 import { getBlogsFromStore } from '@/lib/blogStore';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 60;
 
 export default async function HomePage() {
   let latestBlogs: any[] = [];
