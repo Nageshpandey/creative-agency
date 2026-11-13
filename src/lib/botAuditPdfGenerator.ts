@@ -135,6 +135,7 @@ export function classifyBot(userAgent: string, browserName: string = ''): {
   const target = `${userAgent} ${browserName}`.toLowerCase();
 
   // AI & LLM Crawlers
+  if (/google-notebooklm|notebooklm/i.test(target)) return { botName: 'Google NotebookLM (AI)', category: 'AI Crawler' };
   if (/gptbot|chatgpt|oai-searchbot/i.test(target)) return { botName: 'OpenAI GPTBot', category: 'AI Crawler' };
   if (/claudebot|claude-web|anthropic/i.test(target)) return { botName: 'Anthropic ClaudeBot', category: 'AI Crawler' };
   if (/perplexity/i.test(target)) return { botName: 'PerplexityBot', category: 'AI Crawler' };

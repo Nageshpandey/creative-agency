@@ -156,9 +156,16 @@ const BOT_RULES: readonly [RegExp, string][] = [
   [/claudebot|anthropic/i, 'ClaudeBot (Anthropic)'],
   [/perplexity/i, 'PerplexityBot'],
   [/deepseek/i, 'DeepSeek Bot'],
+  [/google-notebooklm|notebooklm/i, 'Google NotebookLM (AI)'],
   [/google-extended/i, 'Google-Extended (Gemini AI)'],
   [/google-inspectiontool/i, 'Google InspectionTool'],
+  [/google-read-aloud/i, 'Google Read-Aloud'],
+  [/google-site-verification/i, 'Google Site Verification'],
+  [/google-other|googleother/i, 'GoogleOther (Crawler)'],
+  [/feedfetcher-google/i, 'Google Feedfetcher'],
+  [/appengine-google/i, 'Google AppEngine'],
   [/googlebot/i, 'Googlebot'],
+  [/dataprovider/i, 'Dataprovider Bot'],
   [/bingbot|msnbot|bingpreview/i, 'Bingbot'],
   [/semrush/i, 'SemrushBot'],
   [/yandex/i, 'YandexBot'],
@@ -240,13 +247,15 @@ export function parseUserAgent(ua: string, hint?: ClientEnvironmentHint): {
   const cleanUa = (ua || '').trim();
 
   // 1. Bot check
+  const matchedBot = BOT_RULES.find(([regex]) => regex.test(cleanUa));
   const isBot =
-    /bot|crawler|spider|slurp|ahrefs|semrush|petalbot|yandex|bytespider|facebookexternalhit|meta-externalagent|twitterbot|linkedinbot|whatsapp|telegrambot|slackbot|discordbot|applebot|googlebot|bingbot|baiduspider|duckduckbot|gptbot|claudebot|perplexity|cohere|headless|phantomjs|puppeteer|playwright|scraper|archiver|curl|wget|python|axios|postman|insomnia/i.test(
+    Boolean(matchedBot) ||
+    /bot|crawler|spider|slurp|ahrefs|semrush|petalbot|yandex|bytespider|facebookexternalhit|meta-externalagent|twitterbot|linkedinbot|whatsapp|telegrambot|slackbot|discordbot|applebot|googlebot|bingbot|baiduspider|duckduckbot|gptbot|claudebot|perplexity|cohere|headless|phantomjs|puppeteer|playwright|scraper|archiver|curl|wget|python|axios|postman|insomnia|notebooklm|inspectiontool|read-aloud|dataprovider/i.test(
       cleanUa
     );
 
   if (isBot) {
-    const botBrowser = BOT_RULES.find(([regex]) => regex.test(cleanUa))?.[1] ?? 'Web Crawler / Bot';
+    const botBrowser = matchedBot?.[1] ?? 'Web Crawler / Bot';
     return { deviceType: 'Bot', browser: botBrowser, os: 'Bot / Crawler' };
   }
 
@@ -265,8 +274,15 @@ export function parseUserAgent(ua: string, hint?: ClientEnvironmentHint): {
   const deviceType: 'Mobile' | 'Desktop' | 'Tablet' | 'Bot' = isTablet ? 'Tablet' : isMobile ? 'Mobile' : 'Desktop';
 
   // 3. Browser
-  const browserHint = hint?.browserHint && !hint.browserHint.startsWith('Unknown') ? hint.browserHint : null;
-  const browser = browserHint ?? BROWSER_RULES.find(([regex]) => regex.test(cleanUa))?.[1] ?? (cleanUa ? 'Unknown Browser' : 'Direct / Unknown');
+  const isGreaseBrand = (name?: string | null) => !name || /not[^\w]?a[^\w]?brand|not.*brand/i.test(name);
+  const browserHint =
+    hint?.browserHint && !hint.browserHint.startsWith('Unknown') && !isGreaseBrand(hint.browserHint)
+      ? hint.browserHint
+      : null;
+  const browser =
+    browserHint ??
+    BROWSER_RULES.find(([regex]) => regex.test(cleanUa))?.[1] ??
+    (cleanUa ? 'Unknown Browser' : 'Direct / Unknown');
 
   // 4. Operating System
   const osHint = hint?.osHint && !hint.osHint.startsWith('Unknown') ? hint.osHint : null;

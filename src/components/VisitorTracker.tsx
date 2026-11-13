@@ -53,11 +53,20 @@ function getClientEnvironment() {
       isMobileHint = navAny.userAgentData.mobile;
     }
     if (Array.isArray(navAny.userAgentData.brands)) {
-      const realBrand = navAny.userAgentData.brands.find(
-        (b) => !/not[\s_]?a[\s_]?brand|chromium/i.test(b.brand)
-      );
-      if (realBrand) {
-        browserHint = realBrand.brand;
+      const brands = navAny.userAgentData.brands.map((b) => b.brand);
+      const has = (name: string) => brands.some((b) => b.toLowerCase().includes(name.toLowerCase()));
+
+      if (has('Brave')) browserHint = 'Brave';
+      else if (has('Edg')) browserHint = 'Edge';
+      else if (has('Opera') || has('OPR')) browserHint = 'Opera';
+      else if (has('Vivaldi')) browserHint = 'Vivaldi';
+      else if (has('Samsung')) browserHint = 'Samsung Internet';
+      else if (has('Google Chrome') || has('Chrome') || has('Chromium')) browserHint = 'Chrome';
+      else {
+        const realBrand = navAny.userAgentData.brands.find(
+          (b) => !/not[^\w]?a[^\w]?brand|brand/i.test(b.brand) && !/chromium/i.test(b.brand)
+        );
+        if (realBrand) browserHint = realBrand.brand;
       }
     }
   }
