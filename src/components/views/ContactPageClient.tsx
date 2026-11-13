@@ -22,17 +22,13 @@ import Footer from '@/components/Footer';
 import { useBauhausAnimation } from '@/hooks/useBauhausAnimation';
 
 const projectTypeOptions = [
-  'Graphic Design',
-  'Web Development',
-  'Mobile Application Development',
-  'Android Development',
-  'Search Engine Optimization (SEO)',
-  'User Experience Design (UED)',
-  'Web Design',
-  'Logo Design',
-  'Application Development',
-  'SaaS Development',
-  'Other',
+  '⚡ Next.js Performance & 95+ PageSpeed Sprint (48 Hours)',
+  '🚀 SaaS MVP Launchpad (3 Weeks - Fixed Price)',
+  '🤖 Custom AI Agents & Workflow Automation',
+  '📱 Cross-Platform Mobile App (Capacitor / iOS / Android)',
+  '🔍 Technical SEO & AI Search Visibility (GEO)',
+  '🎨 UI/UX & High-Converting Product Design',
+  '💼 Custom Software Architecture Consultation',
 ];
 
 export default function ContactPage() {
@@ -111,19 +107,19 @@ export default function ContactPage() {
                   fontWeight: 900,
                 }}
               >
-                GET IN TOUCH • CODE MINERALS
+                CLAIM YOUR SPRINT • CODE MINERALS
               </Box>
-              <Typography className="gsap-hero-title" variant="h1" sx={{ fontSize: { xs: '2.5rem', md: '4rem' }, mb: 3 }}>
-                LET&apos;S TALK ABOUT YOUR PROJECT
+              <Typography className="gsap-hero-title" variant="h1" sx={{ fontSize: { xs: '2.5rem', md: '3.6rem' }, mb: 3 }}>
+                BOOK YOUR FREE ARCHITECTURE AUDIT
               </Typography>
-              <Typography className="gsap-hero-text" variant="body1" sx={{ fontSize: '1.2rem', color: '#444444', mb: 5, lineHeight: 1.7 }}>
-                Have an upcoming product launch, legacy system to modernize, or need a dedicated software engineering and design team? Tell us about your goals and we&apos;ll schedule a roadmap alignment call.
+              <Typography className="gsap-hero-text" variant="body1" sx={{ fontSize: '1.15rem', color: '#444444', mb: 4, lineHeight: 1.7 }}>
+                Speak directly with senior software architects (no non-technical sales reps). Tell us about your web speed bottleneck, SaaS MVP idea, or AI automation goals, and we&apos;ll deliver a concrete technical execution roadmap within 4 business hours.
               </Typography>
 
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <Box sx={{ p: 2.5, border: '4px solid #121212', backgroundColor: '#ffffff', boxShadow: '4px 4px 0px #121212' }}>
                   <Typography variant="subtitle2" sx={{ color: '#D02020', fontWeight: 900 }}>
-                    DIRECT INQUIRIES
+                    DIRECT INQUIRIES & SCOPE REVIEWS
                   </Typography>
                   <Typography variant="h6" component="div" sx={{ fontWeight: 800 }}>
                     hello@codeminerals.com
@@ -131,10 +127,10 @@ export default function ContactPage() {
                 </Box>
                 <Box sx={{ p: 2.5, border: '4px solid #121212', backgroundColor: '#F0C020', boxShadow: '4px 4px 0px #121212' }}>
                   <Typography variant="subtitle2" sx={{ color: '#121212', fontWeight: 900 }}>
-                    RESPONSE TIME
+                    GUARANTEED RESPONSE
                   </Typography>
                   <Typography variant="h6" component="div" sx={{ fontWeight: 800 }}>
-                    Under 24 Business Hours
+                    Under 4 Business Hours
                   </Typography>
                 </Box>
 

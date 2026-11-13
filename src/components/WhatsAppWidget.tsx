@@ -4,9 +4,9 @@ import React from 'react';
 import { Box, Tooltip, Fab } from '@mui/material';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 
-const WHATSAPP_NUMBER = '';
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '';
 const DEFAULT_MESSAGE = encodeURIComponent(
-  'Hi Code Minerals! I would like to inquire about building a web application / SaaS / AI project.'
+  'Hi Code Minerals! I would like to inquire about a Next.js speed sprint / SaaS MVP / AI project.'
 );
 
 export default function WhatsAppWidget() {

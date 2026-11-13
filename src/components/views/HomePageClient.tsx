@@ -37,17 +37,13 @@ import { solutionsData } from '@/data/solutionsData';
 import { useBauhausAnimation } from '@/hooks/useBauhausAnimation';
 
 const projectTypeOptions = [
-  'Graphic Design',
-  'Web Development',
-  'Mobile Application Development',
-  'Android Development',
-  'Search Engine Optimization (SEO)',
-  'User Experience Design (UED)',
-  'Web Design',
-  'Logo Design',
-  'Application Development',
-  'SaaS Development',
-  'Other',
+  '⚡ Next.js Performance & 95+ PageSpeed Sprint (48 Hours)',
+  '🚀 SaaS MVP Launchpad (3 Weeks - Fixed Price)',
+  '🤖 Custom AI Agents & Workflow Automation',
+  '📱 Cross-Platform Mobile App (Capacitor / iOS / Android)',
+  '🔍 Technical SEO & AI Search Visibility (GEO)',
+  '🎨 UI/UX & High-Converting Product Design',
+  '💼 Custom Software Architecture Consultation',
 ];
 
 const workCategories = ['ALL', 'SAAS', 'WEB APPLICATION', 'MOBILE APP', 'AI SOLUTION', 'DASHBOARD'] as const;
@@ -156,7 +152,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                     className="gsap-hero-badge"
                     sx={{
                       display: 'inline-block',
-                      backgroundColor: '#1040C0',
+                      backgroundColor: '#D02020',
                       color: '#ffffff',
                       border: '2.5px solid #121212',
                       boxShadow: '3px 3px 0px #121212',
@@ -165,7 +161,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                     }}
                   >
                     <Typography variant="body2" sx={{ fontWeight: 900, letterSpacing: '0.08em', fontSize: { xs: '0.72rem', md: '0.75rem' } }}>
-                      THE CORE OF MODERN SOFTWARE
+                      ⚡ 95+ PAGESPEED & 3-WEEK SAAS LAUNCH GUARANTEE
                     </Typography>
                   </Box>
 
@@ -194,7 +190,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                     >
                       <Box
                         sx={{
-                          backgroundColor: '#D02020',
+                          backgroundColor: '#1040C0',
                           color: '#ffffff',
                           px: 0.8,
                           py: 0.15,
@@ -203,7 +199,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                           letterSpacing: '0.05em',
                         }}
                       >
-                        NEW INSIGHT
+                        LATEST CASE STUDY
                       </Box>
                       <Typography
                         variant="body2"
@@ -228,14 +224,14 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                   variant="h1"
                   sx={{
                     fontSize: { xs: '2.1rem', sm: '2.6rem', md: '2.95rem', lg: '3.25rem' },
-                    lineHeight: { xs: '1.0 !important', md: '0.92 !important' },
+                    lineHeight: { xs: '1.05 !important', md: '0.95 !important' },
                     letterSpacing: '-0.03em',
                     mb: { xs: 1.5, md: 2 },
                   }}
                 >
-                  WE BUILD DIGITAL PRODUCTS THAT SOLVE{' '}
+                  STOP LOSING CLIENTS TO SLOW WEBSITES & DELAYED LAUNCHES.{' '}
                   <Box component="span" sx={{ color: '#D02020', lineHeight: 'inherit !important', display: 'inline' }}>
-                    REAL BUSINESS PROBLEMS.
+                    WE ENGINEER RAPID PERFORMANCE, SAAS MVPS & CUSTOM AI.
                   </Box>
                 </Typography>
 
@@ -244,33 +240,50 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                   variant="body1"
                   sx={{
                     fontSize: { xs: '0.95rem', md: '1.05rem' },
-                    color: '#444444',
+                    color: '#333333',
                     mb: { xs: 2.5, md: 2.8 },
                     maxWidth: '680px',
                     fontWeight: 500,
-                    lineHeight: 1.55,
+                    lineHeight: 1.6,
                   }}
                 >
-                  From web applications, SaaS platforms, and mobile apps to custom graphic design, brand identity, and AI automation, Code Minerals turns ideas into scalable digital products.
+                  No bloated 6-month agency runarounds. We solve real bottlenecks: guaranteed 95+ PageSpeed sprints in 48 hours, fixed-price SaaS MVPs in 3 weeks, and intelligent AI chatbots that eliminate 80% of repetitive operational tasks.
                 </Typography>
 
                 <Box className="gsap-hero-buttons" sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mb: { xs: 2.5, md: 2.8 } }}>
-                  <Link href="/contact" style={{ textDecoration: 'none' }}>
-                    <Button variant="contained" color="primary" size="medium" sx={{ py: 1.1, px: 3, fontWeight: 900 }} endIcon={<ArrowForwardIcon />}>
-                      START A PROJECT
-                    </Button>
-                  </Link>
-                  <Button variant="outlined" size="medium" sx={{ py: 1.1, px: 2.8, fontWeight: 900 }} onClick={() => scrollToSection('services')}>
-                    EXPLORE SERVICES
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    size="medium"
+                    onClick={() => scrollToSection('contact')}
+                    sx={{ py: 1.2, px: 3, fontWeight: 900 }}
+                    endIcon={<ArrowForwardIcon />}
+                  >
+                    GET FREE ARCHITECTURE AUDIT
+                  </Button>
+                  <Button
+                    variant="outlined"
+                    size="medium"
+                    sx={{ py: 1.2, px: 2.8, fontWeight: 900 }}
+                    onClick={() => scrollToSection('solutions')}
+                  >
+                    EXPLORE 4 CORE SPRINT PACKAGES
                   </Button>
                 </Box>
 
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.2 }}>
-                  {['GRAPHIC DESIGN', 'WEB DEVELOPMENT', 'MOBILE APPS', 'ANDROID', 'SEO & GROWTH', 'UI/UX DESIGN', 'SAAS PLATFORMS'].map((label, idx) => (
+                  {[
+                    '⚡ 95+ PAGESPEED GUARANTEE',
+                    '🚀 3-WEEK SAAS MVP',
+                    '🤖 CUSTOM AI & RAG AGENTS',
+                    '📱 CROSS-PLATFORM MOBILE',
+                    '🔒 ZERO VENDOR LOCK-IN',
+                  ].map((label, idx) => (
                     <Box
                       key={label}
                       sx={{
-                        backgroundColor: idx % 2 === 0 ? '#F0C020' : '#F0F0F0',
+                        backgroundColor: idx === 0 ? '#F0C020' : idx === 1 ? '#D02020' : idx === 2 ? '#1040C0' : '#F0F0F0',
+                        color: idx === 1 || idx === 2 ? '#ffffff' : '#121212',
                         border: '2.5px solid #121212',
                         boxShadow: '2.5px 2.5px 0px #121212',
                         px: 1.4,
@@ -371,49 +384,74 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
           </Container>
         </Box>
 
-        {/* INTRODUCTION */}
+        {/* WHY TRADITIONAL AGENCIES FAIL YOU */}
         <Box component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, borderBottom: '6px solid #121212' }}>
           <Container maxWidth="xl">
-            <Box sx={{ mb: 3 }} data-gsap-title>
+            <Box sx={{ mb: 4 }} data-gsap-title>
               <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.1em' }}>
-                01 / WHAT WE DO
+                01 / THE PROBLEM WITH TRADITIONAL AGENCIES
+              </Typography>
+              <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, mt: 1 }}>
+                WHY MOST WEB & DEV PROJECTS FAIL TO GENERATE REVENUE.
               </Typography>
             </Box>
-            <Grid container spacing={6} sx={{ alignItems: 'center' }}>
-              <Grid size={{ xs: 12, md: 6 }} data-gsap-card>
-                <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, mb: 3 }}>
-                  IDEAS INTO DIGITAL PRODUCTS.
-                </Typography>
-                <Typography variant="body1" sx={{ fontSize: '1.15rem', color: '#444444', mb: 3 }}>
-                  Code Minerals helps startups, businesses, and organizations turn ideas into practical digital products. We combine strategy, graphic design, engineering, AI, automation, and modern technologies to build solutions that are scalable, reliable, and focused on real business impact.
-                </Typography>
-              </Grid>
+            <Grid container spacing={4} sx={{ alignItems: 'stretch' }}>
               <Grid size={{ xs: 12, md: 6 }} data-gsap-card>
                 <Box
                   sx={{
                     backgroundColor: '#ffffff',
                     border: '5px solid #121212',
                     boxShadow: '8px 8px 0px #121212',
-                    p: 4,
+                    p: { xs: 3, md: 4 },
+                    height: '100%',
                   }}
                 >
-                  <Typography variant="h5" component="h3" sx={{ mb: 2, color: '#1040C0' }}>
-                    OUR CORE METHODOLOGY:
+                  <Typography variant="h4" component="h3" sx={{ mb: 2, color: '#D02020', display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <span>❌</span> TRADITIONAL AGENCIES
                   </Typography>
-                  <Typography
-                    variant="h3"
-                    component="div"
-                    sx={{
-                      fontSize: { xs: '1.4rem', sm: '1.8rem' },
-                      color: '#121212',
-                      lineHeight: 1.4,
-                      backgroundColor: '#F0C020',
-                      p: 2,
-                      border: '4px solid #121212',
-                    }}
-                  >
-                    STRATEGY + GRAPHIC DESIGN + ENGINEERING + TECHNOLOGY
+                  <Box component="ul" sx={{ p: 0, m: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    {[
+                      'Bloated 6-month dev cycles with endless delays and scope creep.',
+                      'Slow, heavy code that scores 30-50 on Google PageSpeed and loses mobile traffic.',
+                      'Surprise hourly billing with rising invoices and no deadline accountability.',
+                      'Non-technical account managers acting as slow middlemen between you and engineers.',
+                      'Spaghetti code and vendor lock-in that makes future upgrades impossible.',
+                    ].map((item) => (
+                      <Box component="li" key={item} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
+                        <Typography sx={{ color: '#D02020', fontWeight: 900, fontSize: '1.1rem', lineHeight: 1 }}>✕</Typography>
+                        <Typography variant="body1" sx={{ color: '#444444', fontWeight: 600 }}>{item}</Typography>
+                      </Box>
+                    ))}
+                  </Box>
+                </Box>
+              </Grid>
+              <Grid size={{ xs: 12, md: 6 }} data-gsap-card>
+                <Box
+                  sx={{
+                    backgroundColor: '#FFF9E6',
+                    border: '5px solid #121212',
+                    boxShadow: '8px 8px 0px #121212',
+                    p: { xs: 3, md: 4 },
+                    height: '100%',
+                  }}
+                >
+                  <Typography variant="h4" component="h3" sx={{ mb: 2, color: '#1040C0', display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <span>✅</span> THE CODE MINERALS SPRINT
                   </Typography>
+                  <Box component="ul" sx={{ p: 0, m: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    {[
+                      'Guaranteed 95+ PageSpeed & sub-second Core Web Vitals delivered in 48 hours.',
+                      'Production-ready SaaS MVP shipped in 3 weeks flat with fixed pricing.',
+                      'Direct WhatsApp & Slack communication with lead software engineers.',
+                      'Custom AI agents & RAG pipelines that automate 80% of repetitive operational tasks.',
+                      '100% clean TypeScript, automated CI/CD, and complete source code ownership.',
+                    ].map((item) => (
+                      <Box component="li" key={item} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
+                        <Typography sx={{ color: '#1040C0', fontWeight: 900, fontSize: '1.1rem', lineHeight: 1 }}>✓</Typography>
+                        <Typography variant="body1" sx={{ color: '#121212', fontWeight: 700 }}>{item}</Typography>
+                      </Box>
+                    ))}
+                  </Box>
                 </Box>
               </Grid>
             </Grid>
@@ -535,46 +573,79 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
           </Container>
         </Box>
 
-        {/* SOLUTIONS */}
+        {/* PROBLEM-SOLVING SPRINTS */}
         <Box id="solutions" component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, borderBottom: '6px solid #121212' }}>
           <Container maxWidth="xl">
             <Box sx={{ mb: 6 }} data-gsap-title>
               <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.1em' }}>
-                04 / DIGITAL SOLUTIONS
+                04 / FOCUSED PROBLEM-SOLVING SPRINTS
               </Typography>
               <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, mt: 1 }}>
-                SOLUTIONS FOR REAL BUSINESS NEEDS.
+                STOP HIRING GENERIC AGENCIES. CHOOSE A MEASURABLE SPRINT.
+              </Typography>
+              <Typography variant="body1" sx={{ color: '#444444', fontSize: '1.15rem', mt: 1, maxWidth: '800px' }}>
+                Every sprint solves an exact, high-cost technical bottleneck with guaranteed delivery timelines, transparent flat pricing, and zero vendor lock-in.
               </Typography>
             </Box>
 
             <Grid container spacing={4} sx={{ mb: 5 }}>
               {solutionsData.slice(0, 4).map((sol) => (
                 <Grid size={{ xs: 12, sm: 6, md: 3 }} key={sol.id} data-gsap-card>
-                  <Card sx={{ height: '100%', p: 1 }}>
+                  <Card sx={{ height: '100%', p: 1, display: 'flex', flexDirection: 'column' }}>
                     <CardContent sx={{ p: 3, display: 'flex', flexDirection: 'column', height: '100%' }}>
-                      <Typography variant="h5" component="h3" sx={{ mb: 1, color: '#1040C0' }}>
+                      <Box
+                        sx={{
+                          display: 'inline-block',
+                          backgroundColor: sol.color === 'red' ? '#D02020' : sol.color === 'blue' ? '#1040C0' : sol.color === 'yellow' ? '#F0C020' : '#121212',
+                          color: sol.color === 'yellow' ? '#121212' : '#ffffff',
+                          fontWeight: 900,
+                          fontSize: '0.65rem',
+                          px: 1,
+                          py: 0.3,
+                          border: '2px solid #121212',
+                          boxShadow: '2px 2px 0px #121212',
+                          mb: 1.5,
+                          alignSelf: 'flex-start',
+                        }}
+                      >
+                        FIXED SPRINT
+                      </Box>
+                      <Typography variant="h5" component="h3" sx={{ mb: 1, color: '#1040C0', fontWeight: 900 }}>
                         {sol.title}
                       </Typography>
-                      <Typography variant="subtitle2" sx={{ color: '#D02020', mb: 2, fontWeight: 700 }}>
+                      <Typography variant="subtitle2" sx={{ color: '#D02020', mb: 2, fontWeight: 800 }}>
                         {sol.subtitle}
                       </Typography>
-                      <Typography variant="body2" sx={{ color: '#444444', mb: 3, flexGrow: 1 }}>
+                      <Typography variant="body2" sx={{ color: '#444444', mb: 3, flexGrow: 1, lineHeight: 1.6 }}>
                         {sol.description}
                       </Typography>
-                      <Box component="ul" sx={{ p: 0, m: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 0.5, mb: 3 }}>
+                      <Box component="ul" sx={{ p: 0, m: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 0.8, mb: 3 }}>
                         {sol.features.map((f) => (
-                          <Box component="li" key={f}>
-                            <Typography variant="caption" sx={{ display: 'block', fontWeight: 600, color: '#121212' }}>
-                              ✓ {f}
+                          <Box component="li" key={f} sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+                            <Typography sx={{ color: '#1040C0', fontWeight: 900, fontSize: '0.9rem', lineHeight: 1 }}>✓</Typography>
+                            <Typography variant="caption" sx={{ fontWeight: 700, color: '#121212', fontSize: '0.8rem' }}>
+                              {f}
                             </Typography>
                           </Box>
                         ))}
                       </Box>
-                      <Link href="/solutions" style={{ textDecoration: 'none', marginTop: 'auto' }}>
-                        <Button variant="outlined" size="small" fullWidth endIcon={<ArrowForwardIcon />}>
-                          EXPLORE ARCHITECTURE
-                        </Button>
-                      </Link>
+                      <Button
+                        variant="contained"
+                        color="primary"
+                        size="small"
+                        fullWidth
+                        endIcon={<ArrowForwardIcon />}
+                        onClick={() => {
+                          setFormData((prev) => ({
+                            ...prev,
+                            projectType: [sol.title],
+                          }));
+                          scrollToSection('contact');
+                        }}
+                        sx={{ mt: 'auto', fontWeight: 900 }}
+                      >
+                        CLAIM THIS SPRINT
+                      </Button>
                     </CardContent>
                   </Card>
                 </Grid>
@@ -1148,14 +1219,51 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
             <Grid container spacing={6} sx={{ alignItems: 'center' }}>
               <Grid size={{ xs: 12, md: 5 }} data-gsap-card>
                 <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#121212', letterSpacing: '0.1em' }}>
-                  12 / START A PROJECT
+                  12 / CLAIM YOUR SPRINT
                 </Typography>
                 <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, mt: 1, mb: 3 }}>
-                  HAVE AN IDEA? LET&apos;S BUILD IT.
+                  GET YOUR FREE ARCHITECTURE AUDIT.
                 </Typography>
-                <Typography variant="body1" sx={{ color: '#121212', fontSize: '1.1rem', mb: 4, fontWeight: 500, lineHeight: 1.7 }}>
-                  Whether you are launching a new digital product, building a SaaS platform, requesting graphic design collateral, integrating AI, modernizing an existing system, or automating your business, Code Minerals can help turn the idea into a scalable solution.
+                <Typography variant="body1" sx={{ color: '#121212', fontSize: '1.1rem', mb: 3, fontWeight: 600, lineHeight: 1.7 }}>
+                  No sales pitch. Speak directly with lead software engineers. We will analyze your site speed, architecture bottlenecks, or SaaS roadmap in a 15-minute call or send a customized action plan within 4 business hours.
                 </Typography>
+
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.8, mb: 4 }}>
+                  {[
+                    '⚡ Guaranteed response in under 4 hours.',
+                    '🔒 100% mutual NDA & source code protection.',
+                    '💰 Zero obligation, free technical roadmap.',
+                    '📞 Direct access to lead software engineers (no sales reps).',
+                  ].map((benefit) => (
+                    <Box key={benefit} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                      <Box sx={{ backgroundColor: '#121212', color: '#ffffff', borderRadius: '50%', width: 22, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 900 }}>✓</Box>
+                      <Typography sx={{ color: '#121212', fontWeight: 700, fontSize: '0.95rem' }}>{benefit}</Typography>
+                    </Box>
+                  ))}
+                </Box>
+
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <Button
+                    variant="contained"
+                    size="large"
+                    component="a"
+                    href="mailto:hello@codeminerals.com?subject=Code%20Minerals%20Sprint%20Inquiry"
+                    sx={{
+                      backgroundColor: '#1040C0',
+                      color: '#ffffff',
+                      border: '3px solid #121212',
+                      boxShadow: '4px 4px 0px #121212',
+                      fontWeight: 900,
+                      py: 1.5,
+                      '&:hover': {
+                        backgroundColor: '#0A2D8A',
+                        boxShadow: '6px 6px 0px #121212',
+                      },
+                    }}
+                  >
+                    ✉️ DIRECT EMAIL: HELLO@CODEMINERALS.COM
+                  </Button>
+                </Box>
               </Grid>
 
               <Grid size={{ xs: 12, md: 7 }} data-gsap-card>

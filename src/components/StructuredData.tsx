@@ -10,24 +10,8 @@ interface StructuredDataProps {
 const BRAND_ALIASES = [
   'Code Minerals',
   'CodeMinerals',
-  'Code Mineral',
-  'CodeMineral',
-  'codeminerals',
-  'codemineral',
-  'codeminerals.com',
-  'codemineral.com',
-  'Code Minerals Agency',
-  'Code Mineral Agency',
   'Code Minerals Studio',
-  'Code Mineral Studio',
   'Code Minerals Technologies',
-  'Code Mineral Technologies',
-  'CodeMinerals Agency',
-  'CodeMinerals Studio',
-  'Code Minerals Software',
-  'Code Minerals India',
-  'Code Minerals Delhi',
-  'Code Mineral Delhi',
 ];
 
 const organizationSchema = {
@@ -40,14 +24,14 @@ const organizationSchema = {
   url: 'https://www.codeminerals.com',
   foundingDate: '2024',
   disambiguatingDescription:
-    'Code Minerals (also known as Code Mineral, CodeMinerals, or codemineral) is a premier software engineering agency, full-stack IT services firm, multi-tenant SaaS architecture studio, and enterprise AI systems creator based in Delhi, India. It is a corporate technology company, completely distinct and independent from geological mineral codes, mining industry standards, or raw commodity classifications.',
+    'Code Minerals is a premier high-performance software engineering firm specializing in guaranteed Next.js 16 speed optimization, 3-week SaaS MVP delivery, and enterprise AI workflow automation.',
   brand: {
     '@type': 'Brand',
     name: 'Code Minerals',
     alternateName: BRAND_ALIASES,
     url: 'https://www.codeminerals.com',
     logo: 'https://www.codeminerals.com/icon.png',
-    slogan: 'The Core of Modern Software.',
+    slogan: 'Guaranteed Next.js Speed, 3-Week SaaS MVPs & Enterprise AI.',
     description: 'Official corporate technology brand of Code Minerals full-stack software, IT services and AI engineering studio.',
   },
   logo: {
@@ -63,10 +47,10 @@ const organizationSchema = {
     url: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80',
     width: '1200',
     height: '630',
-    caption: 'Code Minerals - Custom Software Engineering, SaaS & AI Agency',
+    caption: 'Code Minerals - Next.js Speed, SaaS MVP & AI Studio',
   },
   description:
-    'Code Minerals is a premier full-stack software development and IT services agency in Delhi NCR, engineering scalable Next.js web applications, multi-tenant SaaS platforms, custom AI systems, and mobile apps for clients in India and worldwide.',
+    'Code Minerals is a specialized software engineering studio delivering guaranteed 95+ Next.js performance sprints in 48h, production-ready SaaS MVPs in 3 weeks, and custom enterprise AI automation pipelines.',
   slogan: 'The Core of Modern Software.',
   email: 'hello@codeminerals.com',
   priceRange: '$$$',
