@@ -46,14 +46,17 @@ B. Impact of Client Delays: Delays in client feedback or asset delivery exceedin
     },
     {
       id: 'term-5',
-      title: '5. FINANCIAL TERMS, MILESTONE BILLING & LATE INTEREST',
-      content: `A. Fee Payment Schedule: Unless otherwise specified in an SOW, standard project fees require a non-refundable 50% upfront deposit prior to sprint commencement, with remaining balances due upon milestone completion or final production deployment sign-off.
+      title: '5. FINANCIAL TERMS, 30–40–30 MILESTONE BILLING & REFUNDS',
+      content: `A. 30–40–30 Milestone Payment Schedule: Unless otherwise specified in an individual SOW, standard fixed-price software engineering sprints follow our transparent milestone structure:
+  • Milestone 1 (30% Kickoff Deposit): Due prior to sprint commencement; covers technical architecture audit, schema design, and interactive UI/UX prototyping.
+  • Milestone 2 (40% Staging Demo Sign-off): Invoiced ONLY after Client tests and approves the working staging environment demonstration on a test URL.
+  • Milestone 3 (30% Production & Handover): Due upon live production deployment, verified 95+ PageSpeed audit, and final source code repository transfer.
 
-B. Invoicing Terms: Invoices issued by Code Minerals are payable within Net-15 calendar days from the invoice issuance date.
+B. Invoicing Terms: Invoices issued by Code Minerals are payable within Net-15 calendar days from the invoice issuance date. Tax-compliant GST invoices are provided for Indian registered entities.
 
-C. Late Payment Interest: Invoices unpaid after Net-15 days shall accrue late interest at the rate of 1.5% per month (18% per annum) or the maximum statutory rate permitted by law, whichever is lower.
+C. Guarantees & Fair Refund Protocol: All engagements are backed by our written Guarantee & Refund Policy (accessible at /guarantee-and-refund-policy), including the 95+ PageSpeed Guarantee, 3-Week SaaS MVP Delivery Commitment, and 30-Day Post-Launch Bug Warranty. In the event of an approved refund, funds are returned within five (5) business days via the original payment channel.
 
-D. Suspension of Services: Code Minerals reserves the right to suspend active software development, revoke staging environment access, or delay production deployment in the event of any overdue invoice balance until accounts are settled in full.`,
+D. Late Payment & Suspension: Invoices unpaid after Net-15 days shall accrue late interest at the rate of 1.5% per month. Code Minerals reserves the right to suspend active staging access or pause sprint engineering in the event of an overdue milestone balance until settled.`,
     },
     {
       id: 'term-6',

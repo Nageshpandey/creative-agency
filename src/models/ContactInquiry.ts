@@ -5,8 +5,10 @@ export interface IContactInquiry extends Document {
   email: string;
   company?: string;
   phone?: string;
+  websiteUrl?: string;
   projectType: string;
   budget: string;
+  timeline?: string;
   message: string;
   ip?: string;
   location?: string;
@@ -19,8 +21,10 @@ const ContactInquirySchema = new Schema<IContactInquiry>(
     email: { type: String, required: true, trim: true, lowercase: true },
     company: { type: String, trim: true },
     phone: { type: String, trim: true },
+    websiteUrl: { type: String, trim: true },
     projectType: { type: String, required: true },
     budget: { type: String, required: true },
+    timeline: { type: String, trim: true },
     message: { type: String, required: true },
     ip: { type: String, trim: true },
     location: { type: String, trim: true },

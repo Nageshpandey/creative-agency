@@ -26,6 +26,8 @@ const techStackItems = [
 
 const tenServices = [
   { label: 'Web Development', slug: 'web-development' },
+  { label: 'SaaS Development', slug: 'saas-development' },
+  { label: 'AI & Automation Integrations', slug: 'ai-automation-integrations' },
   { label: 'Mobile Application Dev', slug: 'mobile-app-development' },
   { label: 'Android Development', slug: 'android-development' },
   { label: 'Search Engine Optimization (SEO)', slug: 'seo-search-engine-optimization' },
@@ -33,8 +35,6 @@ const tenServices = [
   { label: 'UI/UX Design & User Experience', slug: 'user-experience-design-ued' },
   { label: 'Web Design', slug: 'web-design' },
   { label: 'Logo Design', slug: 'logo-design' },
-  { label: 'Application Development', slug: 'application-development' },
-  { label: 'SaaS Development', slug: 'saas-development' },
 ];
 
 const defaultFeaturedArticles = [
@@ -188,8 +188,11 @@ export default function Footer() {
               <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
                 hello@codeminerals.com
               </Typography>
-              <Typography variant="caption" sx={{ color: '#666666', fontWeight: 700 }}>
-                Response time: Under 24 Business Hours
+              <Typography variant="caption" sx={{ color: '#444444', fontWeight: 700, display: 'block', mt: 0.5 }}>
+                Code Minerals • Delhi NCR, India
+              </Typography>
+              <Typography variant="caption" sx={{ color: '#666666', fontWeight: 600, display: 'block' }}>
+                Mon–Sat: 9 AM – 7 PM IST • Reply &lt; 24h
               </Typography>
             </Box>
 
@@ -243,14 +246,16 @@ export default function Footer() {
             >
               NAVIGATION
             </Typography>
-            <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+            <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0, display: 'flex', flexDirection: 'column', gap: 1.2 }}>
               {[
                 { label: 'Home', href: '/' },
-                { label: 'About Studio', href: '/about' },
-                { label: 'Our 10 Services', href: '/services' },
-                { label: 'Digital Solutions', href: '/solutions' },
+                { label: 'Pricing & Sprints', href: '/pricing' },
+                { label: '4-Step Process', href: '/process' },
+                { label: '10 Core Services', href: '/services' },
+                { label: 'Targeted Solutions', href: '/solutions' },
                 { label: 'Selected Work', href: '/work' },
-                { label: 'Our Latest Blog & Insights', href: '/blogs' },
+                { label: 'About Studio', href: '/about' },
+                { label: 'Engineering Blog', href: '/blogs' },
                 { label: 'FAQ & Help', href: '/faq' },
                 { label: 'Start a Project', href: '/contact' },
               ].map((link) => (
@@ -449,7 +454,7 @@ export default function Footer() {
             © 2026 CODE MINERALS. ALL RIGHTS RESERVED.
           </Typography>
 
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: { xs: 1.5, sm: 3 } }}>
             <Link href="/privacy" style={{ textDecoration: 'none', color: '#E0E0E0' }}>
               <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.85rem', '&:hover': { color: '#F0C020' } }}>
                 Privacy Policy
@@ -458,6 +463,11 @@ export default function Footer() {
             <Link href="/terms" style={{ textDecoration: 'none', color: '#E0E0E0' }}>
               <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.85rem', '&:hover': { color: '#F0C020' } }}>
                 Terms & Conditions
+              </Typography>
+            </Link>
+            <Link href="/guarantee-and-refund-policy" style={{ textDecoration: 'none', color: '#E0E0E0' }}>
+              <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.85rem', '&:hover': { color: '#F0C020' } }}>
+                Guarantee & Refund Policy
               </Typography>
             </Link>
 

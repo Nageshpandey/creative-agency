@@ -22,10 +22,12 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 
 const navItems = [
   { label: 'HOME', href: '/' },
-  { label: 'ABOUT', href: '/about' },
   { label: 'SERVICES', href: '/services' },
+  { label: 'PRICING', href: '/pricing' },
+  { label: 'PROCESS', href: '/process' },
   { label: 'SOLUTIONS', href: '/solutions' },
   { label: 'WORK', href: '/work' },
+  { label: 'ABOUT', href: '/about' },
   { label: 'BLOG', href: '/blogs' },
   { label: 'FAQ', href: '/faq' },
   { label: 'CONTACT', href: '/contact' },

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Container,
   Box,
@@ -31,7 +32,22 @@ const projectTypeOptions = [
   '💼 Custom Software Architecture Consultation',
 ];
 
+const timelineOptions = [
+  'Immediate (< 1 Week Kickoff)',
+  '3 Weeks (Core SaaS MVP Sprint)',
+  '1–2 Months (Multi-Phase Build)',
+  'Exploring / Planning Stage',
+];
+
+const budgetOptions = [
+  '₹25,000 – ₹50,000 ($300 – $600) • Speed Sprint',
+  '₹50,000 – ₹1,50,000 ($600 – $1,800) • AI Pilot / Design',
+  '₹1,50,000 – ₹3,00,000 ($1,800 – $3,600) • Full SaaS MVP',
+  '₹3,00,000+ ($3,600+) • Enterprise Scale',
+];
+
 export default function ContactPage() {
+  const router = useRouter();
   const { heroRef } = useBauhausAnimation();
 
   const INITIAL_FORM = {
@@ -39,7 +55,10 @@ export default function ContactPage() {
     email: '',
     company: '',
     phone: '',
+    websiteUrl: '',
     projectType: [projectTypeOptions[0]],
+    timeline: timelineOptions[1],
+    budget: budgetOptions[1],
     message: '',
   };
 
@@ -74,8 +93,8 @@ export default function ContactPage() {
       const data = await res.json();
 
       if (data.success) {
-        setSnackbar({ open: true, message: data.message, severity: 'success' });
         setFormData(INITIAL_FORM);
+        router.push('/thank-you');
       } else {
         setSnackbar({ open: true, message: data.message || 'Submission failed.', severity: 'error' });
       }
@@ -113,7 +132,7 @@ export default function ContactPage() {
                 BOOK YOUR FREE ARCHITECTURE AUDIT
               </Typography>
               <Typography className="gsap-hero-text" variant="body1" sx={{ fontSize: '1.15rem', color: '#444444', mb: 4, lineHeight: 1.7 }}>
-                Speak directly with senior software architects (no non-technical sales reps). Tell us about your web speed bottleneck, SaaS MVP idea, or AI automation goals, and we&apos;ll deliver a concrete technical execution roadmap within 4 business hours.
+                Speak directly with senior software architects (no non-technical sales reps). Tell us about your web speed bottleneck, SaaS MVP idea, or AI automation goals, and we&apos;ll deliver a concrete technical execution roadmap within 24 business hours.
               </Typography>
 
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -127,10 +146,10 @@ export default function ContactPage() {
                 </Box>
                 <Box sx={{ p: 2.5, border: '4px solid #121212', backgroundColor: '#F0C020', boxShadow: '4px 4px 0px #121212' }}>
                   <Typography variant="subtitle2" sx={{ color: '#121212', fontWeight: 900 }}>
-                    GUARANTEED RESPONSE
+                    GUARANTEED RESPONSE TIME
                   </Typography>
                   <Typography variant="h6" component="div" sx={{ fontWeight: 800 }}>
-                    Under 4 Business Hours
+                    Under 24 Business Hours (Instant on WhatsApp)
                   </Typography>
                 </Box>
 
@@ -187,10 +206,43 @@ export default function ContactPage() {
                   </Grid>
 
                   <Grid size={{ xs: 12, sm: 6 }}>
-                    <TextField fullWidth label="Company / Organization" name="company" value={formData.company} onChange={handleFormChange} />
+                    <TextField fullWidth label="Phone / WhatsApp Number *" name="phone" value={formData.phone} onChange={handleFormChange} required />
                   </Grid>
                   <Grid size={{ xs: 12, sm: 6 }}>
-                    <TextField fullWidth label="Phone Number" name="phone" value={formData.phone} onChange={handleFormChange} />
+                    <TextField fullWidth label="Current Website URL (optional, for speed audit)" name="websiteUrl" placeholder="https://yourbrand.com" value={formData.websiteUrl} onChange={handleFormChange} />
+                  </Grid>
+
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <TextField
+                      select
+                      fullWidth
+                      label="Target Launch Timeline"
+                      name="timeline"
+                      value={formData.timeline}
+                      onChange={handleFormChange}
+                    >
+                      {timelineOptions.map((opt) => (
+                        <MenuItem key={opt} value={opt}>
+                          {opt}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  </Grid>
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <TextField
+                      select
+                      fullWidth
+                      label="Approximate Budget"
+                      name="budget"
+                      value={formData.budget}
+                      onChange={handleFormChange}
+                    >
+                      {budgetOptions.map((opt) => (
+                        <MenuItem key={opt} value={opt}>
+                          {opt}
+                        </MenuItem>
+                      ))}
+                    </TextField>
                   </Grid>
 
                   <Grid size={{ xs: 12 }}>
@@ -244,7 +296,7 @@ export default function ContactPage() {
                   </Grid>
 
                   <Grid size={{ xs: 12 }}>
-                    <TextField fullWidth multiline rows={4} label="Project Description & Goals *" name="message" value={formData.message} onChange={handleFormChange} required />
+                    <TextField fullWidth multiline rows={4} label="Project Description & Specific Pain Points *" name="message" placeholder="Tell us about your current bottlenecks, target audience, or specific requirements..." value={formData.message} onChange={handleFormChange} required />
                   </Grid>
 
                   <Grid size={{ xs: 12 }}>

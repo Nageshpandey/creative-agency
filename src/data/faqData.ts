@@ -43,16 +43,16 @@ export const faqItems: FAQItem[] = [
   {
     id: 'faq-gen-3',
     question: 'Can Code Minerals build a complete digital product from scratch?',
-    answer: 'Yes. We handle end-to-end product development: product strategy, UI/UX prototyping in Figma, system architecture design, frontend & backend engineering, database sharding, DevOps deployment, and post-launch scaling.',
+    answer: 'Yes. We handle end-to-end product development: product strategy, interactive UI/UX prototyping in Figma, system architecture design, frontend & backend engineering, cloud deployment, and post-launch scaling.',
     category: 'general',
     tags: ['full-stack', 'end-to-end', 'product'],
   },
   {
     id: 'faq-gen-4',
     question: 'What is your typical software development process?',
-    answer: 'Our process follows 5 core phases: 1) Discovery & Architecture Specification, 2) Figma UI/UX Design System, 3) Agile Sprint Development (2-week iterations), 4) Rigorous QA & Security Testing, and 5) Cloud Deployment & 30-Day Post-Launch Warranty.',
+    answer: 'Our process follows 4 clear phases: 1) Discovery & Architecture Scope (2–3 Days), 2) Interactive UI/UX Prototype (Week 1), 3) Sprint Engineering & Testing (Weeks 2–3), and 4) Production Deployment, 95+ PageSpeed Audit, & 30-Day Post-Launch Warranty (Day 21).',
     category: 'general',
-    tags: ['agile', 'sprints', 'process'],
+    tags: ['agile', 'sprints', 'process', 'timeline'],
   },
 
   // UI/UX & Design
@@ -158,9 +158,9 @@ export const faqItems: FAQItem[] = [
   {
     id: 'faq-price-2',
     question: 'What is the standard deposit and payment schedule?',
-    answer: 'For standard fixed-scope engagements, we require a 50% upfront project deposit prior to sprint commencement, with remaining balances tied to verified milestone deliverables (e.g., 25% mid-sprint sign-off, 25% final staging sign-off).',
+    answer: 'For standard fixed-scope engagements, we use a transparent 30-40-30 milestone model: 30% upfront kickoff deposit, 40% upon staging prototype approval, and 30% upon final production deployment and source code transfer.',
     category: 'pricing',
-    tags: ['deposit', 'milestones', 'payment terms'],
+    tags: ['deposit', 'milestones', 'payment terms', '30-40-30'],
   },
   {
     id: 'faq-price-3',
@@ -175,6 +175,20 @@ export const faqItems: FAQItem[] = [
     answer: 'We utilize a formal Change Request Protocol (CRP). If you request new features outside the initial SOW scope, we evaluate the impact on cost and timeline, present a clear change estimate, and begin execution once approved by you.',
     category: 'pricing',
     tags: ['scope creep', 'change requests', 'sow'],
+  },
+  {
+    id: 'faq-price-5',
+    question: 'Do you provide GST tax invoices for Indian companies and international invoices?',
+    answer: 'Yes. We provide official GST-compliant tax invoices for Indian registered businesses (enabling input tax credit) as well as international commercial invoices with wire transfer, credit card, and Stripe payment options for global clients.',
+    category: 'pricing',
+    tags: ['gst', 'invoicing', 'taxes', 'international billing'],
+  },
+  {
+    id: 'faq-price-6',
+    question: 'Are hosting, domain, and third-party API costs included in sprint pricing?',
+    answer: 'No hidden markups: hosting accounts (Vercel, AWS), domains, and third-party API keys (OpenAI, Anthropic, Stripe, Razorpay) are registered directly under your company accounts. We configure everything for you with zero markup or vendor lock-in.',
+    category: 'pricing',
+    tags: ['hosting', 'domain', 'api costs', 'transparency'],
   },
 
   // Support & Maintenance
@@ -195,8 +209,29 @@ export const faqItems: FAQItem[] = [
   {
     id: 'faq-sup-3',
     question: 'How quickly do you respond to urgent production server issues?',
-    answer: 'For clients on active SLA Maintenance Retainers, we provide guaranteed emergency response times: critical P1 incidents (outages/downtime) are responded to within 1 to 2 hours, 24/7/365.',
+    answer: 'For clients on active SLA Maintenance Retainers, critical production incidents are triaged with under 2-hour response during business hours. General inquiries and standard sprint questions are answered in under 24 business hours.',
     category: 'support',
     tags: ['sla', 'emergency', 'uptime', 'response time'],
+  },
+  {
+    id: 'faq-sup-4',
+    question: 'How do you guarantee 95+ PageSpeed on mobile and desktop?',
+    answer: 'We architect on Next.js 16 App Router using React Server Components, zero render-blocking CSS/JS, edge caching, and strict image dimension optimization. We audit directly with Google Lighthouse before handover. If your site does not hit 95+ on the agreed baseline, we optimize for free until it does or issue a 100% sprint refund.',
+    category: 'services',
+    tags: ['pagespeed', 'core web vitals', 'guarantee', 'performance'],
+  },
+  {
+    id: 'faq-sup-5',
+    question: 'What if I am not satisfied with the prototype or initial sprint work?',
+    answer: 'We stand behind our work with our Milestone Guarantee. If our Week 1 interactive UI/UX prototype does not meet your expectations after 2 revision rounds, you can cancel before full-stack engineering begins and receive a full refund of unearned milestone fees.',
+    category: 'support',
+    tags: ['guarantee', 'refund', 'satisfaction', 'milestones'],
+  },
+  {
+    id: 'faq-sup-6',
+    question: 'Who actually works on my project at Code Minerals?',
+    answer: 'Your project is built directly by our dedicated core engineering and design team in Delhi NCR, India. We do not outsource to unknown freelance pools. You get direct contact with your lead engineer via Slack, Teams, or WhatsApp during IST business hours.',
+    category: 'general',
+    tags: ['team', 'engineers', 'delhi', 'direct contact'],
   },
 ];

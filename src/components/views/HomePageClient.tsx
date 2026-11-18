@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   Container,
   Box,
@@ -46,6 +47,20 @@ const projectTypeOptions = [
   '💼 Custom Software Architecture Consultation',
 ];
 
+const timelineOptions = [
+  'Immediate (< 1 Week Kickoff)',
+  '3 Weeks (Core SaaS MVP Sprint)',
+  '1–2 Months (Multi-Phase Build)',
+  'Exploring / Planning Stage',
+];
+
+const budgetOptions = [
+  '₹25,000 – ₹50,000 ($300 – $600) • Speed Sprint',
+  '₹50,000 – ₹1,50,000 ($600 – $1,800) • AI Pilot / Design',
+  '₹1,50,000 – ₹3,00,000 ($1,800 – $3,600) • Full SaaS MVP',
+  '₹3,00,000+ ($3,600+) • Enterprise Scale',
+];
+
 const workCategories = ['ALL', 'SAAS', 'WEB APPLICATION', 'MOBILE APP', 'AI SOLUTION', 'DASHBOARD'] as const;
 
 export interface HomePageBlogItem {
@@ -65,6 +80,7 @@ export interface HomePageClientProps {
 }
 
 export default function Home({ latestBlogs = [] }: HomePageClientProps) {
+  const router = useRouter();
   const { heroRef } = useBauhausAnimation();
   const [activeWorkTab, setActiveWorkTab] = useState<string>('ALL');
   const scrollToSection = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -74,7 +90,10 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
     email: '',
     company: '',
     phone: '',
+    websiteUrl: '',
     projectType: [projectTypeOptions[0]] as string[],
+    timeline: timelineOptions[1],
+    budget: budgetOptions[1],
     message: '',
   });
 
@@ -108,15 +127,18 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
       const data = await res.json();
 
       if (data.success) {
-        setSnackbar({ open: true, message: data.message, severity: 'success' });
         setFormData({
           name: '',
           email: '',
           company: '',
           phone: '',
+          websiteUrl: '',
           projectType: [projectTypeOptions[0]],
+          timeline: timelineOptions[1],
+          budget: budgetOptions[1],
           message: '',
         });
+        router.push('/thank-you');
       } else {
         setSnackbar({ open: true, message: data.message || 'Submission failed.', severity: 'error' });
       }
@@ -1307,20 +1329,55 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <TextField
                         fullWidth
-                        label="Company / Organization"
-                        name="company"
-                        value={formData.company}
+                        label="Phone / WhatsApp Number *"
+                        name="phone"
+                        value={formData.phone}
                         onChange={handleFormChange}
+                        required
                       />
                     </Grid>
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <TextField
                         fullWidth
-                        label="Phone Number"
-                        name="phone"
-                        value={formData.phone}
+                        label="Current Website URL (optional, for speed audit)"
+                        name="websiteUrl"
+                        placeholder="https://yourbrand.com"
+                        value={formData.websiteUrl}
                         onChange={handleFormChange}
                       />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, sm: 6 }}>
+                      <TextField
+                        select
+                        fullWidth
+                        label="Target Launch Timeline"
+                        name="timeline"
+                        value={formData.timeline}
+                        onChange={handleFormChange}
+                      >
+                        {timelineOptions.map((opt) => (
+                          <MenuItem key={opt} value={opt}>
+                            {opt}
+                          </MenuItem>
+                        ))}
+                      </TextField>
+                    </Grid>
+                    <Grid size={{ xs: 12, sm: 6 }}>
+                      <TextField
+                        select
+                        fullWidth
+                        label="Approximate Budget"
+                        name="budget"
+                        value={formData.budget}
+                        onChange={handleFormChange}
+                      >
+                        {budgetOptions.map((opt) => (
+                          <MenuItem key={opt} value={opt}>
+                            {opt}
+                          </MenuItem>
+                        ))}
+                      </TextField>
                     </Grid>
 
                     <Grid size={{ xs: 12 }}>

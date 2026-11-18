@@ -9,8 +9,10 @@ export interface InquiryItem {
   email: string;
   company?: string;
   phone?: string;
+  websiteUrl?: string;
   projectType: string;
   budget?: string;
+  timeline?: string;
   message: string;
   status: 'New' | 'In Progress' | 'Contacted' | 'Closed';
   notes?: string;
@@ -51,8 +53,10 @@ export async function addInquiryToStore(data: {
   email: string;
   company?: string;
   phone?: string;
+  websiteUrl?: string;
   projectType: string;
   budget?: string;
+  timeline?: string;
   message: string;
   ip?: string;
   location?: string;
@@ -63,8 +67,10 @@ export async function addInquiryToStore(data: {
     email: data.email,
     company: data.company || '',
     phone: data.phone || '',
+    websiteUrl: data.websiteUrl || '',
     projectType: data.projectType,
     budget: data.budget || 'To be discussed',
+    timeline: data.timeline || 'Immediate',
     message: data.message,
     status: 'New',
     notes: '',
@@ -87,8 +93,10 @@ export async function addInquiryToStore(data: {
         email: data.email,
         company: data.company,
         phone: data.phone,
+        websiteUrl: data.websiteUrl,
         projectType: data.projectType,
         budget: data.budget,
+        timeline: data.timeline,
         message: data.message,
         status: 'New',
         notes: '',

@@ -164,10 +164,10 @@ export default function AboutPageClient() {
         <Container maxWidth="xl" sx={{ px: { xs: 2, sm: 4, md: 6 }, py: { xs: 6, md: 9 } }}>
           <Grid container spacing={3.5}>
             {[
-              { stat: '50+', label: 'CUSTOM PRODUCTS & SaaS DELIVERED', sub: 'From initial MVP prototype to multi-tenant cloud engines.', bg: '#D02020', color: '#ffffff' },
-              { stat: '99.4%', label: 'CLIENT RETENTION & SATISFACTION', sub: 'Long-term partnerships built on transparent engineering execution.', bg: '#1040C0', color: '#ffffff' },
-              { stat: '99.99%', label: 'SYSTEM RELIABILITY & UPTIME', sub: 'Battle-tested architecture engineered for zero downtime.', bg: '#F0C020', color: '#121212' },
-              { stat: '10', label: 'SPECIALIZED SERVICE DOMAINS', sub: 'Web, Mobile, Android, SaaS, AI, SEO, UI/UX, & Graphics.', bg: '#121212', color: '#ffffff' },
+              { stat: '3 WEEKS', label: 'CORE SaaS MVP DELIVERY', sub: 'Fixed-scope sprint from architecture to live production handover.', bg: '#D02020', color: '#ffffff' },
+              { stat: '95+', label: 'PAGESPEED BENCHMARK', sub: 'Guaranteed mobile & desktop Core Web Vitals optimization.', bg: '#1040C0', color: '#ffffff' },
+              { stat: '100%', label: 'CLEAN CODE & IP OWNERSHIP', sub: 'Strict TypeScript, complete GitHub repo handover, zero vendor lock-in.', bg: '#F0C020', color: '#121212' },
+              { stat: '10', label: 'SPECIALIZED SERVICE DOMAINS', sub: 'Web, SaaS, AI Automations, Mobile, SEO, UI/UX, & Graphics.', bg: '#121212', color: '#ffffff' },
             ].map((item) => (
               <Grid size={{ xs: 12, sm: 6, md: 3 }} key={item.label}>
                 <Paper
@@ -236,7 +236,7 @@ export default function AboutPageClient() {
                     'Zero Technical Debt Policy with strict TypeScript type safety',
                     'Human-Centric UI/UX tailored for real-world user engagement',
                     'Native AI Automation integrations that save hundreds of manual hours',
-                    'Serverless Edge Infrastructure engineered for 99.99% uptime',
+                    'Serverless Edge Infrastructure with automated CI/CD and edge caching',
                   ].map((text) => (
                     <Box key={text} sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
                       <CheckCircleIcon sx={{ color: '#00E676', backgroundColor: '#121212', borderRadius: '50%', p: 0.3, mt: 0.3 }} />
@@ -613,14 +613,12 @@ export default function AboutPageClient() {
 
           <Grid container spacing={3.5}>
             {[
-              { step: '01', title: 'DISCOVERY & SCOPE', desc: 'Deep technical audit, market research, system requirements, and roadmap planning.', bg: '#D02020', color: '#ffffff' },
-              { step: '02', title: 'UI/UX ARCHITECTURE', desc: 'Interactive prototypes, Brutalist design system setup, user flows, and wireframing.', bg: '#1040C0', color: '#ffffff' },
-              { step: '03', title: 'AGILE ENGINEERING', desc: 'Sprint-based full-stack coding with live staging previews every 2 weeks.', bg: '#F0C020', color: '#121212' },
-              { step: '04', title: 'AI & AUTOMATION', desc: 'Integration of LLMs, webhooks, custom API connectors, and automated workflows.', bg: '#121212', color: '#ffffff' },
-              { step: '05', title: 'QA & LOAD TESTING', desc: 'Strict unit tests, cross-browser responsiveness checks, and security hardening.', bg: '#ffffff', color: '#121212' },
-              { step: '06', title: 'DEPLOYMENT & SCALE', desc: 'CI/CD production launch, SEO/AEO metadata setup, analytics, and 24/7 monitoring.', bg: '#D02020', color: '#ffffff' },
+              { step: '01', title: 'DISCOVERY & ARCHITECTURE', timing: 'Days 1–3', desc: 'Deep technical audit, data schema modeling, feature boundary scoping, and fixed timeline commitment.', bg: '#D02020', color: '#ffffff' },
+              { step: '02', title: 'INTERACTIVE UI/UX PROTOTYPE', timing: 'Week 1', desc: 'Clickable Figma prototype, design system tokens, responsive user journeys, and component architecture.', bg: '#1040C0', color: '#ffffff' },
+              { step: '03', title: 'SPRINT CODING & TESTING', timing: 'Weeks 2–3', desc: 'Type-safe Next.js/React engineering, API integration, automated test suites, and weekly staging review.', bg: '#F0C020', color: '#121212' },
+              { step: '04', title: 'DEPLOYMENT & HANDOVER', timing: 'Day 21', desc: 'Edge infrastructure deploy, 95+ PageSpeed verification, full GitHub repository transfer, and warranty support.', bg: '#121212', color: '#ffffff' },
             ].map((method) => (
-              <Grid size={{ xs: 12, sm: 6, md: 4 }} key={method.step}>
+              <Grid size={{ xs: 12, sm: 6, md: 3 }} key={method.step}>
                 <Paper
                   elevation={0}
                   sx={{
@@ -628,7 +626,7 @@ export default function AboutPageClient() {
                     color: method.color,
                     border: '4px solid #121212',
                     boxShadow: '6px 6px 0px #121212',
-                    p: 4,
+                    p: 3.5,
                     height: '100%',
                     display: 'flex',
                     flexDirection: 'column',
@@ -637,11 +635,14 @@ export default function AboutPageClient() {
                 >
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                     <Typography variant="caption" sx={{ fontWeight: 900, letterSpacing: '0.1em', opacity: 0.9 }}>
-                      PHASE {method.step}
+                      STEP {method.step}
+                    </Typography>
+                    <Typography variant="caption" sx={{ fontWeight: 800, px: 1, py: 0.3, border: '1.5px solid currentColor', borderRadius: 0 }}>
+                      {method.timing}
                     </Typography>
                   </Box>
                   <Box>
-                    <Typography variant="h4" component="h3" sx={{ fontWeight: 900, mb: 1.5, fontSize: '1.4rem' }}>
+                    <Typography variant="h4" component="h3" sx={{ fontWeight: 900, mb: 1.5, fontSize: '1.25rem', lineHeight: 1.25 }}>
                       {method.title}
                     </Typography>
                     <Typography variant="body2" sx={{ fontWeight: 600, opacity: 0.9, lineHeight: 1.6 }}>

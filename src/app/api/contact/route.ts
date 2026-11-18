@@ -5,7 +5,7 @@ import { recordVisitorLog, resolveIpGeolocation } from '@/lib/visitorStore';
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { name, email, company, phone, projectType, budget, message } = body;
+    const { name, email, company, phone, websiteUrl, projectType, budget, timeline, message } = body;
 
     // Extract client IP address from x-forwarded-for, cf-connecting-ip, or x-real-ip
     const forwardedFor = request.headers.get('x-forwarded-for');
@@ -60,8 +60,10 @@ export async function POST(request: Request) {
       email: String(email).trim().toLowerCase(),
       company: company ? String(company).trim() : '',
       phone: phone ? String(phone).trim() : '',
+      websiteUrl: websiteUrl ? String(websiteUrl).trim() : '',
       projectType: formattedProjectType,
       budget: budget ? String(budget).trim() : 'To be discussed',
+      timeline: timeline ? String(timeline).trim() : 'Immediate',
       message: String(message).trim(),
       ip: clientIp,
       location: locationStr,
