@@ -116,7 +116,7 @@ const steps: ProcessStep[] = [
     deliverables: [
       'Complimentary 30-day post-launch bug warranty',
       'Priority triage for critical server and dependency issues',
-      'Direct developer access via Slack, Teams, or WhatsApp',
+      'Direct developer access via Slack, Teams, or email',
       'Optional monthly SLA retainer for continuous feature sprints',
     ],
     clientCommitment: 'Report any post-launch findings directly to your engineer.',
@@ -130,29 +130,30 @@ export default function ProcessPageClient() {
     <Box ref={heroRef} sx={{ backgroundColor: '#F0F0F0', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Navbar />
 
-      <Box component="main" sx={{ flexGrow: 1, py: { xs: 8, md: 12 } }}>
-        <Container maxWidth="xl">
+      <Box component="main" sx={{ flexGrow: 1, py: { xs: 5, sm: 8, md: 12 } }}>
+        <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 3, md: 4 } }}>
           {/* Header */}
-          <Box sx={{ mb: 8, textAlign: 'center', maxWidth: 860, mx: 'auto' }} data-gsap-section>
+          <Box sx={{ mb: { xs: 5, md: 8 }, textAlign: 'center', maxWidth: 860, mx: 'auto' }} data-gsap-section>
             <Chip
               label="TRANSPARENT ENGINEERING WORKFLOW"
               sx={{
                 backgroundColor: '#1040C0',
                 color: '#ffffff',
                 fontWeight: 900,
-                fontSize: '0.85rem',
+                fontSize: { xs: '0.72rem', sm: '0.85rem' },
                 border: '3px solid #121212',
                 boxShadow: '4px 4px 0px #121212',
                 borderRadius: 0,
-                px: 1.5,
+                px: { xs: 1, sm: 1.5 },
                 py: 0.8,
-                mb: 3,
+                mb: { xs: 2, md: 3 },
+                maxWidth: '100%',
               }}
             />
-            <Typography className="gsap-hero-title" variant="h1" sx={{ fontSize: { xs: '2.4rem', md: '3.8rem' }, mb: 3 }}>
-              OUR 4-STEP SPRINT PROCESS
+            <Typography className="gsap-hero-title" variant="h1" sx={{ fontSize: { xs: '1.85rem', sm: '2.6rem', md: '3.6rem' }, mb: { xs: 2, md: 3 } }}>
+              HOW WE DELIVER: 5 PREDICTABLE STEPS
             </Typography>
-            <Typography className="gsap-hero-text" variant="body1" sx={{ fontSize: '1.2rem', color: '#444444', lineHeight: 1.7, mb: 4 }}>
+            <Typography className="gsap-hero-text" variant="body1" sx={{ fontSize: { xs: '1rem', md: '1.2rem' }, color: '#444444', lineHeight: 1.65, mb: 4 }}>
               How we take your digital product from initial technical architecture to live production handover on Day 21 with zero scope creep.
             </Typography>
           </Box>

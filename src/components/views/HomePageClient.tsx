@@ -31,7 +31,6 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import BauhausAccordion from '@/components/BauhausAccordion';
 import IntegrationHubGraphic from '@/components/IntegrationHubGraphic';
-import WhatsAppWidget from '@/components/WhatsAppWidget';
 import { servicesData } from '@/data/servicesData';
 import { workData } from '@/data/workData';
 import { useBauhausAnimation } from '@/hooks/useBauhausAnimation';
@@ -142,17 +141,17 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
         <Box
           component="section"
           sx={{
-            py: { xs: 5, md: 7 },
+            py: { xs: 4, sm: 6, md: 8 },
             position: 'relative',
             borderBottom: '6px solid #121212',
             backgroundColor: '#ffffff',
           }}
           className="bauhaus-grid-pattern"
         >
-          <Container maxWidth="xl">
-            <Grid container spacing={{ xs: 4, md: 4, lg: 5 }} sx={{ alignItems: 'center' }}>
+          <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 3, md: 4 } }}>
+            <Grid container spacing={{ xs: 3.5, md: 4, lg: 6 }} sx={{ alignItems: 'center' }}>
               <Grid size={{ xs: 12, md: 7 }}>
-                <Box sx={{ mb: 2 }}>
+                <Box sx={{ mb: 1.5 }}>
                   <Box
                     className="gsap-hero-badge"
                     sx={{
@@ -161,10 +160,10 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                       color: '#ffffff',
                       border: '2.5px solid #121212',
                       boxShadow: '3px 3px 0px #121212',
-                      px: 1.6,
+                      px: { xs: 1.2, sm: 1.6 },
                       py: 0.5,
                       fontWeight: 900,
-                      fontSize: { xs: '0.72rem', md: '0.78rem' },
+                      fontSize: { xs: '0.68rem', sm: '0.78rem' },
                       letterSpacing: '0.06em',
                     }}
                   >
@@ -176,10 +175,10 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                   className="gsap-hero-title"
                   variant="h1"
                   sx={{
-                    fontSize: { xs: '2.2rem', sm: '2.8rem', md: '3.3rem' },
-                    lineHeight: { xs: 1.1, md: 1.05 },
-                    letterSpacing: '-0.03em',
-                    mb: 2.5,
+                    fontSize: { xs: '1.75rem', sm: '2.4rem', md: '3.1rem', lg: '3.5rem' },
+                    lineHeight: { xs: 1.15, sm: 1.12, md: 1.05 },
+                    letterSpacing: '-0.025em',
+                    mb: { xs: 2, md: 2.5 },
                   }}
                 >
                   Fast Next.js websites, SaaS MVPs and AI automation for growing businesses.
@@ -189,24 +188,39 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                   className="gsap-hero-text"
                   variant="body1"
                   sx={{
-                    fontSize: { xs: '1.05rem', md: '1.2rem' },
+                    fontSize: { xs: '0.98rem', sm: '1.1rem', md: '1.2rem' },
                     color: '#333333',
-                    mb: 3.5,
+                    mb: { xs: 3, md: 3.5 },
                     maxWidth: '680px',
                     fontWeight: 500,
-                    lineHeight: 1.6,
+                    lineHeight: { xs: 1.5, md: 1.6 },
                   }}
                 >
                   Fixed scope, fixed-price proposals, weekly demos. You own 100% of the code after final payment.
                 </Typography>
 
-                <Box className="gsap-hero-buttons" sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mb: 3.5 }}>
+                <Box
+                  className="gsap-hero-buttons"
+                  sx={{
+                    display: 'flex',
+                    flexDirection: { xs: 'column', sm: 'row' },
+                    gap: 1.5,
+                    mb: { xs: 3, md: 3.5 },
+                  }}
+                >
                   <Button
                     variant="contained"
                     color="primary"
                     size="large"
                     onClick={() => scrollToSection('contact')}
-                    sx={{ py: 1.4, px: 3.5, fontWeight: 900, fontSize: '0.95rem' }}
+                    sx={{
+                      py: { xs: 1.5, md: 1.4 },
+                      px: 3.5,
+                      fontWeight: 900,
+                      fontSize: { xs: '0.95rem', md: '0.95rem' },
+                      width: { xs: '100%', sm: 'auto' },
+                      textAlign: 'center',
+                    }}
                     endIcon={<ArrowForwardIcon />}
                   >
                     GET A FREE AUDIT
@@ -216,14 +230,27 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                     href="/pricing"
                     variant="outlined"
                     size="large"
-                    sx={{ py: 1.4, px: 3.2, fontWeight: 900, fontSize: '0.95rem' }}
+                    sx={{
+                      py: { xs: 1.5, md: 1.4 },
+                      px: 3.2,
+                      fontWeight: 900,
+                      fontSize: { xs: '0.95rem', md: '0.95rem' },
+                      width: { xs: '100%', sm: 'auto' },
+                      textAlign: 'center',
+                    }}
                   >
                     SEE HOW PRICING WORKS
                   </Button>
                 </Box>
 
-                {/* TRUST STRIP */}
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.2 }}>
+                {/* TRUST STRIP (2x2 Grid on Mobile, 4 in row on Desktop) */}
+                <Box
+                  sx={{
+                    display: 'grid',
+                    gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(4, auto)' },
+                    gap: 1.2,
+                  }}
+                >
                   {[
                     'Written fixed-price proposals',
                     '100% code ownership',
@@ -237,11 +264,15 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                         color: idx === 0 ? '#121212' : '#ffffff',
                         border: '2.5px solid #121212',
                         boxShadow: '2.5px 2.5px 0px #121212',
-                        px: 1.4,
-                        py: 0.45,
+                        px: { xs: 1, sm: 1.4 },
+                        py: { xs: 0.6, sm: 0.45 },
                         fontWeight: 900,
-                        fontSize: '0.75rem',
+                        fontSize: { xs: '0.72rem', sm: '0.75rem' },
                         letterSpacing: '0.02em',
+                        textAlign: 'center',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
                       }}
                     >
                       ✓ {label}
@@ -250,27 +281,115 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                 </Box>
               </Grid>
 
-              {/* Right Column Graphic */}
+              {/* Right Column: Interactive Graphic on Desktop, Clean Sprint Card on Mobile */}
               <Grid size={{ xs: 12, md: 5 }}>
-                <IntegrationHubGraphic />
+                {/* Desktop View */}
+                <Box sx={{ display: { xs: 'none', md: 'block' } }}>
+                  <IntegrationHubGraphic />
+                </Box>
+
+                {/* Mobile View: High-Impact Sprint Snapshot */}
+                <Box sx={{ display: { xs: 'block', md: 'none' }, mt: { xs: 1, sm: 2 } }}>
+                  <Paper
+                    elevation={0}
+                    sx={{
+                      backgroundColor: '#1E1E1E',
+                      border: '4px solid #121212',
+                      boxShadow: '6px 6px 0px #F0C020',
+                      p: 2.5,
+                      color: '#ffffff',
+                    }}
+                  >
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <Box sx={{ width: 9, height: 9, borderRadius: '50%', backgroundColor: '#00E676', boxShadow: '0 0 8px #00E676' }} />
+                        <Typography variant="caption" sx={{ color: '#00E676', fontWeight: 900, letterSpacing: '0.08em', fontSize: '0.72rem' }}>
+                          Q4 SPRINT CAPACITY READY
+                        </Typography>
+                      </Box>
+                      <Chip
+                        label="FIXED SCOPE"
+                        size="small"
+                        sx={{ height: 20, fontSize: '0.65rem', fontWeight: 900, backgroundColor: '#D02020', color: '#ffffff', borderRadius: 0 }}
+                      />
+                    </Box>
+
+                    <Typography variant="h5" sx={{ fontWeight: 900, color: '#ffffff', mb: 2, fontSize: '1.25rem' }}>
+                      OUR 4 FLAGSHIP SPRINTS
+                    </Typography>
+
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.2, mb: 2.5 }}>
+                      {[
+                        { icon: '⚡', name: 'Speed Sprint', time: '5 Days', note: '95+ Mobile PageSpeed or free rework', border: '#D02020' },
+                        { icon: '🚀', name: 'MVP Launchpad', time: '4 Weeks', note: 'Next.js 16 + Auth + Stripe + Admin', border: '#1040C0' },
+                        { icon: '🤖', name: 'AI Automation', time: '3–6 Wks', note: 'Custom RAG agents & workflows', border: '#F0C020' },
+                        { icon: '📱', name: 'Mobile App', time: '5–8 Wks', note: 'React Native + Expo (iOS & Android)', border: '#00E676' },
+                      ].map((sprint) => (
+                        <Box
+                          key={sprint.name}
+                          sx={{
+                            p: 1.5,
+                            backgroundColor: '#121212',
+                            border: '2px solid #333333',
+                            borderLeft: `5px solid ${sprint.border}`,
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                          }}
+                        >
+                          <Box sx={{ pr: 1 }}>
+                            <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#ffffff', fontSize: '0.88rem' }}>
+                              {sprint.icon} {sprint.name}
+                            </Typography>
+                            <Typography variant="caption" sx={{ color: '#AAAAAA', display: 'block', fontSize: '0.7rem', lineHeight: 1.3, mt: 0.3 }}>
+                              {sprint.note}
+                            </Typography>
+                          </Box>
+                          <Chip
+                            label={sprint.time}
+                            size="small"
+                            sx={{
+                              backgroundColor: '#262626',
+                              color: '#F0C020',
+                              fontWeight: 900,
+                              fontSize: '0.7rem',
+                              border: '1px solid #444444',
+                              borderRadius: 0,
+                              flexShrink: 0,
+                            }}
+                          />
+                        </Box>
+                      ))}
+                    </Box>
+
+                    <Box sx={{ pt: 1.5, borderTop: '1px solid #333333', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Typography variant="caption" sx={{ color: '#AAAAAA', fontWeight: 600, fontSize: '0.72rem' }}>
+                        100% Code Handover • Weekly Demos
+                      </Typography>
+                      <Typography variant="caption" sx={{ color: '#00E676', fontWeight: 900, fontSize: '0.72rem' }}>
+                        Under 1 Day Reply
+                      </Typography>
+                    </Box>
+                  </Paper>
+                </Box>
               </Grid>
             </Grid>
           </Container>
         </Box>
 
         {/* 2. PROBLEMS WE FIX */}
-        <Box component="section" data-gsap-section sx={{ py: { xs: 8, md: 10 }, borderBottom: '6px solid #121212', backgroundColor: '#F0F0F0' }}>
-          <Container maxWidth="xl">
-            <Box sx={{ mb: 6 }} data-gsap-title>
+        <Box component="section" data-gsap-section sx={{ py: { xs: 6, sm: 8, md: 10 }, borderBottom: '6px solid #121212', backgroundColor: '#F0F0F0' }}>
+          <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 3, md: 4 } }}>
+            <Box sx={{ mb: { xs: 4, md: 6 } }} data-gsap-title>
               <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.1em' }}>
                 01 / TARGETED SOLUTIONS
               </Typography>
-              <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3rem' }, mt: 1 }}>
+              <Typography variant="h2" sx={{ fontSize: { xs: '1.65rem', sm: '2.2rem', md: '3rem' }, mt: 1 }}>
                 PROBLEMS WE SOLVE FOR FOUNDERS &amp; BUSINESSES
               </Typography>
             </Box>
 
-            <Grid container spacing={4}>
+            <Grid container spacing={{ xs: 2.5, md: 4 }}>
               {[
                 {
                   title: 'Your site is slow.',
@@ -295,7 +414,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                   <Paper
                     elevation={0}
                     sx={{
-                      p: 4,
+                      p: { xs: 3, sm: 4 },
                       height: '100%',
                       backgroundColor: '#ffffff',
                       border: '4px solid #121212',
@@ -315,10 +434,10 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                         borderRadius: 0,
                       }}
                     />
-                    <Typography variant="h4" sx={{ fontWeight: 900, color: '#121212', mb: 2, fontSize: '1.5rem' }}>
+                    <Typography variant="h4" sx={{ fontWeight: 900, color: '#121212', mb: 1.5, fontSize: { xs: '1.3rem', md: '1.5rem' } }}>
                       {p.title}
                     </Typography>
-                    <Typography variant="body1" sx={{ color: '#444444', lineHeight: 1.7, fontWeight: 500 }}>
+                    <Typography variant="body1" sx={{ color: '#444444', lineHeight: 1.6, fontWeight: 500, fontSize: { xs: '0.92rem', md: '1rem' } }}>
                       {p.desc}
                     </Typography>
                   </Paper>
@@ -329,21 +448,21 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
         </Box>
 
         {/* 3. FOUR WAYS TO START (SPRINT PACKAGES) */}
-        <Box id="sprints" component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, borderBottom: '6px solid #121212', backgroundColor: '#ffffff' }}>
-          <Container maxWidth="xl">
-            <Box sx={{ mb: 6 }} data-gsap-title>
+        <Box id="sprints" component="section" data-gsap-section sx={{ py: { xs: 6, sm: 8, md: 10 }, borderBottom: '6px solid #121212', backgroundColor: '#ffffff' }}>
+          <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 3, md: 4 } }}>
+            <Box sx={{ mb: { xs: 4, md: 6 } }} data-gsap-title>
               <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#1040C0', letterSpacing: '0.1em' }}>
                 02 / FOUR WAYS TO START
               </Typography>
-              <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3rem' }, mt: 1 }}>
+              <Typography variant="h2" sx={{ fontSize: { xs: '1.65rem', sm: '2.2rem', md: '3rem' }, mt: 1 }}>
                 FIXED-SCOPE SPRINT OFFERS
               </Typography>
-              <Typography variant="body1" sx={{ color: '#555555', fontSize: '1.15rem', mt: 1 }}>
+              <Typography variant="body1" sx={{ color: '#555555', fontSize: { xs: '1rem', md: '1.15rem' }, mt: 1 }}>
                 Choose a structured sprint to get working software quickly with predictable delivery.
               </Typography>
             </Box>
 
-            <Grid container spacing={3.5} sx={{ mb: 5 }}>
+            <Grid container spacing={{ xs: 2.5, sm: 3, md: 3.5 }} sx={{ mb: 4 }}>
               {[
                 {
                   offer: 'Speed Sprint',
@@ -375,8 +494,8 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                 },
               ].map((s) => (
                 <Grid size={{ xs: 12, sm: 6, md: 3 }} key={s.offer} data-gsap-card>
-                  <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column', p: 1, border: '4px solid #121212', boxShadow: '6px 6px 0px #121212' }}>
-                    <CardContent sx={{ p: 3, display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
+                  <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column', p: 0.5, border: '4px solid #121212', boxShadow: '6px 6px 0px #121212' }}>
+                    <CardContent sx={{ p: { xs: 2.5, sm: 3 }, display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                         <Box sx={{ color: s.color }}>{s.icon}</Box>
                         <Chip
@@ -388,33 +507,30 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                             fontWeight: 900,
                             borderRadius: 0,
                             border: '1.5px solid #121212',
-                            fontSize: '0.75rem',
+                            fontSize: '0.72rem',
                           }}
                         />
                       </Box>
-                      <Typography variant="h5" sx={{ fontWeight: 900, mb: 1.5, fontSize: '1.25rem' }}>
+                      <Typography variant="h5" sx={{ fontWeight: 900, mb: 1, fontSize: '1.2rem' }}>
                         {s.offer}
                       </Typography>
-                      <Typography variant="body2" sx={{ color: '#444444', lineHeight: 1.6, flexGrow: 1, mb: 3 }}>
+                      <Typography variant="body2" sx={{ color: '#444444', lineHeight: 1.55, flexGrow: 1, mb: 2.5, fontSize: '0.9rem' }}>
                         {s.oneLine}
                       </Typography>
                       <Button
                         variant="contained"
-                        size="small"
+                        size="medium"
                         fullWidth
-                        endIcon={<ArrowForwardIcon />}
-                        onClick={() => {
-                          setFormData((prev) => ({
-                            ...prev,
-                            projectType: [`⚡ ${s.offer}`],
-                          }));
-                          scrollToSection('contact');
-                        }}
+                        onClick={() => scrollToSection('contact')}
                         sx={{
-                          backgroundColor: s.color === '#F0C020' ? '#121212' : s.color,
+                          backgroundColor: '#121212',
                           color: '#ffffff',
                           fontWeight: 900,
-                          py: 1,
+                          py: 1.2,
+                          fontSize: '0.85rem',
+                          '&:hover': {
+                            backgroundColor: '#D02020',
+                          },
                         }}
                       >
                         SCOPE THIS SPRINT
@@ -425,11 +541,10 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
               ))}
             </Grid>
 
-            {/* Need something else callout */}
             <Paper
               elevation={0}
               sx={{
-                p: 3,
+                p: { xs: 2.5, sm: 3 },
                 backgroundColor: '#F9F9F9',
                 border: '3px dashed #121212',
                 display: 'flex',
@@ -439,11 +554,11 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                 gap: 2,
               }}
             >
-              <Typography variant="body1" sx={{ fontWeight: 700, color: '#222222' }}>
+              <Typography variant="body1" sx={{ fontWeight: 700, color: '#222222', fontSize: { xs: '0.9rem', md: '1rem' } }}>
                 Need something else? We also build websites, native Android apps, UI/UX, SEO, and branding.
               </Typography>
               <Link href="/services" style={{ textDecoration: 'none' }}>
-                <Button variant="outlined" sx={{ fontWeight: 900, border: '2px solid #121212', color: '#121212', whiteSpace: 'nowrap' }}>
+                <Button variant="outlined" sx={{ fontWeight: 900, border: '2px solid #121212', color: '#121212', whiteSpace: 'nowrap', width: { xs: '100%', sm: 'auto' } }}>
                   SEE ALL SERVICES →
                 </Button>
               </Link>
@@ -452,28 +567,28 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
         </Box>
 
         {/* 4. WHAT YOU GET WITH EVERY PROJECT */}
-        <Box component="section" data-gsap-section sx={{ py: { xs: 8, md: 10 }, borderBottom: '6px solid #121212', backgroundColor: '#121212', color: '#ffffff' }}>
-          <Container maxWidth="xl">
+        <Box component="section" data-gsap-section sx={{ py: { xs: 6, sm: 8, md: 10 }, borderBottom: '6px solid #121212', backgroundColor: '#121212', color: '#ffffff' }}>
+          <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 3, md: 4 } }}>
             <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#F0C020', letterSpacing: '0.1em', mb: 1 }}>
               03 / THE CODE MINERALS STANDARD
             </Typography>
-            <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3rem' }, mb: 5, color: '#ffffff' }}>
+            <Typography variant="h2" sx={{ fontSize: { xs: '1.65rem', sm: '2.2rem', md: '3rem' }, mb: { xs: 3.5, md: 5 }, color: '#ffffff' }}>
               WHAT YOU GET WITH EVERY PROJECT
             </Typography>
 
-            <Grid container spacing={3}>
+            <Grid container spacing={{ xs: 2, sm: 3 }}>
               {[
                 'A written proposal with scope, timeline, fixed price and milestones before we start.',
                 'A live staging link and a short walkthrough demo every week.',
                 '100% ownership of code, designs, and database schemas after final payment.',
                 'A complimentary 30-day warranty on bugs in our code.',
                 'A mutual Non-Disclosure Agreement (NDA) on request.',
-                'Direct contact with the engineer building your project, on Slack or WhatsApp.',
+                'Direct contact with the engineer building your project, via dedicated Slack or email updates.',
               ].map((item, idx) => (
                 <Grid size={{ xs: 12, sm: 6, md: 4 }} key={idx}>
-                  <Box sx={{ p: 3, border: '3px solid #333333', backgroundColor: '#1E1E1E', height: '100%', display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-                    <CheckCircleIcon sx={{ fontSize: 22, color: '#00E676', mt: 0.3 }} />
-                    <Typography variant="body1" sx={{ color: '#E0E0E0', fontWeight: 600, lineHeight: 1.6 }}>
+                  <Box sx={{ p: { xs: 2.5, sm: 3 }, border: '3px solid #333333', backgroundColor: '#1E1E1E', height: '100%', display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
+                    <CheckCircleIcon sx={{ fontSize: 20, color: '#00E676', mt: 0.3 }} />
+                    <Typography variant="body1" sx={{ color: '#E0E0E0', fontWeight: 600, lineHeight: 1.55, fontSize: { xs: '0.9rem', md: '1rem' } }}>
                       {item}
                     </Typography>
                   </Box>
@@ -484,18 +599,18 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
         </Box>
 
         {/* 5. HOW WE WORK (5 STEPS) */}
-        <Box id="process" component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, borderBottom: '6px solid #121212', backgroundColor: '#ffffff' }}>
-          <Container maxWidth="xl">
-            <Box sx={{ mb: 6 }} data-gsap-title>
+        <Box id="process" component="section" data-gsap-section sx={{ py: { xs: 6, sm: 8, md: 10 }, borderBottom: '6px solid #121212', backgroundColor: '#ffffff' }}>
+          <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 3, md: 4 } }}>
+            <Box sx={{ mb: { xs: 4, md: 6 } }} data-gsap-title>
               <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.1em' }}>
                 04 / OUR PROCESS
               </Typography>
-              <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3rem' }, mt: 1 }}>
+              <Typography variant="h2" sx={{ fontSize: { xs: '1.65rem', sm: '2.2rem', md: '3rem' }, mt: 1 }}>
                 HOW WE DELIVER: 5 PREDICTABLE STEPS
               </Typography>
             </Box>
 
-            <Grid container spacing={3}>
+            <Grid container spacing={{ xs: 2, sm: 3 }}>
               {[
                 { step: '01', title: 'DISCOVER', desc: 'Requirements analysis, database schema modeling, and a written fixed-price proposal.', bg: '#D02020', color: '#ffffff' },
                 { step: '02', title: 'DESIGN', desc: 'Clickable interactive Figma prototype, user flows, and design system tokens.', bg: '#1040C0', color: '#ffffff' },
@@ -506,7 +621,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                 <Grid size={{ xs: 12, sm: 6, md: 2.4 }} key={s.step} data-gsap-card>
                   <Box
                     sx={{
-                      p: 3,
+                      p: { xs: 2.5, sm: 3 },
                       backgroundColor: s.bg,
                       color: s.color,
                       border: '4px solid #121212',
@@ -517,15 +632,15 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                       justifyContent: 'space-between',
                     }}
                   >
-                    <Box sx={{ mb: 2 }}>
-                      <Typography variant="caption" sx={{ fontWeight: 900, letterSpacing: '0.1em', opacity: 0.9 }}>
+                    <Box sx={{ mb: 1.5 }}>
+                      <Typography variant="caption" sx={{ fontWeight: 900, letterSpacing: '0.1em', opacity: 0.9, fontSize: '0.72rem' }}>
                         STEP {s.step}
                       </Typography>
-                      <Typography variant="h5" sx={{ fontWeight: 900, mt: 0.5 }}>
+                      <Typography variant="h5" sx={{ fontWeight: 900, mt: 0.5, fontSize: '1.25rem' }}>
                         {s.title}
                       </Typography>
                     </Box>
-                    <Typography variant="body2" sx={{ fontWeight: 600, lineHeight: 1.5, opacity: 0.95 }}>
+                    <Typography variant="body2" sx={{ fontWeight: 600, lineHeight: 1.5, opacity: 0.95, fontSize: '0.88rem' }}>
                       {s.desc}
                     </Typography>
                   </Box>
@@ -535,7 +650,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
 
             <Box sx={{ mt: 5, textAlign: 'center' }}>
               <Link href="/process" style={{ textDecoration: 'none' }}>
-                <Button variant="outlined" sx={{ fontWeight: 900, border: '2px solid #121212', color: '#121212', py: 1.2, px: 3 }}>
+                <Button variant="outlined" sx={{ fontWeight: 900, border: '2px solid #121212', color: '#121212', py: 1.2, px: 3, width: { xs: '100%', sm: 'auto' } }}>
                   EXPLORE DETAILED PROCESS &amp; DELIVERABLES →
                 </Button>
               </Link>
@@ -544,25 +659,25 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
         </Box>
 
         {/* 6. SELECTED WORK (REFERENCE BUILDS) */}
-        <Box id="work" component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, borderBottom: '6px solid #121212', backgroundColor: '#F0F0F0' }}>
-          <Container maxWidth="xl">
-            <Box sx={{ mb: 6 }} data-gsap-title>
+        <Box id="work" component="section" data-gsap-section sx={{ py: { xs: 6, sm: 8, md: 10 }, borderBottom: '6px solid #121212', backgroundColor: '#F0F0F0' }}>
+          <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 3, md: 4 } }}>
+            <Box sx={{ mb: { xs: 4, md: 6 } }} data-gsap-title>
               <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#1040C0', letterSpacing: '0.1em' }}>
                 05 / SELECTED WORK
               </Typography>
-              <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3rem' }, mt: 1 }}>
+              <Typography variant="h2" sx={{ fontSize: { xs: '1.65rem', sm: '2.2rem', md: '3rem' }, mt: 1 }}>
                 REFERENCE BUILDS &amp; CLIENT PROJECTS
               </Typography>
-              <Typography variant="body1" sx={{ color: '#555555', fontSize: '1.15rem', mt: 1 }}>
+              <Typography variant="body1" sx={{ color: '#555555', fontSize: { xs: '1rem', md: '1.15rem' }, mt: 1 }}>
                 Explore production-grade architectures and engineering concepts delivered by our studio.
               </Typography>
             </Box>
 
-            <Grid container spacing={4} sx={{ mb: 5 }}>
+            <Grid container spacing={{ xs: 2.5, md: 4 }} sx={{ mb: 4 }}>
               {workData.slice(0, 3).map((project) => (
                 <Grid size={{ xs: 12, md: 4 }} key={project.id} data-gsap-card>
-                  <Card sx={{ height: '100%', p: 1, border: '4px solid #121212', boxShadow: '6px 6px 0px #121212' }}>
-                    <CardContent sx={{ p: 3.5, display: 'flex', flexDirection: 'column', height: '100%' }}>
+                  <Card sx={{ height: '100%', p: 0.5, border: '4px solid #121212', boxShadow: '6px 6px 0px #121212' }}>
+                    <CardContent sx={{ p: { xs: 2.5, sm: 3.5 }, display: 'flex', flexDirection: 'column', height: '100%' }}>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2, alignItems: 'center' }}>
                         <Chip
                           label="Reference build"
@@ -581,21 +696,21 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                         </Typography>
                       </Box>
 
-                      <Typography variant="h5" sx={{ fontWeight: 900, mb: 1.5, fontSize: '1.25rem' }}>
+                      <Typography variant="h5" sx={{ fontWeight: 900, mb: 1, fontSize: '1.25rem' }}>
                         {project.title}
                       </Typography>
-                      <Typography variant="body2" sx={{ color: '#444444', mb: 3, flexGrow: 1, lineHeight: 1.6 }}>
+                      <Typography variant="body2" sx={{ color: '#444444', mb: 2.5, flexGrow: 1, lineHeight: 1.6, fontSize: '0.9rem' }}>
                         {project.shortDescription}
                       </Typography>
 
                       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.8, mb: 3 }}>
                         {project.technologies.slice(0, 4).map((t) => (
-                          <Chip key={t} label={t} size="small" variant="outlined" sx={{ borderRadius: 0 }} />
+                          <Chip key={t} label={t} size="small" variant="outlined" sx={{ borderRadius: 0, fontSize: '0.72rem' }} />
                         ))}
                       </Box>
 
                       <Link href={`/work/${project.slug}`} style={{ textDecoration: 'none', marginTop: 'auto' }}>
-                        <Button variant="contained" color="primary" fullWidth endIcon={<ArrowForwardIcon />} sx={{ fontWeight: 900 }}>
+                        <Button variant="contained" color="primary" fullWidth endIcon={<ArrowForwardIcon />} sx={{ fontWeight: 900, py: 1.2 }}>
                           VIEW ARCHITECTURE BREAKDOWN
                         </Button>
                       </Link>
@@ -607,7 +722,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
 
             <Box sx={{ textAlign: 'center' }}>
               <Link href="/work" style={{ textDecoration: 'none' }}>
-                <Button variant="contained" size="large" sx={{ backgroundColor: '#121212', color: '#ffffff', fontWeight: 900, px: 4, py: 1.4 }}>
+                <Button variant="contained" size="large" sx={{ backgroundColor: '#121212', color: '#ffffff', fontWeight: 900, px: 4, py: 1.4, width: { xs: '100%', sm: 'auto' } }}>
                   VIEW ALL SELECTED WORK →
                 </Button>
               </Link>
@@ -616,17 +731,17 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
         </Box>
 
         {/* 7. HOW PRICING WORKS (SHORT CALLOUT) */}
-        <Box component="section" sx={{ py: 6, backgroundColor: '#FFF9E6', borderBottom: '6px solid #121212' }}>
-          <Container maxWidth="xl">
+        <Box component="section" sx={{ py: { xs: 4, sm: 5, md: 6 }, backgroundColor: '#FFF9E6', borderBottom: '6px solid #121212' }}>
+          <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 3, md: 4 } }}>
             <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, justifyContent: 'space-between', alignItems: { md: 'center' }, gap: 3 }}>
               <Box>
                 <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.08em', mb: 0.5 }}>
                   PRICING PHILOSOPHY
                 </Typography>
-                <Typography variant="h3" sx={{ fontSize: { xs: '1.6rem', md: '2.2rem' }, fontWeight: 900 }}>
+                <Typography variant="h3" sx={{ fontSize: { xs: '1.4rem', sm: '1.8rem', md: '2.2rem' }, fontWeight: 900 }}>
                   Every project is scoped individually with fixed-price proposals.
                 </Typography>
-                <Typography variant="body2" sx={{ color: '#444444', mt: 0.5, fontWeight: 500 }}>
+                <Typography variant="body2" sx={{ color: '#444444', mt: 0.5, fontWeight: 500, fontSize: { xs: '0.88rem', md: '0.95rem' } }}>
                   After a free 20-minute call you receive a locked Statement of Work. No surprise bills.
                 </Typography>
               </Box>
@@ -640,9 +755,10 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                     color: '#ffffff',
                     fontWeight: 900,
                     px: 3.5,
-                    py: 1.5,
+                    py: 1.4,
                     border: '3px solid #121212',
                     boxShadow: '4px 4px 0px #121212',
+                    width: { xs: '100%', sm: 'auto' },
                   }}
                 >
                   READ HOW PRICING WORKS
@@ -653,13 +769,13 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
         </Box>
 
         {/* 8. FAQ */}
-        <Box component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, borderBottom: '6px solid #121212', backgroundColor: '#ffffff' }}>
-          <Container maxWidth="xl">
-            <Box sx={{ mb: 6, textAlign: 'center' }} data-gsap-title>
+        <Box component="section" data-gsap-section sx={{ py: { xs: 6, sm: 8, md: 10 }, borderBottom: '6px solid #121212', backgroundColor: '#ffffff' }}>
+          <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 3, md: 4 } }}>
+            <Box sx={{ mb: { xs: 4, md: 6 }, textAlign: 'center' }} data-gsap-title>
               <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#1040C0', letterSpacing: '0.1em' }}>
                 06 / FREQUENTLY ASKED QUESTIONS
               </Typography>
-              <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3rem' }, mt: 1 }}>
+              <Typography variant="h2" sx={{ fontSize: { xs: '1.65rem', sm: '2.2rem', md: '3rem' }, mt: 1 }}>
                 COMMON QUESTIONS ABOUT WORKING WITH US
               </Typography>
             </Box>
@@ -723,21 +839,21 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
         )}
 
         {/* 10. FINAL CTA & CONTACT FORM */}
-        <Box id="contact" component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, backgroundColor: '#F0C020', borderBottom: '6px solid #121212' }}>
-          <Container maxWidth="xl">
-            <Grid container spacing={6} sx={{ alignItems: 'flex-start' }}>
+        <Box id="contact" component="section" data-gsap-section sx={{ py: { xs: 6, sm: 8, md: 10 }, backgroundColor: '#F0C020', borderBottom: '6px solid #121212' }}>
+          <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 3, md: 4 } }}>
+            <Grid container spacing={{ xs: 4, md: 6 }} sx={{ alignItems: 'flex-start' }}>
               <Grid size={{ xs: 12, md: 5 }} data-gsap-card>
                 <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#121212', letterSpacing: '0.1em' }}>
                   LET&apos;S TALK ABOUT YOUR PROJECT
                 </Typography>
-                <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.2rem' }, mt: 1, mb: 3 }}>
+                <Typography variant="h2" sx={{ fontSize: { xs: '1.75rem', sm: '2.4rem', md: '3.2rem' }, mt: 1, mb: 2.5 }}>
                   NOT SURE WHERE TO START?
                 </Typography>
-                <Typography variant="body1" sx={{ color: '#121212', fontSize: '1.15rem', mb: 4, fontWeight: 600, lineHeight: 1.7 }}>
+                <Typography variant="body1" sx={{ color: '#121212', fontSize: { xs: '1rem', md: '1.15rem' }, mb: 3.5, fontWeight: 600, lineHeight: 1.6 }}>
                   Send us your website URL or product idea. We reply within 1 business day with clear, actionable next steps.
                 </Typography>
 
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mb: 4 }}>
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 3.5 }}>
                   {[
                     'Direct reply within 1 business day',
                     'Free technical scope & architecture review',
@@ -745,8 +861,8 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                     'Mutual NDA upon request',
                   ].map((text) => (
                     <Box key={text} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                      <Box sx={{ backgroundColor: '#121212', color: '#ffffff', width: 22, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 900 }}>✓</Box>
-                      <Typography sx={{ color: '#121212', fontWeight: 800, fontSize: '0.95rem' }}>{text}</Typography>
+                      <Box sx={{ backgroundColor: '#121212', color: '#ffffff', width: 20, height: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.72rem', fontWeight: 900, flexShrink: 0 }}>✓</Box>
+                      <Typography sx={{ color: '#121212', fontWeight: 800, fontSize: '0.9rem' }}>{text}</Typography>
                     </Box>
                   ))}
                 </Box>
@@ -771,11 +887,11 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                   sx={{
                     backgroundColor: '#ffffff',
                     border: '5px solid #121212',
-                    boxShadow: '10px 10px 0px #121212',
-                    p: { xs: 3, sm: 5 },
+                    boxShadow: { xs: '6px 6px 0px #121212', md: '10px 10px 0px #121212' },
+                    p: { xs: 2.5, sm: 4, md: 5 },
                   }}
                 >
-                  <Typography variant="h4" sx={{ mb: 3, color: '#D02020', fontWeight: 900 }}>
+                  <Typography variant="h4" sx={{ mb: 2.5, color: '#D02020', fontWeight: 900, fontSize: { xs: '1.4rem', md: '1.8rem' } }}>
                     PROJECT INQUIRY
                   </Typography>
 
@@ -929,7 +1045,6 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
         </Alert>
       </Snackbar>
 
-      <WhatsAppWidget />
       <Footer />
     </Box>
   );

@@ -44,25 +44,26 @@ export default function Navbar() {
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
               <Box
                 sx={{
-                  width: 36,
-                  height: 36,
+                  width: { xs: 32, sm: 36 },
+                  height: { xs: 32, sm: 36 },
                   backgroundColor: '#D02020',
                   border: '3px solid #121212',
-                  boxShadow: '3px 3px 0px #121212',
+                  boxShadow: '2.5px 2.5px 0px #121212',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
               >
-                <Box sx={{ width: 14, height: 14, backgroundColor: '#F0C020', border: '2px solid #121212' }} />
+                <Box sx={{ width: { xs: 12, sm: 14 }, height: { xs: 12, sm: 14 }, backgroundColor: '#F0C020', border: '2px solid #121212' }} />
               </Box>
               <Typography
                 variant="h5"
                 sx={{
                   fontWeight: 900,
-                  letterSpacing: '-0.04em',
+                  letterSpacing: '-0.03em',
                   textTransform: 'uppercase',
                   color: '#121212',
+                  fontSize: { xs: '1.15rem', sm: '1.4rem' },
                 }}
               >
                 CODE MINERALS

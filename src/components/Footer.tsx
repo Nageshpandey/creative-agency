@@ -9,7 +9,6 @@ import InstagramIcon from '@mui/icons-material/Instagram';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import EmailIcon from '@mui/icons-material/Email';
-import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 
 const nineServices = [
   { label: 'Web Development', slug: 'web-development' },
@@ -281,30 +280,28 @@ export default function Footer() {
               </Typography>
             </Box>
 
-            <Button
-              component="a"
-              href="https://wa.me/919999999999?text=Hi%20Code%20Minerals,%20I%20would%20like%20to%20discuss%20a%20project."
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="contained"
-              size="small"
-              fullWidth
-              startIcon={<WhatsAppIcon />}
-              sx={{
-                backgroundColor: '#25D366',
-                color: '#121212',
-                fontWeight: 900,
-                border: '2px solid #ffffff',
-                boxShadow: '3px 3px 0px #ffffff',
-                py: 1,
-                fontSize: '0.8rem',
-                '&:hover': {
-                  backgroundColor: '#1EBE5D',
-                },
-              }}
-            >
-              WHATSAPP US DIRECTLY
-            </Button>
+            <Link href="/contact" style={{ textDecoration: 'none' }}>
+              <Button
+                variant="contained"
+                size="small"
+                fullWidth
+                endIcon={<ArrowForwardIcon />}
+                sx={{
+                  backgroundColor: '#D02020',
+                  color: '#ffffff',
+                  fontWeight: 900,
+                  border: '2px solid #ffffff',
+                  boxShadow: '3px 3px 0px #ffffff',
+                  py: 1.2,
+                  fontSize: '0.85rem',
+                  '&:hover': {
+                    backgroundColor: '#1040C0',
+                  },
+                }}
+              >
+                START A PROJECT BRIEF
+              </Button>
+            </Link>
           </Grid>
         </Grid>
 

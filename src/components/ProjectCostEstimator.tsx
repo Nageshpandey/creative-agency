@@ -172,23 +172,23 @@ Client Notes: ${clientNotes || 'N/A'}`;
         sx={{
           backgroundColor: '#1E1E1E',
           border: '4px solid #121212',
-          boxShadow: '10px 10px 0px #F0C020',
-          p: { xs: 3, sm: 6 },
+          boxShadow: { xs: '6px 6px 0px #F0C020', md: '10px 10px 0px #F0C020' },
+          p: { xs: 2.5, sm: 4, md: 6 },
           color: '#ffffff',
         }}
       >
         {/* Header */}
-        <Box sx={{ mb: 4 }}>
+        <Box sx={{ mb: { xs: 3, md: 4 } }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
-            <Box sx={{ width: 14, height: 14, backgroundColor: '#D02020', border: '2px solid #ffffff' }} />
-            <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 900, letterSpacing: '0.1em' }}>
-              INTERACTIVE PROJECT SCOPE & TIMELINE PLANNER
+            <Box sx={{ width: 12, height: 12, backgroundColor: '#D02020', border: '2px solid #ffffff' }} />
+            <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 900, letterSpacing: '0.1em', fontSize: { xs: '0.68rem', sm: '0.75rem' } }}>
+              INTERACTIVE PROJECT SCOPE &amp; TIMELINE PLANNER
             </Typography>
           </Box>
-          <Typography variant="h3" sx={{ fontWeight: 900, color: '#ffffff', letterSpacing: '-0.02em', fontSize: { xs: '1.8rem', md: '2.5rem' } }}>
-            PROJECT SCOPE & TIMELINE PLANNER
+          <Typography variant="h3" sx={{ fontWeight: 900, color: '#ffffff', letterSpacing: '-0.02em', fontSize: { xs: '1.6rem', sm: '2.1rem', md: '2.5rem' } }}>
+            PROJECT SCOPE &amp; TIMELINE PLANNER
           </Typography>
-          <Typography variant="body2" sx={{ color: '#AAAAAA', mt: 0.5, maxWidth: 750 }}>
+          <Typography variant="body2" sx={{ color: '#AAAAAA', mt: 0.5, maxWidth: 750, fontSize: { xs: '0.88rem', sm: '0.95rem' } }}>
             Configure your technical requirements to receive a realistic sprint timeline and scope summary. Every project receives an itemized fixed-price proposal following a 20-minute scoping call.
           </Typography>
         </Box>
@@ -352,10 +352,10 @@ Client Notes: ${clientNotes || 'N/A'}`;
           <Grid size={{ xs: 12, lg: 5 }}>
             <Box
               sx={{
-                p: { xs: 3, sm: 4 },
+                p: { xs: 2.5, sm: 3.5, md: 4 },
                 backgroundColor: '#121212',
                 border: '4px solid #F0C020',
-                boxShadow: '8px 8px 0px #D02020',
+                boxShadow: { xs: '5px 5px 0px #D02020', md: '8px 8px 0px #D02020' },
                 height: '100%',
                 display: 'flex',
                 flexDirection: 'column',
@@ -551,7 +551,7 @@ Client Notes: ${clientNotes || 'N/A'}`;
 
             <TextField
               fullWidth
-              label="Phone / WhatsApp Number (Optional)"
+              label="Phone Number (Optional)"
               value={clientPhone}
               onChange={(e) => setClientPhone(e.target.value)}
               sx={{

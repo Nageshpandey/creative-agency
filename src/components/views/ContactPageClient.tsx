@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Container,
@@ -23,27 +24,28 @@ import Footer from '@/components/Footer';
 import { useBauhausAnimation } from '@/hooks/useBauhausAnimation';
 
 const projectTypeOptions = [
-  '⚡ Next.js Performance & 95+ PageSpeed Sprint (48 Hours)',
-  '🚀 SaaS MVP Launchpad (3 Weeks - Fixed Price)',
-  '🤖 Custom AI Agents & Workflow Automation',
-  '📱 Cross-Platform Mobile App (Capacitor / iOS / Android)',
-  '🔍 Technical SEO & AI Search Visibility (GEO)',
+  '⚡ Next.js Speed Sprint (5 business days)',
+  '🚀 SaaS MVP Launchpad (4 Weeks - Fixed Scope)',
+  '🤖 AI Automation Pilot (3–6 Weeks)',
+  '📱 Mobile App (React Native + Expo for iOS & Android)',
+  '🌐 Custom Web Development & API Architecture',
   '🎨 UI/UX & High-Converting Product Design',
-  '💼 Custom Software Architecture Consultation',
+  '🔍 Technical SEO & GEO Search Visibility',
 ];
 
 const timelineOptions = [
   'Immediate (< 1 Week Kickoff)',
-  '3 Weeks (Core SaaS MVP Sprint)',
-  '1–2 Months (Multi-Phase Build)',
+  '4 Weeks (SaaS MVP Launchpad)',
+  '5–8 Weeks (Full Mobile / Web Platform)',
   'Exploring / Planning Stage',
 ];
 
 const budgetOptions = [
-  '₹25,000 – ₹50,000 ($300 – $600) • Speed Sprint',
-  '₹50,000 – ₹1,50,000 ($600 – $1,800) • AI Pilot / Design',
-  '₹1,50,000 – ₹3,00,000 ($1,800 – $3,600) • Full SaaS MVP',
-  '₹3,00,000+ ($3,600+) • Enterprise Scale',
+  'Under $2,000 (Speed Sprint / Code Audit)',
+  '$2,000 – $5,000 (MVP / Key Feature Sprint)',
+  '$5,000 – $10,000 (Complete Platform Launch)',
+  '$10,000+ (Enterprise Architecture)',
+  'Not sure (Let’s scope together)',
 ];
 
 export default function ContactPage() {
@@ -149,13 +151,13 @@ export default function ContactPage() {
                     GUARANTEED RESPONSE TIME
                   </Typography>
                   <Typography variant="h6" component="div" sx={{ fontWeight: 800 }}>
-                    Under 24 Business Hours (Instant on WhatsApp)
+                    Under 1 Business Day with Clear Next Steps
                   </Typography>
                 </Box>
 
                 <Box
-                  component="a"
-                  href="/solutions#estimator"
+                  component={Link}
+                  href="/pricing/planner"
                   sx={{
                     p: 2.5,
                     border: '4px solid #121212',
@@ -173,10 +175,10 @@ export default function ContactPage() {
                   }}
                 >
                   <Typography variant="subtitle2" sx={{ color: '#F0C020', fontWeight: 900, display: 'flex', alignItems: 'center', gap: 1 }}>
-                    ⚡ INSTANT BUDGET & TIMELINE CALCULATOR
+                    ⚡ PROJECT SCOPE &amp; TIMELINE PLANNER
                   </Typography>
                   <Typography variant="body2" sx={{ color: '#E0E0E0', fontWeight: 600, mt: 0.5 }}>
-                    Want a quick breakdown? Try our interactive project cost estimator →
+                    Want to configure modules and estimate sprint delivery? Open interactive planner →
                   </Typography>
                 </Box>
               </Box>
@@ -206,7 +208,7 @@ export default function ContactPage() {
                   </Grid>
 
                   <Grid size={{ xs: 12, sm: 6 }}>
-                    <TextField fullWidth label="Phone / WhatsApp Number *" name="phone" value={formData.phone} onChange={handleFormChange} required />
+                    <TextField fullWidth label="Phone Number (Optional)" name="phone" value={formData.phone} onChange={handleFormChange} />
                   </Grid>
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <TextField fullWidth label="Current Website URL (optional, for speed audit)" name="websiteUrl" placeholder="https://yourbrand.com" value={formData.websiteUrl} onChange={handleFormChange} />

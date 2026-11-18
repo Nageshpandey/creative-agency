@@ -29,10 +29,10 @@ export default function ProjectPlannerPage() {
     <Box sx={{ backgroundColor: '#F0F0F0', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Navbar />
 
-      <Box component="main" sx={{ flexGrow: 1, py: { xs: 6, md: 10 } }}>
-        <Container maxWidth="xl">
+      <Box component="main" sx={{ flexGrow: 1, py: { xs: 5, sm: 7, md: 10 } }}>
+        <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 3, md: 4 } }}>
           {/* Breadcrumb / Back Link */}
-          <Box sx={{ mb: 4 }}>
+          <Box sx={{ mb: { xs: 3, md: 4 } }}>
             <Link href="/pricing" style={{ textDecoration: 'none' }}>
               <Button
                 startIcon={<ArrowBackIcon />}
@@ -42,6 +42,7 @@ export default function ProjectPlannerPage() {
                   border: '2px solid #121212',
                   backgroundColor: '#ffffff',
                   boxShadow: '3px 3px 0px #121212',
+                  fontSize: { xs: '0.8rem', md: '0.875rem' },
                   '&:hover': { backgroundColor: '#F0C020' },
                 }}
               >
@@ -51,14 +52,14 @@ export default function ProjectPlannerPage() {
           </Box>
 
           {/* Heading */}
-          <Box sx={{ mb: 6, maxWidth: 850 }}>
-            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, px: 2, py: 0.75, backgroundColor: '#1040C0', color: '#ffffff', fontWeight: 900, fontSize: '0.8rem', border: '2px solid #121212', mb: 2 }}>
-              <span>⚙️</span> TECHNICAL SCOPING & SPRINT ESTIMATION
+          <Box sx={{ mb: { xs: 4, md: 6 }, maxWidth: 850 }}>
+            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, px: 1.5, py: 0.5, backgroundColor: '#1040C0', color: '#ffffff', fontWeight: 900, fontSize: { xs: '0.7rem', sm: '0.8rem' }, border: '2px solid #121212', mb: 2 }}>
+              <span>⚙️</span> TECHNICAL SCOPING &amp; SPRINT ESTIMATION
             </Box>
-            <Typography variant="h1" sx={{ fontSize: { xs: '2.4rem', md: '3.6rem' }, fontWeight: 900, color: '#121212', letterSpacing: '-0.02em', mb: 2 }}>
-              PLAN YOUR PROJECT SCOPE & SPRINT TIMELINE
+            <Typography variant="h1" sx={{ fontSize: { xs: '1.8rem', sm: '2.5rem', md: '3.4rem' }, fontWeight: 900, color: '#121212', letterSpacing: '-0.02em', mb: 1.5 }}>
+              PLAN YOUR PROJECT SCOPE &amp; SPRINT TIMELINE
             </Typography>
-            <Typography variant="body1" sx={{ fontSize: { xs: '1.05rem', md: '1.25rem' }, color: '#444444', fontWeight: 500, lineHeight: 1.6 }}>
+            <Typography variant="body1" sx={{ fontSize: { xs: '0.98rem', sm: '1.15rem' }, color: '#444444', fontWeight: 500, lineHeight: 1.6 }}>
               Select your target platform and core architectural modules. See realistic sprint durations, engineering inclusions, and request an itemized, fixed-price proposal.
             </Typography>
           </Box>

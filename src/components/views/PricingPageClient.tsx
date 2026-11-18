@@ -99,35 +99,36 @@ export default function PricingPageClient() {
     <Box ref={heroRef} sx={{ backgroundColor: '#F0F0F0', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Navbar />
 
-      <Box component="main" sx={{ flexGrow: 1, py: { xs: 8, md: 12 } }}>
-        <Container maxWidth="xl">
+      <Box component="main" sx={{ flexGrow: 1, py: { xs: 5, sm: 8, md: 12 } }}>
+        <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 3, md: 4 } }}>
           {/* Header */}
-          <Box sx={{ mb: 8, textAlign: 'center', maxWidth: 860, mx: 'auto' }} data-gsap-section>
+          <Box sx={{ mb: { xs: 5, md: 8 }, textAlign: 'center', maxWidth: 860, mx: 'auto' }} data-gsap-section>
             <Chip
               label="TRANSPARENT CONTRACTING • NO GUESSWORK"
               sx={{
                 backgroundColor: '#1040C0',
                 color: '#ffffff',
                 fontWeight: 900,
-                fontSize: '0.85rem',
+                fontSize: { xs: '0.7rem', sm: '0.85rem' },
                 border: '3px solid #121212',
                 boxShadow: '4px 4px 0px #121212',
                 borderRadius: 0,
-                px: 1.5,
+                px: { xs: 1, sm: 1.5 },
                 py: 0.8,
-                mb: 3,
+                mb: { xs: 2, md: 3 },
+                maxWidth: '100%',
               }}
             />
-            <Typography className="gsap-hero-title" variant="h1" sx={{ fontSize: { xs: '2.4rem', md: '3.8rem' }, mb: 3 }}>
+            <Typography className="gsap-hero-title" variant="h1" sx={{ fontSize: { xs: '1.85rem', sm: '2.6rem', md: '3.6rem' }, mb: { xs: 2, md: 3 } }}>
               HOW OUR PRICING WORKS
             </Typography>
-            <Typography className="gsap-hero-text" variant="body1" sx={{ fontSize: '1.2rem', color: '#444444', lineHeight: 1.7 }}>
+            <Typography className="gsap-hero-text" variant="body1" sx={{ fontSize: { xs: '1rem', md: '1.2rem' }, color: '#444444', lineHeight: 1.65 }}>
               Every digital product has unique requirements. We don&apos;t publish generic price tags or surprise you with open-ended hourly billing. Every client receives a detailed written proposal with a fixed price, locked timeline, and milestone schedule.
             </Typography>
           </Box>
 
           {/* 3 Core Principles of Our Pricing */}
-          <Grid container spacing={3.5} sx={{ mb: 10 }} data-gsap-section>
+          <Grid container spacing={{ xs: 2.5, md: 3.5 }} sx={{ mb: { xs: 6, md: 10 } }} data-gsap-section>
             {[
               {
                 icon: <DescriptionIcon sx={{ fontSize: 32, color: '#D02020' }} />,
@@ -289,25 +290,28 @@ export default function PricingPageClient() {
                   Select your platform and add modules (Auth, Payments, AI, Admin) to get an immediate estimated delivery timeline with our Scope &amp; Timeline Planner.
                 </Typography>
               </Box>
-              <Link href="/pricing/planner" style={{ textDecoration: 'none', flexShrink: 0 }}>
-                <Button
-                  variant="contained"
-                  size="large"
-                  endIcon={<ArrowForwardIcon />}
-                  sx={{
-                    backgroundColor: '#D02020',
-                    color: '#ffffff',
-                    fontWeight: 900,
-                    px: 3.5,
-                    py: 1.5,
-                    border: '2px solid #ffffff',
-                    boxShadow: '4px 4px 0px #F0C020',
-                    '&:hover': { backgroundColor: '#1040C0' },
-                  }}
-                >
-                  OPEN SCOPE PLANNER
-                </Button>
-              </Link>
+              <Box sx={{ width: { xs: '100%', sm: 'auto' } }}>
+                <Link href="/pricing/planner" style={{ textDecoration: 'none' }}>
+                  <Button
+                    variant="contained"
+                    size="large"
+                    endIcon={<ArrowForwardIcon />}
+                    sx={{
+                      backgroundColor: '#D02020',
+                      color: '#ffffff',
+                      fontWeight: 900,
+                      px: 3.5,
+                      py: 1.5,
+                      border: '2px solid #ffffff',
+                      boxShadow: '4px 4px 0px #F0C020',
+                      width: { xs: '100%', sm: 'auto' },
+                      '&:hover': { backgroundColor: '#1040C0' },
+                    }}
+                  >
+                    OPEN SCOPE PLANNER
+                  </Button>
+                </Link>
+              </Box>
             </Box>
           </Box>
 
@@ -317,22 +321,22 @@ export default function PricingPageClient() {
             sx={{
               backgroundColor: '#ffffff',
               border: '5px solid #121212',
-              boxShadow: '10px 10px 0px #121212',
-              p: { xs: 4, md: 6 },
-              mb: 10,
+              boxShadow: { xs: '6px 6px 0px #121212', md: '10px 10px 0px #121212' },
+              p: { xs: 2.5, sm: 4, md: 6 },
+              mb: { xs: 6, md: 10 },
             }}
           >
             <Typography variant="overline" sx={{ color: '#1040C0', fontWeight: 900, letterSpacing: '0.1em' }}>
               TRANSPARENCY MANIFESTO
             </Typography>
-            <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '2.6rem' }, fontWeight: 900, mb: 4 }}>
+            <Typography variant="h2" sx={{ fontSize: { xs: '1.65rem', sm: '2.2rem', md: '2.6rem' }, fontWeight: 900, mb: 4 }}>
               WHAT IS ALWAYS INCLUDED &amp; WHAT IS NOT
             </Typography>
 
-            <Grid container spacing={4}>
+            <Grid container spacing={{ xs: 2.5, md: 4 }}>
               <Grid size={{ xs: 12, md: 6 }}>
-                <Box sx={{ p: 3, border: '3px solid #00E676', backgroundColor: '#F0FFF4', height: '100%' }}>
-                  <Typography variant="h5" sx={{ fontWeight: 900, color: '#121212', mb: 2 }}>
+                <Box sx={{ p: { xs: 2.5, sm: 3 }, border: '3px solid #00E676', backgroundColor: '#F0FFF4', height: '100%' }}>
+                  <Typography variant="h5" sx={{ fontWeight: 900, color: '#121212', mb: 2, fontSize: '1.25rem' }}>
                     ✓ Included In Every Project:
                   </Typography>
                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
@@ -342,7 +346,7 @@ export default function PricingPageClient() {
                       '100% intellectual property & source code ownership after final payment',
                       '30-Day post-launch warranty covering any bugs in our code',
                       'Mutual Non-Disclosure Agreement (NDA) upon request',
-                      'Direct Slack, Teams, or WhatsApp contact with your lead engineer',
+                      'Direct Slack, Teams, or email contact with your lead engineer',
                     ].map((text) => (
                       <Box key={text} sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
                         <CheckCircleIcon sx={{ fontSize: 18, color: '#00E676', mt: 0.2 }} />
@@ -356,8 +360,8 @@ export default function PricingPageClient() {
               </Grid>
 
               <Grid size={{ xs: 12, md: 6 }}>
-                <Box sx={{ p: 3, border: '3px solid #D02020', backgroundColor: '#FFF5F5', height: '100%' }}>
-                  <Typography variant="h5" sx={{ fontWeight: 900, color: '#121212', mb: 2 }}>
+                <Box sx={{ p: { xs: 2.5, sm: 3 }, border: '3px solid #D02020', backgroundColor: '#FFF5F5', height: '100%' }}>
+                  <Typography variant="h5" sx={{ fontWeight: 900, color: '#121212', mb: 2, fontSize: '1.25rem' }}>
                     ✕ Excluded (Billed Separately / Direct):
                   </Typography>
                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
@@ -389,15 +393,15 @@ export default function PricingPageClient() {
               backgroundColor: '#121212',
               color: '#ffffff',
               border: '6px solid #121212',
-              boxShadow: '10px 10px 0px #D02020',
-              p: { xs: 4, md: 6 },
+              boxShadow: { xs: '6px 6px 0px #D02020', md: '10px 10px 0px #D02020' },
+              p: { xs: 3, sm: 5, md: 6 },
               textAlign: 'center',
             }}
           >
-            <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3rem' }, fontWeight: 900, mb: 2, color: '#ffffff' }}>
+            <Typography variant="h2" sx={{ fontSize: { xs: '1.65rem', sm: '2.4rem', md: '3rem' }, fontWeight: 900, mb: 2, color: '#ffffff' }}>
               WANT A FIXED-PRICE PROPOSAL FOR YOUR PROJECT?
             </Typography>
-            <Typography variant="body1" sx={{ color: '#E0E0E0', fontSize: '1.15rem', maxWidth: 700, mx: 'auto', mb: 4 }}>
+            <Typography variant="body1" sx={{ color: '#E0E0E0', fontSize: { xs: '1rem', md: '1.15rem' }, maxWidth: 700, mx: 'auto', mb: 4, lineHeight: 1.6 }}>
               Tell us about your website URL or product concept. We review technical requirements and reply within 1 business day with clear next steps.
             </Typography>
             <Link href="/contact" style={{ textDecoration: 'none' }}>
@@ -414,6 +418,7 @@ export default function PricingPageClient() {
                   px: 4,
                   border: '3px solid #ffffff',
                   boxShadow: '4px 4px 0px #ffffff',
+                  width: { xs: '100%', sm: 'auto' },
                   '&:hover': {
                     backgroundColor: '#D02020',
                     color: '#ffffff',
