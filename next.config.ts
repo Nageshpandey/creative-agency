@@ -58,7 +58,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: '/solutions',
-        destination: '/#sprints',
+        destination: '/services',
         permanent: true,
       },
     ];

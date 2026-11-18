@@ -22,7 +22,6 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 
 const navItems = [
   { label: 'SERVICES', href: '/services' },
-  { label: 'SPRINTS', href: '/#sprints' },
   { label: 'WORK', href: '/work' },
   { label: 'PROCESS', href: '/process' },
   { label: 'ABOUT', href: '/about' },

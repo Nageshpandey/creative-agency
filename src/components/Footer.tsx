@@ -211,7 +211,7 @@ export default function Footer() {
               {[
                 { label: 'About Studio', href: '/about' },
                 { label: '5-Step Process', href: '/process' },
-                { label: 'Scoped Sprints', href: '/#sprints' },
+                { label: 'Core Capabilities', href: '/#capabilities' },
                 { label: 'Selected Work', href: '/work' },
                 { label: 'Engineering Blog', href: '/blogs' },
                 { label: 'FAQ & Help', href: '/faq' },

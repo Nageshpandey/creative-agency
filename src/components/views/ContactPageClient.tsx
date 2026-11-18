@@ -24,13 +24,12 @@ import Footer from '@/components/Footer';
 import { useBauhausAnimation } from '@/hooks/useBauhausAnimation';
 
 const projectTypeOptions = [
-  '⚡ Next.js Speed Sprint (5 business days)',
-  '🚀 SaaS MVP Launchpad (4 Weeks - Fixed Scope)',
-  '🤖 AI Automation Pilot (3–6 Weeks)',
-  '📱 Mobile App (React Native + Expo for iOS & Android)',
-  '🌐 Custom Web Development & API Architecture',
-  '🎨 UI/UX & High-Converting Product Design',
-  '🔍 Technical SEO & GEO Search Visibility',
+  '🌐 Custom Web Application & SaaS',
+  '📱 Mobile App Development (iOS & Android)',
+  '🤖 AI Solutions & Workflow Automation',
+  '⚡ High-Performance Website & Portal',
+  '🎨 UI/UX & Product Design',
+  '☁️ Cloud Architecture & Dedicated Engineering',
 ];
 
 export default function ContactPage() {

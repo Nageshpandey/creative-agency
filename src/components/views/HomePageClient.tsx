@@ -41,13 +41,12 @@ const IntegrationHubGraphic = dynamic(() => import('@/components/IntegrationHubG
 });
 
 const projectTypeOptions = [
-  '⚡ Next.js Speed Sprint (5 business days)',
-  '🚀 SaaS MVP Launchpad (4 Weeks - Fixed Scope)',
-  '🤖 AI Automation Pilot (3–6 Weeks)',
-  '📱 Mobile App (React Native + Expo)',
-  '🌐 Custom Web Development & API Architecture',
-  '🎨 UI/UX & High-Converting Product Design',
-  '🔍 Technical SEO & GEO Search Visibility',
+  '🌐 Custom Web Application & SaaS',
+  '📱 Mobile App Development (iOS & Android)',
+  '🤖 AI Solutions & Workflow Automation',
+  '⚡ High-Performance Website & Portal',
+  '🎨 UI/UX & Product Design',
+  '☁️ Cloud Architecture & Dedicated Engineering',
 ];
 
 export interface HomePageBlogItem {
@@ -164,7 +163,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                       letterSpacing: '0.06em',
                     }}
                   >
-                    SOFTWARE STUDIO • DELHI NCR &amp; GLOBAL
+                    SOFTWARE ENGINEERING &amp; DIGITAL SOLUTIONS • GLOBAL DELIVERY
                   </Box>
                 </Box>
 
@@ -178,7 +177,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                     mb: { xs: 2, md: 2.5 },
                   }}
                 >
-                  Fast Next.js websites, SaaS MVPs and AI automation for growing businesses.
+                  We engineer modern web, mobile, and intelligent software solutions.
                 </Typography>
 
                 <Typography
@@ -193,7 +192,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                     lineHeight: { xs: 1.5, md: 1.6 },
                   }}
                 >
-                  Fixed scope, fixed-price proposals, weekly demos. You own 100% of the code after final payment.
+                  From custom web platforms and mobile apps to AI-powered automations, we build digital products that scale your business. Clean architecture, intuitive design, and transparent execution.
                 </Typography>
 
                 <Box
@@ -220,7 +219,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                     }}
                     endIcon={<ArrowForwardIcon />}
                   >
-                    GET A FREE AUDIT
+                    START A CONVERSATION
                   </Button>
                   <Button
                     component={Link}
@@ -236,7 +235,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                       textAlign: 'center',
                     }}
                   >
-                    VIEW SELECTED WORK
+                    VIEW OUR WORK
                   </Button>
                 </Box>
 
@@ -249,10 +248,10 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                   }}
                 >
                   {[
-                    'Written fixed-price proposals',
-                    '100% code ownership',
-                    '30-day bug warranty',
-                    'NDA on request',
+                    'Web & SaaS Engineering',
+                    'Mobile App Development',
+                    'AI & Automation Solutions',
+                    'Full Code & IP Ownership',
                   ].map((label, idx) => (
                     <Box
                       key={label}
@@ -278,14 +277,14 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                 </Box>
               </Grid>
 
-              {/* Right Column: Interactive Graphic on Desktop, Clean Sprint Card on Mobile */}
+              {/* Right Column: Interactive Graphic on Desktop, Clean Overview Card on Mobile */}
               <Grid size={{ xs: 12, md: 5 }}>
                 {/* Desktop View */}
                 <Box sx={{ display: { xs: 'none', md: 'block' } }}>
                   <IntegrationHubGraphic />
                 </Box>
 
-                {/* Mobile View: High-Impact Sprint Snapshot */}
+                {/* Mobile View: High-Impact Practice Snapshot */}
                 <Box sx={{ display: { xs: 'block', md: 'none' }, mt: { xs: 1, sm: 2 } }}>
                   <Paper
                     elevation={0}
@@ -301,34 +300,34 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         <Box sx={{ width: 9, height: 9, borderRadius: '50%', backgroundColor: '#00E676', boxShadow: '0 0 8px #00E676' }} />
                         <Typography variant="caption" sx={{ color: '#00E676', fontWeight: 900, letterSpacing: '0.08em', fontSize: '0.72rem' }}>
-                          Q4 SPRINT CAPACITY READY
+                          ENGINEERING STUDIO
                         </Typography>
                       </Box>
                       <Chip
-                        label="FIXED SCOPE"
+                        label="FULL-LIFECYCLE"
                         size="small"
                         sx={{ height: 20, fontSize: '0.65rem', fontWeight: 900, backgroundColor: '#D02020', color: '#ffffff', borderRadius: 0 }}
                       />
                     </Box>
 
                     <Typography variant="h5" sx={{ fontWeight: 900, color: '#ffffff', mb: 2, fontSize: '1.25rem' }}>
-                      OUR 4 FLAGSHIP SPRINTS
+                      OUR CORE PRACTICES
                     </Typography>
 
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.2, mb: 2.5 }}>
                       {[
-                        { icon: '⚡', name: 'Speed Sprint', time: '5 Days', note: '95+ Mobile PageSpeed or free rework', border: '#D02020' },
-                        { icon: '🚀', name: 'MVP Launchpad', time: '4 Weeks', note: 'Next.js 16 + Auth + Stripe + Admin', border: '#1040C0' },
-                        { icon: '🤖', name: 'AI Automation', time: '3–6 Wks', note: 'Custom RAG agents & workflows', border: '#F0C020' },
-                        { icon: '📱', name: 'Mobile App', time: '5–8 Wks', note: 'React Native + Expo (iOS & Android)', border: '#00E676' },
-                      ].map((sprint) => (
+                        { icon: '🌐', name: 'Web Applications & SaaS', note: 'Next.js, React, Node.js & Cloud Portals', border: '#D02020' },
+                        { icon: '📱', name: 'Mobile App Engineering', note: 'Cross-platform iOS & Android on React Native', border: '#1040C0' },
+                        { icon: '🤖', name: 'AI & Workflow Automation', note: 'Custom AI agents, document parsers & bots', border: '#F0C020' },
+                        { icon: '🎨', name: 'UI/UX & Product Design', note: 'Modern design systems & user experiences', border: '#00E676' },
+                      ].map((practice) => (
                         <Box
-                          key={sprint.name}
+                          key={practice.name}
                           sx={{
                             p: 1.5,
                             backgroundColor: '#121212',
                             border: '2px solid #333333',
-                            borderLeft: `5px solid ${sprint.border}`,
+                            borderLeft: `5px solid ${practice.border}`,
                             display: 'flex',
                             justifyContent: 'space-between',
                             alignItems: 'center',
@@ -336,35 +335,22 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                         >
                           <Box sx={{ pr: 1 }}>
                             <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#ffffff', fontSize: '0.88rem' }}>
-                              {sprint.icon} {sprint.name}
+                              {practice.icon} {practice.name}
                             </Typography>
                             <Typography variant="caption" sx={{ color: '#AAAAAA', display: 'block', fontSize: '0.7rem', lineHeight: 1.3, mt: 0.3 }}>
-                              {sprint.note}
+                              {practice.note}
                             </Typography>
                           </Box>
-                          <Chip
-                            label={sprint.time}
-                            size="small"
-                            sx={{
-                              backgroundColor: '#262626',
-                              color: '#F0C020',
-                              fontWeight: 900,
-                              fontSize: '0.7rem',
-                              border: '1px solid #444444',
-                              borderRadius: 0,
-                              flexShrink: 0,
-                            }}
-                          />
                         </Box>
                       ))}
                     </Box>
 
                     <Box sx={{ pt: 1.5, borderTop: '1px solid #333333', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Typography variant="caption" sx={{ color: '#AAAAAA', fontWeight: 600, fontSize: '0.72rem' }}>
-                        100% Code Handover • Weekly Demos
+                        Clean Architecture • Weekly Demos
                       </Typography>
                       <Typography variant="caption" sx={{ color: '#00E676', fontWeight: 900, fontSize: '0.72rem' }}>
-                        Under 1 Day Reply
+                        Fast Response
                       </Typography>
                     </Box>
                   </Paper>
@@ -374,37 +360,37 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
           </Container>
         </Box>
 
-        {/* 2. PROBLEMS WE FIX */}
+        {/* 2. SPECIALIST PRACTICES */}
         <Box component="section" data-gsap-section sx={{ py: { xs: 6, sm: 8, md: 10 }, borderBottom: '6px solid #121212', backgroundColor: '#F0F0F0' }}>
           <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 3, md: 4 } }}>
             <Box sx={{ mb: { xs: 4, md: 6 } }} data-gsap-title>
               <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.1em' }}>
-                01 / TARGETED SOLUTIONS
+                01 / WHAT WE DO
               </Typography>
               <Typography variant="h2" sx={{ fontSize: { xs: '1.65rem', sm: '2.2rem', md: '3rem' }, mt: 1 }}>
-                PROBLEMS WE SOLVE FOR FOUNDERS &amp; BUSINESSES
+                SPECIALIST PRACTICES FOR MODERN BUSINESSES
               </Typography>
             </Box>
 
             <Grid container spacing={{ xs: 2.5, md: 4 }}>
               {[
                 {
-                  title: 'Your site is slow.',
-                  desc: 'Slow pages cost you visitors, paid ad conversions, and search rankings. We fix the causes and show you the measured before and after.',
+                  title: 'Web Application & SaaS Engineering',
+                  desc: 'Robust, scalable web applications and multi-tenant SaaS platforms built with Next.js, React, Node.js, and modern cloud databases.',
                   border: '#D02020',
-                  badge: 'SPEED & CWV',
+                  badge: 'WEB & SAAS',
                 },
                 {
-                  title: 'Your product idea is stuck.',
-                  desc: 'We scope it tightly and ship a working production MVP in 4 weeks, with authentication, Stripe/Razorpay billing, and an admin command panel.',
+                  title: 'Mobile App Development',
+                  desc: 'Cross-platform mobile applications for iOS and Android engineered with React Native, delivering native performance and unified user experiences.',
                   border: '#1040C0',
-                  badge: '4-WEEK MVP',
+                  badge: 'MOBILE APPS',
                 },
                 {
-                  title: 'Your team repeats manual work.',
-                  desc: 'We add custom AI assistants, document parsers, and workflow automations directly to the tools and databases you already use.',
+                  title: 'AI Solutions & Workflow Automation',
+                  desc: 'Custom AI agents, intelligent document processing pipelines, and workflow automations integrated seamlessly into your existing operations.',
                   border: '#F0C020',
-                  badge: 'AI AUTOMATION',
+                  badge: 'AI & AUTOMATION',
                 },
               ].map((p) => (
                 <Grid size={{ xs: 12, md: 4 }} key={p.title} data-gsap-card>
@@ -444,48 +430,48 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
           </Container>
         </Box>
 
-        {/* 3. FOUR WAYS TO START (SPRINT PACKAGES) */}
-        <Box id="sprints" component="section" data-gsap-section sx={{ py: { xs: 6, sm: 8, md: 10 }, borderBottom: '6px solid #121212', backgroundColor: '#ffffff' }}>
+        {/* 3. CORE SERVICE CAPABILITIES */}
+        <Box id="capabilities" component="section" data-gsap-section sx={{ py: { xs: 6, sm: 8, md: 10 }, borderBottom: '6px solid #121212', backgroundColor: '#ffffff' }}>
           <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 3, md: 4 } }}>
             <Box sx={{ mb: { xs: 4, md: 6 } }} data-gsap-title>
               <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#1040C0', letterSpacing: '0.1em' }}>
-                02 / FOUR WAYS TO START
+                02 / CORE CAPABILITIES
               </Typography>
               <Typography variant="h2" sx={{ fontSize: { xs: '1.65rem', sm: '2.2rem', md: '3rem' }, mt: 1 }}>
-                FIXED-SCOPE SPRINT OFFERS
+                END-TO-END SOFTWARE SOLUTIONS
               </Typography>
               <Typography variant="body1" sx={{ color: '#555555', fontSize: { xs: '1rem', md: '1.15rem' }, mt: 1 }}>
-                Choose a structured sprint to get working software quickly with predictable delivery.
+                From product architecture to deployment and scale, we handle the complete technical lifecycle.
               </Typography>
             </Box>
 
             <Grid container spacing={{ xs: 2.5, sm: 3, md: 3.5 }} sx={{ mb: 4 }}>
               {[
                 {
-                  offer: 'Speed Sprint',
-                  oneLine: 'Faster Next.js pages with a measured before and after.',
-                  timeline: '5 business days',
+                  offer: 'Custom Web Applications',
+                  oneLine: 'Enterprise web portals, internal tools, and high-speed web platforms.',
+                  category: 'WEB & CLOUD',
                   icon: <SpeedIcon sx={{ fontSize: 28 }} />,
                   color: '#D02020',
                 },
                 {
-                  offer: 'MVP Launchpad',
-                  oneLine: 'Production-ready SaaS MVP with auth, billing & admin.',
-                  timeline: '4 weeks',
+                  offer: 'SaaS Platforms & MVPs',
+                  oneLine: 'Production-ready software products with authentication, billing, and admin panels.',
+                  category: 'PRODUCT ENGINEERING',
                   icon: <RocketLaunchIcon sx={{ fontSize: 28 }} />,
                   color: '#1040C0',
                 },
                 {
-                  offer: 'AI Automation Pilot',
-                  oneLine: 'One targeted AI use case, live in your workflow and measured.',
-                  timeline: '3–6 weeks',
+                  offer: 'AI & Process Automation',
+                  oneLine: 'Intelligent assistants, workflow automation, and custom model integrations.',
+                  category: 'INTELLIGENT SYSTEMS',
                   icon: <SmartToyIcon sx={{ fontSize: 28 }} />,
                   color: '#F0C020',
                 },
                 {
-                  offer: 'Mobile App',
-                  oneLine: 'iOS and Android from one high-performance React Native codebase.',
-                  timeline: '5–8 weeks',
+                  offer: 'Mobile App Engineering',
+                  oneLine: 'Unified iOS and Android applications with native-grade performance and UI.',
+                  category: 'CROSS-PLATFORM',
                   icon: <PhoneIphoneIcon sx={{ fontSize: 28 }} />,
                   color: '#121212',
                 },
@@ -496,7 +482,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                         <Box sx={{ color: s.color }}>{s.icon}</Box>
                         <Chip
-                          label={s.timeline}
+                          label={s.category}
                           size="small"
                           sx={{
                             backgroundColor: '#F0C020',
@@ -504,7 +490,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                             fontWeight: 900,
                             borderRadius: 0,
                             border: '1.5px solid #121212',
-                            fontSize: '0.72rem',
+                            fontSize: '0.68rem',
                           }}
                         />
                       </Box>
@@ -530,7 +516,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                           },
                         }}
                       >
-                        SCOPE THIS SPRINT
+                        DISCUSS THIS SOLUTION
                       </Button>
                     </CardContent>
                   </Card>
@@ -552,18 +538,18 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
               }}
             >
               <Typography variant="body1" sx={{ fontWeight: 700, color: '#222222', fontSize: { xs: '0.9rem', md: '1rem' } }}>
-                Need something else? We also build websites, native Android apps, UI/UX, SEO, and branding.
+                Looking for UI/UX product design, SEO optimization, or cloud migration?
               </Typography>
               <Link href="/services" style={{ textDecoration: 'none' }}>
                 <Button variant="outlined" sx={{ fontWeight: 900, border: '2px solid #121212', color: '#121212', whiteSpace: 'nowrap', width: { xs: '100%', sm: 'auto' } }}>
-                  SEE ALL SERVICES →
+                  EXPLORE ALL PRACTICES →
                 </Button>
               </Link>
             </Paper>
           </Container>
         </Box>
 
-        {/* 4. WHAT YOU GET WITH EVERY PROJECT */}
+        {/* 4. THE CODE MINERALS STANDARD */}
         <Box component="section" data-gsap-section sx={{ py: { xs: 6, sm: 8, md: 10 }, borderBottom: '6px solid #121212', backgroundColor: '#121212', color: '#ffffff' }}>
           <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 3, md: 4 } }}>
             <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#F0C020', letterSpacing: '0.1em', mb: 1 }}>
@@ -575,12 +561,12 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
 
             <Grid container spacing={{ xs: 2, sm: 3 }}>
               {[
-                'A written proposal with scope, timeline, fixed price and milestones before we start.',
-                'A live staging link and a short walkthrough demo every week.',
-                '100% ownership of code, designs, and database schemas after final payment.',
-                'A complimentary 30-day warranty on bugs in our code.',
-                'A mutual Non-Disclosure Agreement (NDA) on request.',
-                'Direct contact with the engineer building your project, via dedicated Slack or email updates.',
+                'Transparent project roadmaps and clear milestones before development begins.',
+                'Regular live staging demonstrations so you have full visibility into progress.',
+                'Complete intellectual property, design assets, and source code ownership.',
+                'Dedicated post-launch warranty and technical maintenance support.',
+                'Comprehensive Non-Disclosure Agreement (NDA) ensuring total confidentiality.',
+                'Direct communication with senior engineers building your platform.',
               ].map((item, idx) => (
                 <Grid size={{ xs: 12, sm: 6, md: 4 }} key={idx}>
                   <Box sx={{ p: { xs: 2.5, sm: 3 }, border: '3px solid #333333', backgroundColor: '#1E1E1E', height: '100%', display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
@@ -609,11 +595,11 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
 
             <Grid container spacing={{ xs: 2, sm: 3 }}>
               {[
-                { step: '01', title: 'DISCOVER', desc: 'Requirements analysis, database schema modeling, and a written fixed-price proposal.', bg: '#D02020', color: '#ffffff' },
-                { step: '02', title: 'DESIGN', desc: 'Clickable interactive Figma prototype, user flows, and design system tokens.', bg: '#1040C0', color: '#ffffff' },
-                { step: '03', title: 'BUILD', desc: 'Next.js 16 or React Native engineering with weekly live staging demonstrations.', bg: '#F0C020', color: '#121212' },
-                { step: '04', title: 'LAUNCH', desc: 'Production deployment, performance verification, and complete GitHub repository handover.', bg: '#121212', color: '#ffffff' },
-                { step: '05', title: 'SUPPORT', desc: '30-Day complimentary bug-fix warranty and optional ongoing SLA maintenance.', bg: '#00E676', color: '#121212' },
+                { step: '01', title: 'DISCOVER', desc: 'In-depth requirements analysis, technical feasibility, and architectural roadmap.', bg: '#D02020', color: '#ffffff' },
+                { step: '02', title: 'DESIGN', desc: 'Interactive prototypes, UX flows, and reusable design system components.', bg: '#1040C0', color: '#ffffff' },
+                { step: '03', title: 'BUILD', desc: 'Production-ready engineering with modern frameworks and regular milestone demos.', bg: '#F0C020', color: '#121212' },
+                { step: '04', title: 'LAUNCH', desc: 'Rigorous QA, security verification, and seamless cloud deployment.', bg: '#121212', color: '#ffffff' },
+                { step: '05', title: 'SUPPORT', desc: 'Post-launch warranty, ongoing optimization, and technical guidance.', bg: '#00E676', color: '#121212' },
               ].map((s) => (
                 <Grid size={{ xs: 12, sm: 6, md: 2.4 }} key={s.step} data-gsap-card>
                   <Box
@@ -803,13 +789,13 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
             <Grid container spacing={{ xs: 4, md: 6 }} sx={{ alignItems: 'flex-start' }}>
               <Grid size={{ xs: 12, md: 5 }} data-gsap-card>
                 <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#121212', letterSpacing: '0.1em' }}>
-                  LET&apos;S TALK ABOUT YOUR PROJECT
+                  START A CONVERSATION
                 </Typography>
                 <Typography variant="h2" sx={{ fontSize: { xs: '1.75rem', sm: '2.4rem', md: '3.2rem' }, mt: 1, mb: 2.5 }}>
-                  NOT SURE WHERE TO START?
+                  HAVE A PROJECT IN MIND?
                 </Typography>
                 <Typography variant="body1" sx={{ color: '#121212', fontSize: { xs: '1rem', md: '1.15rem' }, mb: 3.5, fontWeight: 600, lineHeight: 1.6 }}>
-                  Send us your website URL or product idea. We reply within 1 business day with clear, actionable next steps.
+                  Tell us about your digital product, web application, or mobile app idea. Our software engineering team will review your requirements and respond within one business day.
                 </Typography>
 
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 3.5 }}>
