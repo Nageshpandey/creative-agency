@@ -102,17 +102,13 @@ export default function IntegrationHubGraphic() {
       {/* CSS Animations */}
       <style>{`
         @keyframes pulseRingBauhaus {
-          0% { transform: translate(-50%, -50%) scale(0.96); opacity: 0.7; }
-          50% { transform: translate(-50%, -50%) scale(1.04); opacity: 1; }
-          100% { transform: translate(-50%, -50%) scale(0.96); opacity: 0.7; }
-        }
-        @keyframes dashFlowBauhaus {
-          0% { stroke-dashoffset: 40; }
-          100% { stroke-dashoffset: 0; }
+          0% { transform: translate3d(-50%, -50%, 0) scale(0.97); opacity: 0.75; }
+          50% { transform: translate3d(-50%, -50%, 0) scale(1.03); opacity: 1; }
+          100% { transform: translate3d(-50%, -50%, 0) scale(0.97); opacity: 0.75; }
         }
         @keyframes rotateRingBauhaus {
-          0% { transform: translate(-50%, -50%) rotate(0deg); }
-          100% { transform: translate(-50%, -50%) rotate(360deg); }
+          0% { transform: translate3d(-50%, -50%, 0) rotate(0deg); }
+          100% { transform: translate3d(-50%, -50%, 0) rotate(360deg); }
         }
       `}</style>
 
@@ -137,8 +133,9 @@ export default function IntegrationHubGraphic() {
           height: { xs: 360, sm: 460, md: 490 },
           borderRadius: '50%',
           border: '2px dashed rgba(240, 192, 32, 0.35)', // Yellow dashed
-          transform: 'translate(-50%, -50%)',
+          transform: 'translate3d(-50%, -50%, 0)',
           animation: 'rotateRingBauhaus 40s linear infinite',
+          willChange: 'transform',
           pointerEvents: 'none',
         }}
       />
@@ -152,8 +149,9 @@ export default function IntegrationHubGraphic() {
           borderRadius: '50%',
           backgroundColor: 'rgba(16, 64, 192, 0.08)',
           border: '2px solid rgba(16, 64, 192, 0.4)', // Blue
-          transform: 'translate(-50%, -50%)',
+          transform: 'translate3d(-50%, -50%, 0)',
           animation: 'pulseRingBauhaus 6s ease-in-out infinite',
+          willChange: 'transform, opacity',
           pointerEvents: 'none',
         }}
       />
@@ -226,74 +224,37 @@ export default function IntegrationHubGraphic() {
         {/* Top Flow Lines: Originating 100% straight down from card bottom center */}
         {/* Node 1 (WEB APPS): Center x=110. Straight down L 110 115, then curve to Core (250, 250) */}
         <path d="M 110 75 L 110 115 C 110 180, 220 200, 250 250" stroke="url(#bauhausGradTop)" strokeWidth="3" fill="none" markerEnd="url(#arrowYellow)" />
-        <path d="M 110 75 L 110 115 C 110 180, 220 200, 250 250" stroke="#F0C020" strokeWidth="3" fill="none" strokeDasharray="8 12" style={{ animation: 'dashFlowBauhaus 1.8s linear infinite' }} />
-        <circle r="4" fill="#F0C020">
-          <animateMotion path="M 110 75 L 110 115 C 110 180, 220 200, 250 250" dur="2s" repeatCount="indefinite" />
-        </circle>
 
         {/* Node 2 (WEBSITES): Center x=190. Straight down L 190 150, then curve to Core (250, 250) */}
         <path d="M 190 120 L 190 150 C 190 200, 230 215, 250 250" stroke="url(#bauhausGradTop)" strokeWidth="3" fill="none" markerEnd="url(#arrowRed)" />
-        <path d="M 190 120 L 190 150 C 190 200, 230 215, 250 250" stroke="#ffffff" strokeWidth="3" fill="none" strokeDasharray="8 12" style={{ animation: 'dashFlowBauhaus 1.4s linear infinite' }} />
-        <circle r="4" fill="#ffffff">
-          <animateMotion path="M 190 120 L 190 150 C 190 200, 230 215, 250 250" dur="1.5s" repeatCount="indefinite" />
-        </circle>
 
         {/* Node 3 (MOBILE APPS): Center x=310. Straight down L 310 115, then curve to Core (250, 250) */}
         <path d="M 310 75 L 310 115 C 310 180, 280 200, 250 250" stroke="url(#bauhausGradTop)" strokeWidth="3" fill="none" markerEnd="url(#arrowYellow)" />
-        <path d="M 310 75 L 310 115 C 310 180, 280 200, 250 250" stroke="#F0C020" strokeWidth="3" fill="none" strokeDasharray="8 12" style={{ animation: 'dashFlowBauhaus 2s linear infinite' }} />
-        <circle r="4" fill="#F0C020">
-          <animateMotion path="M 310 75 L 310 115 C 310 180, 280 200, 250 250" dur="2.2s" repeatCount="indefinite" />
-        </circle>
 
         {/* Node 4 (GRAPHIC DESIGN): Center x=390. Straight down L 390 150, then curve to Core (250, 250) */}
         <path d="M 390 120 L 390 150 C 390 200, 270 215, 250 250" stroke="url(#bauhausGradTop)" strokeWidth="3" fill="none" markerEnd="url(#arrowRed)" />
-        <path d="M 390 120 L 390 150 C 390 200, 270 215, 250 250" stroke="#ffffff" strokeWidth="3" fill="none" strokeDasharray="8 12" style={{ animation: 'dashFlowBauhaus 1.6s linear infinite' }} />
-        <circle r="4" fill="#ffffff">
-          <animateMotion path="M 390 120 L 390 150 C 390 200, 270 215, 250 250" dur="1.7s" repeatCount="indefinite" />
-        </circle>
 
         {/* EXACTLY 7 Bottom Flow Lines — terminating 100% straight down into top-center of each Column Card (y=410) */}
         {/* Col 1 (x=118, y=410) */}
         <path d="M 250 250 C 210 330, 118 350, 118 410" stroke="url(#bauhausGradBottom)" strokeWidth="2.5" fill="none" markerEnd="url(#arrowBlue)" />
-        <circle r="3.5" fill="#1040C0">
-          <animateMotion path="M 250 250 C 210 330, 118 350, 118 410" dur="2.4s" repeatCount="indefinite" />
-        </circle>
 
         {/* Col 2 (x=162, y=410) */}
         <path d="M 250 250 C 220 330, 162 350, 162 410" stroke="url(#bauhausGradBottom)" strokeWidth="2.5" fill="none" markerEnd="url(#arrowRed)" />
-        <circle r="3.5" fill="#D02020">
-          <animateMotion path="M 250 250 C 220 330, 162 350, 162 410" dur="2.1s" repeatCount="indefinite" />
-        </circle>
 
         {/* Col 3 (x=206, y=410) */}
         <path d="M 250 250 C 235 330, 206 350, 206 410" stroke="url(#bauhausGradBottom)" strokeWidth="2.5" fill="none" markerEnd="url(#arrowYellow)" />
-        <circle r="3.5" fill="#F0C020">
-          <animateMotion path="M 250 250 C 235 330, 206 350, 206 410" dur="1.9s" repeatCount="indefinite" />
-        </circle>
 
         {/* Col 4 (x=250, y=410) */}
         <path d="M 250 250 L 250 410" stroke="#F0C020" strokeWidth="3" fill="none" markerEnd="url(#arrowRed)" />
-        <circle r="3.5" fill="#D02020">
-          <animateMotion path="M 250 250 L 250 410" dur="1.6s" repeatCount="indefinite" />
-        </circle>
 
         {/* Col 5 (x=294, y=410) */}
         <path d="M 250 250 C 265 330, 294 350, 294 410" stroke="url(#bauhausGradBottom)" strokeWidth="2.5" fill="none" markerEnd="url(#arrowYellow)" />
-        <circle r="3.5" fill="#F0C020">
-          <animateMotion path="M 250 250 C 265 330, 294 350, 294 410" dur="2.1s" repeatCount="indefinite" />
-        </circle>
 
         {/* Col 6 (x=338, y=410) */}
         <path d="M 250 250 C 280 330, 338 350, 338 410" stroke="url(#bauhausGradBottom)" strokeWidth="2.5" fill="none" markerEnd="url(#arrowRed)" />
-        <circle r="3.5" fill="#D02020">
-          <animateMotion path="M 250 250 C 280 330, 338 350, 338 410" dur="2.3s" repeatCount="indefinite" />
-        </circle>
 
         {/* Col 7 (x=382, y=410) */}
         <path d="M 250 250 C 290 330, 382 350, 382 410" stroke="url(#bauhausGradBottom)" strokeWidth="2.5" fill="none" markerEnd="url(#arrowBlue)" />
-        <circle r="3.5" fill="#1040C0">
-          <animateMotion path="M 250 250 C 290 330, 382 350, 382 410" dur="2.5s" repeatCount="indefinite" />
-        </circle>
       </svg>
 
       {/* Top Floating Node Cards (Brutalist White Cards aligned with exact center of SVG lines) */}

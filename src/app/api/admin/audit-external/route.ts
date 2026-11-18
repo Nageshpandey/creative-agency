@@ -291,7 +291,7 @@ export async function POST(req: Request) {
       '/services',
       '/solutions',
       '/blog',
-      '/pricing',
+      '/process',
       '/privacy',
       '/portfolio',
       '/faq',

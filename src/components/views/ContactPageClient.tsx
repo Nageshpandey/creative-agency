@@ -33,21 +33,6 @@ const projectTypeOptions = [
   '🔍 Technical SEO & GEO Search Visibility',
 ];
 
-const timelineOptions = [
-  'Immediate (< 1 Week Kickoff)',
-  '4 Weeks (SaaS MVP Launchpad)',
-  '5–8 Weeks (Full Mobile / Web Platform)',
-  'Exploring / Planning Stage',
-];
-
-const budgetOptions = [
-  'Under $2,000 (Speed Sprint / Code Audit)',
-  '$2,000 – $5,000 (MVP / Key Feature Sprint)',
-  '$5,000 – $10,000 (Complete Platform Launch)',
-  '$10,000+ (Enterprise Architecture)',
-  'Not sure (Let’s scope together)',
-];
-
 export default function ContactPage() {
   const router = useRouter();
   const { heroRef } = useBauhausAnimation();
@@ -59,8 +44,6 @@ export default function ContactPage() {
     phone: '',
     websiteUrl: '',
     projectType: [projectTypeOptions[0]],
-    timeline: timelineOptions[1],
-    budget: budgetOptions[1],
     message: '',
   };
 
@@ -156,29 +139,19 @@ export default function ContactPage() {
                 </Box>
 
                 <Box
-                  component={Link}
-                  href="/pricing/planner"
                   sx={{
                     p: 2.5,
                     border: '4px solid #121212',
                     backgroundColor: '#121212',
                     color: '#ffffff',
                     boxShadow: '4px 4px 0px #D02020',
-                    textDecoration: 'none',
-                    display: 'block',
-                    transition: 'all 0.2s ease',
-                    '&:hover': {
-                      backgroundColor: '#222222',
-                      transform: 'translate(-2px, -2px)',
-                      boxShadow: '6px 6px 0px #D02020',
-                    },
                   }}
                 >
                   <Typography variant="subtitle2" sx={{ color: '#F0C020', fontWeight: 900, display: 'flex', alignItems: 'center', gap: 1 }}>
-                    ⚡ PROJECT SCOPE &amp; TIMELINE PLANNER
+                    ⚡ DIRECT TECHNICAL SCOPING
                   </Typography>
                   <Typography variant="body2" sx={{ color: '#E0E0E0', fontWeight: 600, mt: 0.5 }}>
-                    Want to configure modules and estimate sprint delivery? Open interactive planner →
+                    Our lead software architect reviews your project requirements directly and provides a clear technical roadmap within 1 business day.
                   </Typography>
                 </Box>
               </Box>
@@ -212,39 +185,6 @@ export default function ContactPage() {
                   </Grid>
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <TextField fullWidth label="Current Website URL (optional, for speed audit)" name="websiteUrl" placeholder="https://yourbrand.com" value={formData.websiteUrl} onChange={handleFormChange} />
-                  </Grid>
-
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Target Launch Timeline"
-                      name="timeline"
-                      value={formData.timeline}
-                      onChange={handleFormChange}
-                    >
-                      {timelineOptions.map((opt) => (
-                        <MenuItem key={opt} value={opt}>
-                          {opt}
-                        </MenuItem>
-                      ))}
-                    </TextField>
-                  </Grid>
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Approximate Budget"
-                      name="budget"
-                      value={formData.budget}
-                      onChange={handleFormChange}
-                    >
-                      {budgetOptions.map((opt) => (
-                        <MenuItem key={opt} value={opt}>
-                          {opt}
-                        </MenuItem>
-                      ))}
-                    </TextField>
                   </Grid>
 
                   <Grid size={{ xs: 12 }}>

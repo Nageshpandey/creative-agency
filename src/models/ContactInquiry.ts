@@ -23,7 +23,7 @@ const ContactInquirySchema = new Schema<IContactInquiry>(
     phone: { type: String, trim: true },
     websiteUrl: { type: String, trim: true },
     projectType: { type: String, required: true },
-    budget: { type: String, required: true },
+    budget: { type: String, default: 'To be discussed' },
     timeline: { type: String, trim: true },
     message: { type: String, required: true },
     ip: { type: String, trim: true },

@@ -138,17 +138,19 @@ export default function VisitorTracker() {
     currentSessionId.current = newSessionId;
     sessionStartTime.current = Date.now();
 
-    // 1. Initial Page View tracking with rich client environment hints
-    const clientHint = getClientEnvironment();
-    sendTrackingData({
-      action: 'visit',
-      sessionId: newSessionId,
-      path: pathname,
-      referrer: typeof document !== 'undefined' ? document.referrer : '',
-      duration: 0,
-      clientUa: typeof navigator !== 'undefined' ? navigator.userAgent : '',
-      clientHint,
-    });
+    // 1. Initial Page View tracking with rich client environment hints (deferred to idle time so it never blocks FCP/LCP/TBT)
+    const initTimer = setTimeout(() => {
+      const clientHint = getClientEnvironment();
+      sendTrackingData({
+        action: 'visit',
+        sessionId: newSessionId,
+        path: pathname,
+        referrer: typeof document !== 'undefined' ? document.referrer : '',
+        duration: 0,
+        clientUa: typeof navigator !== 'undefined' ? navigator.userAgent : '',
+        clientHint,
+      });
+    }, 1500);
 
 
 
@@ -175,6 +177,7 @@ export default function VisitorTracker() {
     window.addEventListener('pagehide', handleBeforeUnload);
 
     return () => {
+      clearTimeout(initTimer);
       clearInterval(intervalId);
       window.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('beforeunload', handleBeforeUnload);

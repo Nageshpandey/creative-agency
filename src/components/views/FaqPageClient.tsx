@@ -87,7 +87,7 @@ export default function FaqPageClient() {
               FREQUENTLY ASKED QUESTIONS
             </Typography>
             <Typography variant="subtitle1" sx={{ color: '#F0F0F0', fontWeight: 600, maxWidth: 800 }}>
-              Got questions about our full-stack web applications, custom AI automation, Android app engineering, pricing models, or code ownership? Find authoritative answers below.
+              Got questions about our full-stack web applications, custom AI automation, Android app engineering, technical sprints, or code ownership? Find authoritative answers below.
             </Typography>
 
             {/* Search Input Box */}
@@ -95,7 +95,7 @@ export default function FaqPageClient() {
               <TextField
                 fullWidth
                 variant="outlined"
-                placeholder="Search questions (e.g., Next.js, AI Agents, Pricing, SLA, Code Ownership)..."
+                placeholder="Search questions (e.g., Next.js, AI Agents, Sprints, SLA, Code Ownership)..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 slotProps={{

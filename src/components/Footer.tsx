@@ -213,7 +213,6 @@ export default function Footer() {
                 { label: '5-Step Process', href: '/process' },
                 { label: 'Scoped Sprints', href: '/#sprints' },
                 { label: 'Selected Work', href: '/work' },
-                { label: 'How Pricing Works', href: '/pricing' },
                 { label: 'Engineering Blog', href: '/blogs' },
                 { label: 'FAQ & Help', href: '/faq' },
                 { label: 'Get a Free Audit', href: '/contact' },

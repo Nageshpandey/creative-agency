@@ -27,13 +27,18 @@ import SpeedIcon from '@mui/icons-material/Speed';
 import RocketLaunchIcon from '@mui/icons-material/RocketLaunch';
 import SmartToyIcon from '@mui/icons-material/SmartToy';
 import PhoneIphoneIcon from '@mui/icons-material/PhoneIphone';
+import dynamic from 'next/dynamic';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import BauhausAccordion from '@/components/BauhausAccordion';
-import IntegrationHubGraphic from '@/components/IntegrationHubGraphic';
 import { servicesData } from '@/data/servicesData';
 import { workData } from '@/data/workData';
 import { useBauhausAnimation } from '@/hooks/useBauhausAnimation';
+
+const IntegrationHubGraphic = dynamic(() => import('@/components/IntegrationHubGraphic'), {
+  ssr: false,
+  loading: () => <Box sx={{ minHeight: { xs: 0, md: 460 } }} />,
+});
 
 const projectTypeOptions = [
   '⚡ Next.js Speed Sprint (5 business days)',
@@ -43,14 +48,6 @@ const projectTypeOptions = [
   '🌐 Custom Web Development & API Architecture',
   '🎨 UI/UX & High-Converting Product Design',
   '🔍 Technical SEO & GEO Search Visibility',
-];
-
-const budgetOptions = [
-  'Under $2,000 (₹1.5 Lakhs)',
-  '$2,000 – $5,000 (₹1.5L – ₹4 Lakhs)',
-  '$5,000 – $10,000 (₹4L – ₹8 Lakhs)',
-  '$10,000+ (₹8 Lakhs+)',
-  'Not sure (Let’s discuss in scoping call)',
 ];
 
 export interface HomePageBlogItem {
@@ -77,9 +74,9 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
+    phone: '',
     websiteUrl: '',
     projectType: [projectTypeOptions[0]] as string[],
-    budget: budgetOptions[1],
     message: '',
   });
 
@@ -116,9 +113,9 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
         setFormData({
           name: '',
           email: '',
+          phone: '',
           websiteUrl: '',
           projectType: [projectTypeOptions[0]],
-          budget: budgetOptions[1],
           message: '',
         });
         router.push('/thank-you');
@@ -227,7 +224,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                   </Button>
                   <Button
                     component={Link}
-                    href="/pricing"
+                    href="/work"
                     variant="outlined"
                     size="large"
                     sx={{
@@ -239,7 +236,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                       textAlign: 'center',
                     }}
                   >
-                    SEE HOW PRICING WORKS
+                    VIEW SELECTED WORK
                   </Button>
                 </Box>
 
@@ -730,45 +727,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
           </Container>
         </Box>
 
-        {/* 7. HOW PRICING WORKS (SHORT CALLOUT) */}
-        <Box component="section" sx={{ py: { xs: 4, sm: 5, md: 6 }, backgroundColor: '#FFF9E6', borderBottom: '6px solid #121212' }}>
-          <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 3, md: 4 } }}>
-            <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, justifyContent: 'space-between', alignItems: { md: 'center' }, gap: 3 }}>
-              <Box>
-                <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.08em', mb: 0.5 }}>
-                  PRICING PHILOSOPHY
-                </Typography>
-                <Typography variant="h3" sx={{ fontSize: { xs: '1.4rem', sm: '1.8rem', md: '2.2rem' }, fontWeight: 900 }}>
-                  Every project is scoped individually with fixed-price proposals.
-                </Typography>
-                <Typography variant="body2" sx={{ color: '#444444', mt: 0.5, fontWeight: 500, fontSize: { xs: '0.88rem', md: '0.95rem' } }}>
-                  After a free 20-minute call you receive a locked Statement of Work. No surprise bills.
-                </Typography>
-              </Box>
-              <Link href="/pricing" style={{ textDecoration: 'none', flexShrink: 0 }}>
-                <Button
-                  variant="contained"
-                  size="large"
-                  endIcon={<ArrowForwardIcon />}
-                  sx={{
-                    backgroundColor: '#1040C0',
-                    color: '#ffffff',
-                    fontWeight: 900,
-                    px: 3.5,
-                    py: 1.4,
-                    border: '3px solid #121212',
-                    boxShadow: '4px 4px 0px #121212',
-                    width: { xs: '100%', sm: 'auto' },
-                  }}
-                >
-                  READ HOW PRICING WORKS
-                </Button>
-              </Link>
-            </Box>
-          </Container>
-        </Box>
-
-        {/* 8. FAQ */}
+        {/* 7. FAQ */}
         <Box component="section" data-gsap-section sx={{ py: { xs: 6, sm: 8, md: 10 }, borderBottom: '6px solid #121212', backgroundColor: '#ffffff' }}>
           <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 3, md: 4 } }}>
             <Box sx={{ mb: { xs: 4, md: 6 }, textAlign: 'center' }} data-gsap-title>
@@ -921,28 +880,21 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <TextField
                         fullWidth
-                        label="Current Website URL (if any)"
-                        name="websiteUrl"
-                        placeholder="https://example.com"
-                        value={formData.websiteUrl}
+                        label="Phone Number (Optional)"
+                        name="phone"
+                        value={formData.phone}
                         onChange={handleFormChange}
                       />
                     </Grid>
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <TextField
-                        select
                         fullWidth
-                        label="Approximate Budget"
-                        name="budget"
-                        value={formData.budget}
+                        label="Current Website URL (optional, for speed audit)"
+                        name="websiteUrl"
+                        placeholder="https://example.com"
+                        value={formData.websiteUrl}
                         onChange={handleFormChange}
-                      >
-                        {budgetOptions.map((opt) => (
-                          <MenuItem key={opt} value={opt}>
-                            {opt}
-                          </MenuItem>
-                        ))}
-                      </TextField>
+                      />
                     </Grid>
 
                     <Grid size={{ xs: 12 }}>

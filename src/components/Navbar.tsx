@@ -24,7 +24,6 @@ const navItems = [
   { label: 'SERVICES', href: '/services' },
   { label: 'SPRINTS', href: '/#sprints' },
   { label: 'WORK', href: '/work' },
-  { label: 'PRICING', href: '/pricing' },
   { label: 'PROCESS', href: '/process' },
   { label: 'ABOUT', href: '/about' },
   { label: 'FAQ', href: '/faq' },

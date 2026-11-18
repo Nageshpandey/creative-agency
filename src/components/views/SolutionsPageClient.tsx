@@ -8,7 +8,6 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { solutionsData } from '@/data/solutionsData';
 import { useBauhausAnimation } from '@/hooks/useBauhausAnimation';
-import ProjectCostEstimator from '@/components/ProjectCostEstimator';
 
 export default function SolutionsPage() {
   const { heroRef } = useBauhausAnimation();
@@ -61,11 +60,6 @@ export default function SolutionsPage() {
               </Grid>
             ))}
           </Grid>
-
-          {/* Interactive Project Cost & Timeline Estimator */}
-          <Box id="estimator" sx={{ mt: { xs: 8, md: 12 }, mb: { xs: 8, md: 12 } }}>
-            <ProjectCostEstimator />
-          </Box>
 
           {/* Architectural Comparison & Capabilities Banner */}
           <Box sx={{ mt: 10, p: { xs: 4, md: 6 }, backgroundColor: '#121212', color: '#ffffff', border: '5px solid #121212', boxShadow: '8px 8px 0px #F0C020' }}>
