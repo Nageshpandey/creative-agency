@@ -3,16 +3,16 @@ import type { Metadata } from 'next';
 import PricingPageClient from '@/components/views/PricingPageClient';
 
 export const metadata: Metadata = {
-  title: 'Sprint Pricing & 3-Week MVP Packages • Code Minerals',
+  title: 'How Our Pricing Works • Code Minerals',
   description:
-    'Transparent fixed-price sprint pricing for Next.js 95+ PageSpeed optimization, 3-week SaaS MVP launchpad, AI automation pilots, and cross-platform mobile apps.',
+    'Transparent fixed-price proposals, milestone payments, and zero guesswork. Learn how Code Minerals scopes web development, SaaS MVPs, and AI automations.',
   alternates: {
     canonical: 'https://www.codeminerals.com/pricing',
   },
   openGraph: {
-    title: 'Sprint Pricing & 3-Week MVP Packages • Code Minerals',
+    title: 'How Our Pricing Works • Code Minerals',
     description:
-      'Fixed-price engineering sprints with written guarantees. 48-Hour Speed Sprints, 3-Week SaaS MVPs, and Custom AI Automations.',
+      'Fixed-price proposals and milestone payments. Discover how Code Minerals delivers high-performance software with zero runaway hourly billing.',
     url: 'https://www.codeminerals.com/pricing',
     siteName: 'Code Minerals',
     type: 'website',

@@ -21,16 +21,13 @@ import CloseIcon from '@mui/icons-material/Close';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 
 const navItems = [
-  { label: 'HOME', href: '/' },
   { label: 'SERVICES', href: '/services' },
+  { label: 'SPRINTS', href: '/#sprints' },
+  { label: 'WORK', href: '/work' },
   { label: 'PRICING', href: '/pricing' },
   { label: 'PROCESS', href: '/process' },
-  { label: 'SOLUTIONS', href: '/solutions' },
-  { label: 'WORK', href: '/work' },
   { label: 'ABOUT', href: '/about' },
-  { label: 'BLOG', href: '/blogs' },
   { label: 'FAQ', href: '/faq' },
-  { label: 'CONTACT', href: '/contact' },
 ];
 
 export default function Navbar() {
@@ -113,12 +110,13 @@ export default function Navbar() {
                 endIcon={<ArrowForwardIcon />}
                 sx={{
                   display: { xs: 'none', sm: 'inline-flex' },
-                  px: 3,
+                  px: 2.5,
                   py: 1.2,
                   fontSize: '0.85rem',
+                  fontWeight: 900,
                 }}
               >
-                START A PROJECT
+                GET A FREE AUDIT
               </Button>
             </Link>
 

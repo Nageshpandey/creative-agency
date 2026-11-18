@@ -3,16 +3,16 @@ import type { Metadata } from 'next';
 import ProcessPageClient from '@/components/views/ProcessPageClient';
 
 export const metadata: Metadata = {
-  title: 'Our 4-Step Agile Engineering Process • Code Minerals',
+  title: 'Our 5-Step Engineering Process • Code Minerals',
   description:
-    'Explore our 4-step agile engineering process: Discovery & Scope, Interactive Figma Prototype, 2-Week Sprint Engineering, and Day-21 Handover with 95+ PageSpeed audit.',
+    'Explore our 5-step engineering process: Discover, Design, Build, Launch, and Support. From technical architecture to production deployment with complete code ownership.',
   alternates: {
     canonical: 'https://www.codeminerals.com/process',
   },
   openGraph: {
-    title: 'Our 4-Step Agile Engineering Process • Code Minerals',
+    title: 'Our 5-Step Engineering Process • Code Minerals',
     description:
-      'From technical architecture to Day-21 production handover. Explore our 4-step engineering process with live staging demos and complete GitHub ownership.',
+      'Discover, Design, Build, Launch, and Support. Transparent software engineering with weekly live demos, fixed-price proposals, and 30-day bug warranty.',
     url: 'https://www.codeminerals.com/process',
     siteName: 'Code Minerals',
     type: 'website',

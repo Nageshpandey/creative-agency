@@ -16,6 +16,46 @@ const nextConfig: NextConfig = {
         destination: '/services',
         permanent: true,
       },
+      {
+        source: '/services/user-experience-design-ued',
+        destination: '/services/ui-ux-design',
+        permanent: true,
+      },
+      {
+        source: '/services/ai-automation-integrations',
+        destination: '/services/ai-automation',
+        permanent: true,
+      },
+      {
+        source: '/services/seo-search-engine-optimization',
+        destination: '/services/seo-geo',
+        permanent: true,
+      },
+      {
+        source: '/services/graphic-design',
+        destination: '/services/branding-design',
+        permanent: true,
+      },
+      {
+        source: '/services/logo-design',
+        destination: '/services/branding-design',
+        permanent: true,
+      },
+      {
+        source: '/guarantee-and-refund-policy',
+        destination: '/terms',
+        permanent: true,
+      },
+      {
+        source: '/pricing/estimator',
+        destination: '/pricing/planner',
+        permanent: true,
+      },
+      {
+        source: '/solutions',
+        destination: '/#sprints',
+        permanent: true,
+      },
     ];
   },
   async headers() {

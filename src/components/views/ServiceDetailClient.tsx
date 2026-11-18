@@ -103,11 +103,11 @@ export default function ServiceDetailClient() {
             {/* Quick Badges: Pricing & Timeline */}
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
               <Chip
-                label={service.pricingHint}
+                label="Written Fixed-Price Proposal"
                 sx={{ backgroundColor: '#F0C020', color: '#121212', fontWeight: 900, fontSize: '0.85rem', border: '2px solid #121212' }}
               />
               <Chip
-                label={`Timeline: ${service.typicalTimeline}`}
+                label={`Typical Timeline: ${service.typicalTimeline}`}
                 sx={{ backgroundColor: '#ffffff', color: '#121212', fontWeight: 900, fontSize: '0.85rem', border: '2px solid #121212' }}
               />
             </Box>
@@ -231,6 +231,10 @@ export default function ServiceDetailClient() {
                 </Typography>
                 <Typography variant="body1" sx={{ color: '#121212', fontWeight: 600, lineHeight: 1.6 }}>
                   Discuss your project scope directly with our lead software architects.
+                </Typography>
+
+                <Typography variant="body2" sx={{ color: '#555555', fontWeight: 600, fontSize: '0.85rem' }}>
+                  Every project starts with a free scoping call and a fixed-price written proposal.
                 </Typography>
 
                 <Link href="/contact" style={{ textDecoration: 'none' }}>

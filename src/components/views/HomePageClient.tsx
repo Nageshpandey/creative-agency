@@ -18,50 +18,41 @@ import {
   Alert,
   Checkbox,
   ListItemText,
+  Paper,
 } from '@mui/material';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import SendIcon from '@mui/icons-material/Send';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import SpeedIcon from '@mui/icons-material/Speed';
 import RocketLaunchIcon from '@mui/icons-material/RocketLaunch';
+import SmartToyIcon from '@mui/icons-material/SmartToy';
+import PhoneIphoneIcon from '@mui/icons-material/PhoneIphone';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import BauhausAccordion from '@/components/BauhausAccordion';
 import IntegrationHubGraphic from '@/components/IntegrationHubGraphic';
-import StructuredData from '@/components/StructuredData';
 import WhatsAppWidget from '@/components/WhatsAppWidget';
-import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
-import StarIcon from '@mui/icons-material/Star';
 import { servicesData } from '@/data/servicesData';
 import { workData } from '@/data/workData';
-import { solutionsData } from '@/data/solutionsData';
 import { useBauhausAnimation } from '@/hooks/useBauhausAnimation';
 
 const projectTypeOptions = [
-  '⚡ Next.js Performance & 95+ PageSpeed Sprint (48 Hours)',
-  '🚀 SaaS MVP Launchpad (3 Weeks - Fixed Price)',
-  '🤖 Custom AI Agents & Workflow Automation',
-  '📱 Cross-Platform Mobile App (Capacitor / iOS / Android)',
-  '🔍 Technical SEO & AI Search Visibility (GEO)',
+  '⚡ Next.js Speed Sprint (5 business days)',
+  '🚀 SaaS MVP Launchpad (4 Weeks - Fixed Scope)',
+  '🤖 AI Automation Pilot (3–6 Weeks)',
+  '📱 Mobile App (React Native + Expo)',
+  '🌐 Custom Web Development & API Architecture',
   '🎨 UI/UX & High-Converting Product Design',
-  '💼 Custom Software Architecture Consultation',
-];
-
-const timelineOptions = [
-  'Immediate (< 1 Week Kickoff)',
-  '3 Weeks (Core SaaS MVP Sprint)',
-  '1–2 Months (Multi-Phase Build)',
-  'Exploring / Planning Stage',
+  '🔍 Technical SEO & GEO Search Visibility',
 ];
 
 const budgetOptions = [
-  '₹25,000 – ₹50,000 ($300 – $600) • Speed Sprint',
-  '₹50,000 – ₹1,50,000 ($600 – $1,800) • AI Pilot / Design',
-  '₹1,50,000 – ₹3,00,000 ($1,800 – $3,600) • Full SaaS MVP',
-  '₹3,00,000+ ($3,600+) • Enterprise Scale',
+  'Under $2,000 (₹1.5 Lakhs)',
+  '$2,000 – $5,000 (₹1.5L – ₹4 Lakhs)',
+  '$5,000 – $10,000 (₹4L – ₹8 Lakhs)',
+  '$10,000+ (₹8 Lakhs+)',
+  'Not sure (Let’s discuss in scoping call)',
 ];
-
-const workCategories = ['ALL', 'SAAS', 'WEB APPLICATION', 'MOBILE APP', 'AI SOLUTION', 'DASHBOARD'] as const;
 
 export interface HomePageBlogItem {
   id?: string;
@@ -82,17 +73,13 @@ export interface HomePageClientProps {
 export default function Home({ latestBlogs = [] }: HomePageClientProps) {
   const router = useRouter();
   const { heroRef } = useBauhausAnimation();
-  const [activeWorkTab, setActiveWorkTab] = useState<string>('ALL');
   const scrollToSection = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    company: '',
-    phone: '',
     websiteUrl: '',
     projectType: [projectTypeOptions[0]] as string[],
-    timeline: timelineOptions[1],
     budget: budgetOptions[1],
     message: '',
   });
@@ -130,11 +117,8 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
         setFormData({
           name: '',
           email: '',
-          company: '',
-          phone: '',
           websiteUrl: '',
           projectType: [projectTypeOptions[0]],
-          timeline: timelineOptions[1],
           budget: budgetOptions[1],
           message: '',
         });
@@ -154,11 +138,11 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
       <Navbar />
 
       <Box component="main" sx={{ flexGrow: 1 }}>
-        {/* HERO SECTION */}
+        {/* 1. HERO SECTION */}
         <Box
           component="section"
           sx={{
-            py: { xs: 4, sm: 5, md: 4.5, lg: 5.5 },
+            py: { xs: 5, md: 7 },
             position: 'relative',
             borderBottom: '6px solid #121212',
             backgroundColor: '#ffffff',
@@ -167,506 +151,273 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
         >
           <Container maxWidth="xl">
             <Grid container spacing={{ xs: 4, md: 4, lg: 5 }} sx={{ alignItems: 'center' }}>
-              <Grid size={{ xs: 12, md: 6.5 }}>
-                {/* TOP BADGES ROW (INLINE COMPACT) */}
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.5, mb: { xs: 1.8, md: 2 } }}>
+              <Grid size={{ xs: 12, md: 7 }}>
+                <Box sx={{ mb: 2 }}>
                   <Box
                     className="gsap-hero-badge"
                     sx={{
                       display: 'inline-block',
-                      backgroundColor: '#D02020',
+                      backgroundColor: '#1040C0',
                       color: '#ffffff',
                       border: '2.5px solid #121212',
                       boxShadow: '3px 3px 0px #121212',
                       px: 1.6,
                       py: 0.5,
+                      fontWeight: 900,
+                      fontSize: { xs: '0.72rem', md: '0.78rem' },
+                      letterSpacing: '0.06em',
                     }}
                   >
-                    <Typography variant="body2" sx={{ fontWeight: 900, letterSpacing: '0.08em', fontSize: { xs: '0.72rem', md: '0.75rem' } }}>
-                      ⚡ 95+ PAGESPEED & 3-WEEK SAAS LAUNCH GUARANTEE
-                    </Typography>
+                    SOFTWARE STUDIO • DELHI NCR &amp; GLOBAL
                   </Box>
-
-                  {latestBlogs && latestBlogs.length > 0 && (
-                    <Box
-                      component={Link}
-                      href={`/blogs/${latestBlogs[0].slug}`}
-                      sx={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 1,
-                        backgroundColor: '#FFF9E6',
-                        border: '2.5px solid #121212',
-                        boxShadow: '3px 3px 0px #121212',
-                        px: 1.4,
-                        py: 0.4,
-                        textDecoration: 'none',
-                        color: '#121212',
-                        transition: 'transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease',
-                        '&:hover': {
-                          transform: 'translate(-1px, -1px)',
-                          boxShadow: '4px 4px 0px #121212',
-                          borderColor: '#D02020',
-                        },
-                      }}
-                    >
-                      <Box
-                        sx={{
-                          backgroundColor: '#1040C0',
-                          color: '#ffffff',
-                          px: 0.8,
-                          py: 0.15,
-                          fontSize: '0.625rem',
-                          fontWeight: 900,
-                          letterSpacing: '0.05em',
-                        }}
-                      >
-                        LATEST CASE STUDY
-                      </Box>
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          fontWeight: 800,
-                          fontSize: '0.78rem',
-                          maxWidth: { xs: '180px', sm: '240px', lg: '280px' },
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}
-                      >
-                        {latestBlogs[0].title}
-                      </Typography>
-                      <ArrowForwardIcon sx={{ fontSize: 13, color: '#D02020' }} />
-                    </Box>
-                  )}
                 </Box>
 
                 <Typography
                   className="gsap-hero-title"
                   variant="h1"
                   sx={{
-                    fontSize: { xs: '2.1rem', sm: '2.6rem', md: '2.95rem', lg: '3.25rem' },
-                    lineHeight: { xs: '1.05 !important', md: '0.95 !important' },
+                    fontSize: { xs: '2.2rem', sm: '2.8rem', md: '3.3rem' },
+                    lineHeight: { xs: 1.1, md: 1.05 },
                     letterSpacing: '-0.03em',
-                    mb: { xs: 1.5, md: 2 },
+                    mb: 2.5,
                   }}
                 >
-                  STOP LOSING CLIENTS TO SLOW WEBSITES & DELAYED LAUNCHES.{' '}
-                  <Box component="span" sx={{ color: '#D02020', lineHeight: 'inherit !important', display: 'inline' }}>
-                    WE ENGINEER RAPID PERFORMANCE, SAAS MVPS & CUSTOM AI.
-                  </Box>
+                  Fast Next.js websites, SaaS MVPs and AI automation for growing businesses.
                 </Typography>
 
                 <Typography
                   className="gsap-hero-text"
                   variant="body1"
                   sx={{
-                    fontSize: { xs: '0.95rem', md: '1.05rem' },
+                    fontSize: { xs: '1.05rem', md: '1.2rem' },
                     color: '#333333',
-                    mb: { xs: 2.5, md: 2.8 },
+                    mb: 3.5,
                     maxWidth: '680px',
                     fontWeight: 500,
                     lineHeight: 1.6,
                   }}
                 >
-                  No bloated 6-month agency runarounds. We solve real bottlenecks: guaranteed 95+ PageSpeed sprints in 48 hours, fixed-price SaaS MVPs in 3 weeks, and intelligent AI chatbots that eliminate 80% of repetitive operational tasks.
+                  Fixed scope, fixed-price proposals, weekly demos. You own 100% of the code after final payment.
                 </Typography>
 
-                <Box className="gsap-hero-buttons" sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mb: { xs: 2.5, md: 2.8 } }}>
+                <Box className="gsap-hero-buttons" sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mb: 3.5 }}>
                   <Button
                     variant="contained"
                     color="primary"
-                    size="medium"
+                    size="large"
                     onClick={() => scrollToSection('contact')}
-                    sx={{ py: 1.2, px: 3, fontWeight: 900 }}
+                    sx={{ py: 1.4, px: 3.5, fontWeight: 900, fontSize: '0.95rem' }}
                     endIcon={<ArrowForwardIcon />}
                   >
-                    GET FREE ARCHITECTURE AUDIT
+                    GET A FREE AUDIT
                   </Button>
                   <Button
+                    component={Link}
+                    href="/pricing"
                     variant="outlined"
-                    size="medium"
-                    sx={{ py: 1.2, px: 2.8, fontWeight: 900 }}
-                    onClick={() => scrollToSection('solutions')}
+                    size="large"
+                    sx={{ py: 1.4, px: 3.2, fontWeight: 900, fontSize: '0.95rem' }}
                   >
-                    EXPLORE 4 CORE SPRINT PACKAGES
+                    SEE HOW PRICING WORKS
                   </Button>
                 </Box>
 
+                {/* TRUST STRIP */}
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.2 }}>
                   {[
-                    '⚡ 95+ PAGESPEED GUARANTEE',
-                    '🚀 3-WEEK SAAS MVP',
-                    '🤖 CUSTOM AI & RAG AGENTS',
-                    '📱 CROSS-PLATFORM MOBILE',
-                    '🔒 ZERO VENDOR LOCK-IN',
+                    'Written fixed-price proposals',
+                    '100% code ownership',
+                    '30-day bug warranty',
+                    'NDA on request',
                   ].map((label, idx) => (
                     <Box
                       key={label}
                       sx={{
-                        backgroundColor: idx === 0 ? '#F0C020' : idx === 1 ? '#D02020' : idx === 2 ? '#1040C0' : '#F0F0F0',
-                        color: idx === 1 || idx === 2 ? '#ffffff' : '#121212',
+                        backgroundColor: idx === 0 ? '#F0C020' : idx === 1 ? '#D02020' : idx === 2 ? '#1040C0' : '#121212',
+                        color: idx === 0 ? '#121212' : '#ffffff',
                         border: '2.5px solid #121212',
                         boxShadow: '2.5px 2.5px 0px #121212',
                         px: 1.4,
-                        py: 0.4,
+                        py: 0.45,
                         fontWeight: 900,
-                        fontSize: '0.7rem',
-                        letterSpacing: '0.04em',
+                        fontSize: '0.75rem',
+                        letterSpacing: '0.02em',
                       }}
                     >
-                      {label}
+                      ✓ {label}
                     </Box>
                   ))}
                 </Box>
               </Grid>
 
-              {/* Right Column: Interactive Radial Integration Architecture Hub */}
-              <Grid size={{ xs: 12, md: 5.5 }}>
+              {/* Right Column Graphic */}
+              <Grid size={{ xs: 12, md: 5 }}>
                 <IntegrationHubGraphic />
               </Grid>
             </Grid>
           </Container>
         </Box>
 
-        {/* TRUST SIGNALS & PROOF SECTION */}
-        <Box
-          component="section"
-          sx={{
-            py: { xs: 8, md: 10 },
-            backgroundColor: '#121212',
-            color: '#ffffff',
-            borderBottom: '6px solid #D02020',
-          }}
-        >
+        {/* 2. PROBLEMS WE FIX */}
+        <Box component="section" data-gsap-section sx={{ py: { xs: 8, md: 10 }, borderBottom: '6px solid #121212', backgroundColor: '#F0F0F0' }}>
           <Container maxWidth="xl">
-            <Typography
-              variant="subtitle2"
-              sx={{ fontWeight: 900, color: '#F0C020', letterSpacing: '0.12em', mb: 1, textAlign: 'center' }}
-            >
-              PROVEN ENGINEERING RESULTS & TRUST METRICS
-            </Typography>
-            <Typography
-              variant="h2"
-              sx={{
-                fontSize: { xs: '2rem', md: '3rem' },
-                textAlign: 'center',
-                mb: 6,
-                color: '#ffffff',
-              }}
-            >
-              WE MEASURE SUCCESS IN <span style={{ color: '#F0C020' }}>REAL METRICS.</span>
-            </Typography>
-
-            {/* Metric Cards Grid */}
-            <Grid container spacing={4} sx={{ mb: 8 }}>
-              {[
-                { metric: '40% Faster', label: 'Page Load & Core Web Vitals Optimization', tag: 'Lighthouse 98+' },
-                { metric: '3.4x MRR', label: 'Average Growth for Client SaaS Platforms', tag: 'Stripe Billing' },
-                { metric: '4 Weeks', label: 'Typical End-to-End MVP Sprint Delivery', tag: 'Rapid Launch' },
-                { metric: '99.2%', label: 'AI Document Parsing & Classification Accuracy', tag: 'LLM + RAG' },
-              ].map((item, i) => (
-                <Grid key={i} size={{ xs: 12, sm: 6, md: 3 }}>
-                  <Box
-                    sx={{
-                      p: 3.5,
-                      backgroundColor: i % 2 === 0 ? '#1E1E1E' : '#262626',
-                      border: '4px solid #ffffff',
-                      boxShadow: '6px 6px 0px #F0C020',
-                      height: '100%',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justify: 'space-between',
-                    }}
-                  >
-                    <Box>
-                      <Chip
-                        label={item.tag}
-                        size="small"
-                        sx={{
-                          backgroundColor: '#D02020',
-                          color: '#ffffff',
-                          fontWeight: 900,
-                          fontSize: '0.7rem',
-                          mb: 2,
-                          border: '2px solid #ffffff',
-                        }}
-                      />
-                      <Typography variant="h3" sx={{ fontWeight: 900, color: '#F0C020', mb: 1, fontSize: '2.4rem' }}>
-                        {item.metric}
-                      </Typography>
-                      <Typography variant="body2" sx={{ color: '#DDDDDD', fontWeight: 600, lineHeight: 1.5 }}>
-                        {item.label}
-                      </Typography>
-                    </Box>
-                  </Box>
-                </Grid>
-              ))}
-            </Grid>
-          </Container>
-        </Box>
-
-        {/* WHY TRADITIONAL AGENCIES FAIL YOU */}
-        <Box component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, borderBottom: '6px solid #121212' }}>
-          <Container maxWidth="xl">
-            <Box sx={{ mb: 4 }} data-gsap-title>
+            <Box sx={{ mb: 6 }} data-gsap-title>
               <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.1em' }}>
-                01 / THE PROBLEM WITH TRADITIONAL AGENCIES
+                01 / TARGETED SOLUTIONS
               </Typography>
-              <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, mt: 1 }}>
-                WHY MOST WEB & DEV PROJECTS FAIL TO GENERATE REVENUE.
-              </Typography>
-            </Box>
-            <Grid container spacing={4} sx={{ alignItems: 'stretch' }}>
-              <Grid size={{ xs: 12, md: 6 }} data-gsap-card>
-                <Box
-                  sx={{
-                    backgroundColor: '#ffffff',
-                    border: '5px solid #121212',
-                    boxShadow: '8px 8px 0px #121212',
-                    p: { xs: 3, md: 4 },
-                    height: '100%',
-                  }}
-                >
-                  <Typography variant="h4" component="h3" sx={{ mb: 2, color: '#D02020', display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <span>❌</span> TRADITIONAL AGENCIES
-                  </Typography>
-                  <Box component="ul" sx={{ p: 0, m: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    {[
-                      'Bloated 6-month dev cycles with endless delays and scope creep.',
-                      'Slow, heavy code that scores 30-50 on Google PageSpeed and loses mobile traffic.',
-                      'Surprise hourly billing with rising invoices and no deadline accountability.',
-                      'Non-technical account managers acting as slow middlemen between you and engineers.',
-                      'Spaghetti code and vendor lock-in that makes future upgrades impossible.',
-                    ].map((item) => (
-                      <Box component="li" key={item} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
-                        <Typography sx={{ color: '#D02020', fontWeight: 900, fontSize: '1.1rem', lineHeight: 1 }}>✕</Typography>
-                        <Typography variant="body1" sx={{ color: '#444444', fontWeight: 600 }}>{item}</Typography>
-                      </Box>
-                    ))}
-                  </Box>
-                </Box>
-              </Grid>
-              <Grid size={{ xs: 12, md: 6 }} data-gsap-card>
-                <Box
-                  sx={{
-                    backgroundColor: '#FFF9E6',
-                    border: '5px solid #121212',
-                    boxShadow: '8px 8px 0px #121212',
-                    p: { xs: 3, md: 4 },
-                    height: '100%',
-                  }}
-                >
-                  <Typography variant="h4" component="h3" sx={{ mb: 2, color: '#1040C0', display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <span>✅</span> THE CODE MINERALS SPRINT
-                  </Typography>
-                  <Box component="ul" sx={{ p: 0, m: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    {[
-                      'Guaranteed 95+ PageSpeed & sub-second Core Web Vitals delivered in 48 hours.',
-                      'Production-ready SaaS MVP shipped in 3 weeks flat with fixed pricing.',
-                      'Direct WhatsApp & Slack communication with lead software engineers.',
-                      'Custom AI agents & RAG pipelines that automate 80% of repetitive operational tasks.',
-                      '100% clean TypeScript, automated CI/CD, and complete source code ownership.',
-                    ].map((item) => (
-                      <Box component="li" key={item} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
-                        <Typography sx={{ color: '#1040C0', fontWeight: 900, fontSize: '1.1rem', lineHeight: 1 }}>✓</Typography>
-                        <Typography variant="body1" sx={{ color: '#121212', fontWeight: 700 }}>{item}</Typography>
-                      </Box>
-                    ))}
-                  </Box>
-                </Box>
-              </Grid>
-            </Grid>
-          </Container>
-        </Box>
-
-        {/* SERVICES SECTION - ALL 10 SERVICES SHOWCASE */}
-        <Box id="services" component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, borderBottom: '6px solid #121212', backgroundColor: '#ffffff' }}>
-          <Container maxWidth="xl">
-            <Box sx={{ mb: 6 }} data-gsap-title>
-              <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#1040C0', letterSpacing: '0.1em' }}>
-                02 / OUR 10 CORE SERVICES
-              </Typography>
-              <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, mt: 1, mb: 1 }}>
-                WHAT WE BUILD & DESIGN
-              </Typography>
-              <Typography variant="body1" sx={{ color: '#666666', fontSize: '1.15rem' }}>
-                End-to-end web, mobile, graphic design, logo design, UED, SEO, and software capabilities built around your business goals.
-              </Typography>
-            </Box>
-
-            <Grid container spacing={3}>
-              {servicesData.map((service) => (
-                <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }} key={service.id} data-gsap-card>
-                  <Card
-                    sx={{
-                      height: '100%',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      p: 0.5,
-                      position: 'relative',
-                    }}
-                  >
-                    <CardContent sx={{ flexGrow: 1, p: 2.5, display: 'flex', flexDirection: 'column' }}>
-                      <Typography variant="h4" component="span" sx={{ color: '#D02020', mb: 0.5 }}>
-                        {service.number}
-                      </Typography>
-                      <Typography variant="h5" component="h3" sx={{ mb: 1, fontSize: '1.1rem', lineHeight: 1.25, minHeight: '2.5rem' }}>
-                        {service.title}
-                      </Typography>
-                      <Typography variant="body2" sx={{ color: '#444444', mb: 2, flexGrow: 1, fontSize: '0.85rem' }}>
-                        {service.shortDescription}
-                      </Typography>
-
-                      <Link href={`/services/${service.slug}`} style={{ textDecoration: 'none', marginTop: 'auto' }}>
-                        <Button
-                          variant="outlined"
-                          size="small"
-                          fullWidth
-                          endIcon={<ArrowForwardIcon />}
-                          sx={{ px: 1, py: 0.8, fontSize: '0.75rem', fontWeight: 800, whiteSpace: 'nowrap' }}
-                        >
-                          {service.ctaText}
-                        </Button>
-                      </Link>
-                    </CardContent>
-                  </Card>
-                </Grid>
-              ))}
-            </Grid>
-          </Container>
-        </Box>
-
-        {/* TECHNOLOGY STACK */}
-        <Box component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, borderBottom: '6px solid #121212', backgroundColor: '#ffffff' }}>
-          <Container maxWidth="xl">
-            <Box sx={{ mb: 6 }} data-gsap-title>
-              <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#1040C0', letterSpacing: '0.1em' }}>
-                03 / TECHNOLOGY & DESIGN STACK
-              </Typography>
-              <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, mt: 1 }}>
-                BUILT WITH MODERN TECH & DESIGN TOOLS.
+              <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3rem' }, mt: 1 }}>
+                PROBLEMS WE SOLVE FOR FOUNDERS &amp; BUSINESSES
               </Typography>
             </Box>
 
             <Grid container spacing={4}>
               {[
-                { cat: 'Design & Graphics', items: ['Graphic Design', 'Figma', 'Adobe Illustrator', 'Photoshop'], color: '#D02020' },
-                { cat: 'Frontend', items: ['React.js', 'Next.js', 'JavaScript', 'Material UI'], color: '#1040C0' },
-                { cat: 'Backend', items: ['Node.js', 'Python', 'Django', 'REST APIs'], color: '#F0C020' },
-                { cat: 'Cloud & Database', items: ['AWS', 'Docker', 'MongoDB', 'PostgreSQL'], color: '#121212' },
-                { cat: 'AI & SEO', items: ['SEO Tools', 'Artificial Intelligence', 'LLMs', 'Automation'], color: '#D02020' },
-              ].map((tech) => (
-                <Grid size={{ xs: 12, sm: 6, md: 2.4 }} key={tech.cat} data-gsap-card>
-                  <Box
+                {
+                  title: 'Your site is slow.',
+                  desc: 'Slow pages cost you visitors, paid ad conversions, and search rankings. We fix the causes and show you the measured before and after.',
+                  border: '#D02020',
+                  badge: 'SPEED & CWV',
+                },
+                {
+                  title: 'Your product idea is stuck.',
+                  desc: 'We scope it tightly and ship a working production MVP in 4 weeks, with authentication, Stripe/Razorpay billing, and an admin command panel.',
+                  border: '#1040C0',
+                  badge: '4-WEEK MVP',
+                },
+                {
+                  title: 'Your team repeats manual work.',
+                  desc: 'We add custom AI assistants, document parsers, and workflow automations directly to the tools and databases you already use.',
+                  border: '#F0C020',
+                  badge: 'AI AUTOMATION',
+                },
+              ].map((p) => (
+                <Grid size={{ xs: 12, md: 4 }} key={p.title} data-gsap-card>
+                  <Paper
+                    elevation={0}
                     sx={{
-                      border: '4px solid #121212',
-                      boxShadow: '6px 6px 0px #121212',
-                      p: 3,
-                      backgroundColor: '#F0F0F0',
+                      p: 4,
                       height: '100%',
+                      backgroundColor: '#ffffff',
+                      border: '4px solid #121212',
+                      borderTop: `8px solid ${p.border}`,
+                      boxShadow: '6px 6px 0px #121212',
                     }}
                   >
-                    <Typography variant="h6" component="h3" sx={{ color: tech.color, mb: 2, borderBottom: '3px solid #121212', pb: 1 }}>
-                      {tech.cat}
+                    <Chip
+                      label={p.badge}
+                      size="small"
+                      sx={{
+                        backgroundColor: '#121212',
+                        color: '#ffffff',
+                        fontWeight: 900,
+                        fontSize: '0.7rem',
+                        mb: 2,
+                        borderRadius: 0,
+                      }}
+                    />
+                    <Typography variant="h4" sx={{ fontWeight: 900, color: '#121212', mb: 2, fontSize: '1.5rem' }}>
+                      {p.title}
                     </Typography>
-                    <Box component="ul" sx={{ p: 0, m: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 1 }}>
-                      {tech.items.map((item) => (
-                        <Box component="li" key={item}>
-                          <Chip
-                            label={item}
-                            sx={{
-                              backgroundColor: '#ffffff',
-                              color: '#121212',
-                              border: '2px solid #121212',
-                              fontWeight: 700,
-                              boxShadow: '2px 2px 0px #121212',
-                              justifyContent: 'flex-start',
-                              width: '100%',
-                            }}
-                          />
-                        </Box>
-                      ))}
-                    </Box>
-                  </Box>
+                    <Typography variant="body1" sx={{ color: '#444444', lineHeight: 1.7, fontWeight: 500 }}>
+                      {p.desc}
+                    </Typography>
+                  </Paper>
                 </Grid>
               ))}
             </Grid>
           </Container>
         </Box>
 
-        {/* PROBLEM-SOLVING SPRINTS */}
-        <Box id="solutions" component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, borderBottom: '6px solid #121212' }}>
+        {/* 3. FOUR WAYS TO START (SPRINT PACKAGES) */}
+        <Box id="sprints" component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, borderBottom: '6px solid #121212', backgroundColor: '#ffffff' }}>
           <Container maxWidth="xl">
             <Box sx={{ mb: 6 }} data-gsap-title>
-              <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.1em' }}>
-                04 / FOCUSED PROBLEM-SOLVING SPRINTS
+              <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#1040C0', letterSpacing: '0.1em' }}>
+                02 / FOUR WAYS TO START
               </Typography>
-              <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, mt: 1 }}>
-                STOP HIRING GENERIC AGENCIES. CHOOSE A MEASURABLE SPRINT.
+              <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3rem' }, mt: 1 }}>
+                FIXED-SCOPE SPRINT OFFERS
               </Typography>
-              <Typography variant="body1" sx={{ color: '#444444', fontSize: '1.15rem', mt: 1, maxWidth: '800px' }}>
-                Every sprint solves an exact, high-cost technical bottleneck with guaranteed delivery timelines, transparent flat pricing, and zero vendor lock-in.
+              <Typography variant="body1" sx={{ color: '#555555', fontSize: '1.15rem', mt: 1 }}>
+                Choose a structured sprint to get working software quickly with predictable delivery.
               </Typography>
             </Box>
 
-            <Grid container spacing={4} sx={{ mb: 5 }}>
-              {solutionsData.slice(0, 4).map((sol) => (
-                <Grid size={{ xs: 12, sm: 6, md: 3 }} key={sol.id} data-gsap-card>
-                  <Card sx={{ height: '100%', p: 1, display: 'flex', flexDirection: 'column' }}>
-                    <CardContent sx={{ p: 3, display: 'flex', flexDirection: 'column', height: '100%' }}>
-                      <Box
-                        sx={{
-                          display: 'inline-block',
-                          backgroundColor: sol.color === 'red' ? '#D02020' : sol.color === 'blue' ? '#1040C0' : sol.color === 'yellow' ? '#F0C020' : '#121212',
-                          color: sol.color === 'yellow' ? '#121212' : '#ffffff',
-                          fontWeight: 900,
-                          fontSize: '0.65rem',
-                          px: 1,
-                          py: 0.3,
-                          border: '2px solid #121212',
-                          boxShadow: '2px 2px 0px #121212',
-                          mb: 1.5,
-                          alignSelf: 'flex-start',
-                        }}
-                      >
-                        FIXED SPRINT
+            <Grid container spacing={3.5} sx={{ mb: 5 }}>
+              {[
+                {
+                  offer: 'Speed Sprint',
+                  oneLine: 'Faster Next.js pages with a measured before and after.',
+                  timeline: '5 business days',
+                  icon: <SpeedIcon sx={{ fontSize: 28 }} />,
+                  color: '#D02020',
+                },
+                {
+                  offer: 'MVP Launchpad',
+                  oneLine: 'Production-ready SaaS MVP with auth, billing & admin.',
+                  timeline: '4 weeks',
+                  icon: <RocketLaunchIcon sx={{ fontSize: 28 }} />,
+                  color: '#1040C0',
+                },
+                {
+                  offer: 'AI Automation Pilot',
+                  oneLine: 'One targeted AI use case, live in your workflow and measured.',
+                  timeline: '3–6 weeks',
+                  icon: <SmartToyIcon sx={{ fontSize: 28 }} />,
+                  color: '#F0C020',
+                },
+                {
+                  offer: 'Mobile App',
+                  oneLine: 'iOS and Android from one high-performance React Native codebase.',
+                  timeline: '5–8 weeks',
+                  icon: <PhoneIphoneIcon sx={{ fontSize: 28 }} />,
+                  color: '#121212',
+                },
+              ].map((s) => (
+                <Grid size={{ xs: 12, sm: 6, md: 3 }} key={s.offer} data-gsap-card>
+                  <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column', p: 1, border: '4px solid #121212', boxShadow: '6px 6px 0px #121212' }}>
+                    <CardContent sx={{ p: 3, display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                        <Box sx={{ color: s.color }}>{s.icon}</Box>
+                        <Chip
+                          label={s.timeline}
+                          size="small"
+                          sx={{
+                            backgroundColor: '#F0C020',
+                            color: '#121212',
+                            fontWeight: 900,
+                            borderRadius: 0,
+                            border: '1.5px solid #121212',
+                            fontSize: '0.75rem',
+                          }}
+                        />
                       </Box>
-                      <Typography variant="h5" component="h3" sx={{ mb: 1, color: '#1040C0', fontWeight: 900 }}>
-                        {sol.title}
+                      <Typography variant="h5" sx={{ fontWeight: 900, mb: 1.5, fontSize: '1.25rem' }}>
+                        {s.offer}
                       </Typography>
-                      <Typography variant="subtitle2" sx={{ color: '#D02020', mb: 2, fontWeight: 800 }}>
-                        {sol.subtitle}
+                      <Typography variant="body2" sx={{ color: '#444444', lineHeight: 1.6, flexGrow: 1, mb: 3 }}>
+                        {s.oneLine}
                       </Typography>
-                      <Typography variant="body2" sx={{ color: '#444444', mb: 3, flexGrow: 1, lineHeight: 1.6 }}>
-                        {sol.description}
-                      </Typography>
-                      <Box component="ul" sx={{ p: 0, m: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 0.8, mb: 3 }}>
-                        {sol.features.map((f) => (
-                          <Box component="li" key={f} sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
-                            <Typography sx={{ color: '#1040C0', fontWeight: 900, fontSize: '0.9rem', lineHeight: 1 }}>✓</Typography>
-                            <Typography variant="caption" sx={{ fontWeight: 700, color: '#121212', fontSize: '0.8rem' }}>
-                              {f}
-                            </Typography>
-                          </Box>
-                        ))}
-                      </Box>
                       <Button
                         variant="contained"
-                        color="primary"
                         size="small"
                         fullWidth
                         endIcon={<ArrowForwardIcon />}
                         onClick={() => {
                           setFormData((prev) => ({
                             ...prev,
-                            projectType: [sol.title],
+                            projectType: [`⚡ ${s.offer}`],
                           }));
                           scrollToSection('contact');
                         }}
-                        sx={{ mt: 'auto', fontWeight: 900 }}
+                        sx={{
+                          backgroundColor: s.color === '#F0C020' ? '#121212' : s.color,
+                          color: '#ffffff',
+                          fontWeight: 900,
+                          py: 1,
+                        }}
                       >
-                        CLAIM THIS SPRINT
+                        SCOPE THIS SPRINT
                       </Button>
                     </CardContent>
                   </Card>
@@ -674,244 +425,178 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
               ))}
             </Grid>
 
-            {/* View All Solutions CTA Button */}
-            <Box sx={{ textAlign: 'center' }}>
-              <Link href="/solutions" style={{ textDecoration: 'none' }}>
-                <Button
-                  variant="contained"
-                  size="large"
-                  endIcon={<ArrowForwardIcon />}
-                  sx={{
-                    px: 4,
-                    py: 1.5,
-                    fontSize: '0.95rem',
-                    fontWeight: 900,
-                    backgroundColor: '#1040C0',
-                    color: '#ffffff',
-                    border: '3px solid #121212',
-                    boxShadow: '5px 5px 0px #121212',
-                    '&:hover': {
-                      backgroundColor: '#121212',
-                      boxShadow: '6px 6px 0px #F0C020',
-                    },
-                  }}
-                >
-                  VIEW ALL 8 ARCHITECTURAL SOLUTIONS
+            {/* Need something else callout */}
+            <Paper
+              elevation={0}
+              sx={{
+                p: 3,
+                backgroundColor: '#F9F9F9',
+                border: '3px dashed #121212',
+                display: 'flex',
+                flexDirection: { xs: 'column', sm: 'row' },
+                justifyContent: 'space-between',
+                alignItems: { sm: 'center' },
+                gap: 2,
+              }}
+            >
+              <Typography variant="body1" sx={{ fontWeight: 700, color: '#222222' }}>
+                Need something else? We also build websites, native Android apps, UI/UX, SEO, and branding.
+              </Typography>
+              <Link href="/services" style={{ textDecoration: 'none' }}>
+                <Button variant="outlined" sx={{ fontWeight: 900, border: '2px solid #121212', color: '#121212', whiteSpace: 'nowrap' }}>
+                  SEE ALL SERVICES →
+                </Button>
+              </Link>
+            </Paper>
+          </Container>
+        </Box>
+
+        {/* 4. WHAT YOU GET WITH EVERY PROJECT */}
+        <Box component="section" data-gsap-section sx={{ py: { xs: 8, md: 10 }, borderBottom: '6px solid #121212', backgroundColor: '#121212', color: '#ffffff' }}>
+          <Container maxWidth="xl">
+            <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#F0C020', letterSpacing: '0.1em', mb: 1 }}>
+              03 / THE CODE MINERALS STANDARD
+            </Typography>
+            <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3rem' }, mb: 5, color: '#ffffff' }}>
+              WHAT YOU GET WITH EVERY PROJECT
+            </Typography>
+
+            <Grid container spacing={3}>
+              {[
+                'A written proposal with scope, timeline, fixed price and milestones before we start.',
+                'A live staging link and a short walkthrough demo every week.',
+                '100% ownership of code, designs, and database schemas after final payment.',
+                'A complimentary 30-day warranty on bugs in our code.',
+                'A mutual Non-Disclosure Agreement (NDA) on request.',
+                'Direct contact with the engineer building your project, on Slack or WhatsApp.',
+              ].map((item, idx) => (
+                <Grid size={{ xs: 12, sm: 6, md: 4 }} key={idx}>
+                  <Box sx={{ p: 3, border: '3px solid #333333', backgroundColor: '#1E1E1E', height: '100%', display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
+                    <CheckCircleIcon sx={{ fontSize: 22, color: '#00E676', mt: 0.3 }} />
+                    <Typography variant="body1" sx={{ color: '#E0E0E0', fontWeight: 600, lineHeight: 1.6 }}>
+                      {item}
+                    </Typography>
+                  </Box>
+                </Grid>
+              ))}
+            </Grid>
+          </Container>
+        </Box>
+
+        {/* 5. HOW WE WORK (5 STEPS) */}
+        <Box id="process" component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, borderBottom: '6px solid #121212', backgroundColor: '#ffffff' }}>
+          <Container maxWidth="xl">
+            <Box sx={{ mb: 6 }} data-gsap-title>
+              <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.1em' }}>
+                04 / OUR PROCESS
+              </Typography>
+              <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3rem' }, mt: 1 }}>
+                HOW WE DELIVER: 5 PREDICTABLE STEPS
+              </Typography>
+            </Box>
+
+            <Grid container spacing={3}>
+              {[
+                { step: '01', title: 'DISCOVER', desc: 'Requirements analysis, database schema modeling, and a written fixed-price proposal.', bg: '#D02020', color: '#ffffff' },
+                { step: '02', title: 'DESIGN', desc: 'Clickable interactive Figma prototype, user flows, and design system tokens.', bg: '#1040C0', color: '#ffffff' },
+                { step: '03', title: 'BUILD', desc: 'Next.js 16 or React Native engineering with weekly live staging demonstrations.', bg: '#F0C020', color: '#121212' },
+                { step: '04', title: 'LAUNCH', desc: 'Production deployment, performance verification, and complete GitHub repository handover.', bg: '#121212', color: '#ffffff' },
+                { step: '05', title: 'SUPPORT', desc: '30-Day complimentary bug-fix warranty and optional ongoing SLA maintenance.', bg: '#00E676', color: '#121212' },
+              ].map((s) => (
+                <Grid size={{ xs: 12, sm: 6, md: 2.4 }} key={s.step} data-gsap-card>
+                  <Box
+                    sx={{
+                      p: 3,
+                      backgroundColor: s.bg,
+                      color: s.color,
+                      border: '4px solid #121212',
+                      boxShadow: '5px 5px 0px #121212',
+                      height: '100%',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                    }}
+                  >
+                    <Box sx={{ mb: 2 }}>
+                      <Typography variant="caption" sx={{ fontWeight: 900, letterSpacing: '0.1em', opacity: 0.9 }}>
+                        STEP {s.step}
+                      </Typography>
+                      <Typography variant="h5" sx={{ fontWeight: 900, mt: 0.5 }}>
+                        {s.title}
+                      </Typography>
+                    </Box>
+                    <Typography variant="body2" sx={{ fontWeight: 600, lineHeight: 1.5, opacity: 0.95 }}>
+                      {s.desc}
+                    </Typography>
+                  </Box>
+                </Grid>
+              ))}
+            </Grid>
+
+            <Box sx={{ mt: 5, textAlign: 'center' }}>
+              <Link href="/process" style={{ textDecoration: 'none' }}>
+                <Button variant="outlined" sx={{ fontWeight: 900, border: '2px solid #121212', color: '#121212', py: 1.2, px: 3 }}>
+                  EXPLORE DETAILED PROCESS &amp; DELIVERABLES →
                 </Button>
               </Link>
             </Box>
           </Container>
         </Box>
 
-        {/* WHY CODE MINERALS */}
-        <Box
-          component="section"
-          data-gsap-section
-          sx={{
-            py: { xs: 8, md: 12 },
-            backgroundColor: '#D02020',
-            color: '#ffffff',
-            borderBottom: '6px solid #121212',
-          }}
-        >
-          <Container maxWidth="xl">
-            <Box sx={{ mb: 6 }} data-gsap-title>
-              <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#F0C020', letterSpacing: '0.1em' }}>
-                05 / WHY CODE MINERALS
-              </Typography>
-              <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, color: '#ffffff', mt: 1 }}>
-                MORE THAN CODE. WE BUILD & DESIGN SOLUTIONS.
-              </Typography>
-            </Box>
-
-            <Grid container spacing={4}>
-              {[
-                { title: 'BUSINESS FIRST', desc: 'We focus on the actual business problem before choosing the technology & design.' },
-                { title: 'SCALABLE ENGINEERING', desc: 'We build systems that can grow with your users, data, and business.' },
-                { title: 'EXPERT GRAPHIC DESIGN', desc: 'High-impact visual collateral, brand packages, and vector artwork.' },
-                { title: 'END-TO-END DELIVERY', desc: 'From idea and product design to development, deployment, and continuous improvement.' },
-                { title: 'PRACTICAL AI & SEO', desc: 'We integrate search engine dominance and AI automation to drive business growth.' },
-                { title: 'LONG-TERM THINKING', desc: 'Solutions are designed with maintainability, scalability, and future growth in mind.' },
-              ].map((benefit) => (
-                <Grid size={{ xs: 12, sm: 6, md: 4 }} key={benefit.title} data-gsap-card>
-                  <Box
-                    sx={{
-                      backgroundColor: '#ffffff',
-                      color: '#121212',
-                      border: '4px solid #121212',
-                      boxShadow: '6px 6px 0px #121212',
-                      p: 3.5,
-                      height: '100%',
-                    }}
-                  >
-                    <Typography variant="h5" component="h3" sx={{ color: '#D02020', mb: 1.5 }}>
-                      {benefit.title}
-                    </Typography>
-                    <Typography variant="body1" sx={{ color: '#444444', fontWeight: 500 }}>
-                      {benefit.desc}
-                    </Typography>
-                  </Box>
-                </Grid>
-              ))}
-            </Grid>
-          </Container>
-        </Box>
-
-        {/* OUR DELIVERY PIPELINE / PROCESS */}
-        <Box component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, borderBottom: '6px solid #121212', backgroundColor: '#ffffff' }}>
+        {/* 6. SELECTED WORK (REFERENCE BUILDS) */}
+        <Box id="work" component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, borderBottom: '6px solid #121212', backgroundColor: '#F0F0F0' }}>
           <Container maxWidth="xl">
             <Box sx={{ mb: 6 }} data-gsap-title>
               <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#1040C0', letterSpacing: '0.1em' }}>
-                06 / HOW WE WORK
+                05 / SELECTED WORK
               </Typography>
-              <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, mt: 1 }}>
-                OUR 4-STAGE PRODUCT DELIVERY PIPELINE.
+              <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3rem' }, mt: 1 }}>
+                REFERENCE BUILDS &amp; CLIENT PROJECTS
               </Typography>
-            </Box>
-
-            <Grid container spacing={3}>
-              {[
-                { step: '01', title: 'THINK', subtitle: 'Discovery & Scope', desc: 'Deconstruct business requirements, user journeys, architecture roadmap, and technical stack.', bg: '#D02020', color: '#ffffff' },
-                { step: '02', title: 'DESIGN', subtitle: 'Graphic & UI/UX', desc: 'Craft high-converting interfaces, interactive prototypes, design systems, and brand assets.', bg: '#1040C0', color: '#ffffff' },
-                { step: '03', title: 'BUILD', subtitle: 'Agile Engineering', desc: 'Engineer scalable APIs, Next.js frontend, secure databases, cloud services, and AI modules.', bg: '#F0C020', color: '#121212' },
-                { step: '04', title: 'SCALE', subtitle: 'Cloud & Growth', desc: 'Deploy on cloud, automate CI/CD pipelines, optimize technical SEO, monitor, and evolve.', bg: '#121212', color: '#ffffff' },
-              ].map((item, idx) => (
-                <Grid size={{ xs: 12, sm: 6, md: 3 }} key={item.step} data-gsap-card>
-                  <Box
-                    sx={{
-                      backgroundColor: item.bg,
-                      color: item.color,
-                      border: '4px solid #121212',
-                      boxShadow: '6px 6px 0px #121212',
-                      p: 3.5,
-                      height: '100%',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'space-between',
-                      position: 'relative',
-                    }}
-                  >
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                      <Box
-                        sx={{
-                          backgroundColor: item.color === '#ffffff' ? '#ffffff' : '#121212',
-                          color: item.color === '#ffffff' ? '#121212' : '#ffffff',
-                          px: 1.5,
-                          py: 0.4,
-                          fontWeight: 900,
-                          fontSize: '0.75rem',
-                          border: '2px solid #121212',
-                        }}
-                      >
-                        STAGE {item.step}
-                      </Box>
-                      {idx < 3 && (
-                        <Typography variant="h5" sx={{ fontWeight: 900, color: 'inherit' }}>
-                          →
-                        </Typography>
-                      )}
-                    </Box>
-                    <Typography variant="h3" sx={{ fontWeight: 900, color: 'inherit', mb: 0.5, fontSize: '2rem' }}>
-                      {item.title}
-                    </Typography>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'inherit', mb: 1.5 }}>
-                      {item.subtitle}
-                    </Typography>
-                    <Typography variant="body2" sx={{ color: 'inherit', opacity: 0.9, fontSize: '0.875rem', lineHeight: 1.6 }}>
-                      {item.desc}
-                    </Typography>
-                  </Box>
-                </Grid>
-              ))}
-            </Grid>
-          </Container>
-        </Box>
-
-        {/* WORK / PROJECTS */}
-        <Box id="work" component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, borderBottom: '6px solid #121212' }}>
-          <Container maxWidth="xl">
-            <Box sx={{ mb: 4, textAlign: 'center' }} data-gsap-title>
-              <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.1em', mb: 1 }}>
-                07 / SELECTED WORK
-              </Typography>
-              <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' } }}>
-                PRODUCTS
-              </Typography>
-              <Typography variant="body1" sx={{ color: '#555555', mt: 1.5, fontWeight: 500, maxWidth: '700px', mx: 'auto' }}>
-                Explore how Code Minerals designs, builds, and deploys high-impact software systems for global clients.
+              <Typography variant="body1" sx={{ color: '#555555', fontSize: '1.15rem', mt: 1 }}>
+                Explore production-grade architectures and engineering concepts delivered by our studio.
               </Typography>
             </Box>
 
-            {/* Category Filter Tabs Bar */}
-            <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1.5, flexWrap: 'wrap', mb: 6 }}>
-              {workCategories.map((cat) => {
-                const isActive = activeWorkTab === cat;
-                return (
-                  <Button
-                    key={cat}
-                    onClick={() => setActiveWorkTab(cat)}
-                    sx={{
-                      px: 2.5,
-                      py: 1,
-                      fontWeight: 900,
-                      fontSize: '0.825rem',
-                      letterSpacing: '0.05em',
-                      backgroundColor: isActive ? '#D02020' : '#ffffff',
-                      color: isActive ? '#ffffff' : '#121212',
-                      border: '3px solid #121212',
-                      boxShadow: '4px 4px 0px #121212',
-                      borderRadius: 0,
-                      '&:hover': {
-                        backgroundColor: isActive ? '#B01818' : '#F0F0F0',
-                        boxShadow: '5px 5px 0px #121212',
-                      },
-                    }}
-                  >
-                    {cat}
-                  </Button>
-                );
-              })}
-            </Box>
-
-            <Grid container spacing={4} sx={{ mb: 6 }}>
-              {workData
-                .filter((p) => activeWorkTab === 'ALL' || p.category.toUpperCase() === activeWorkTab)
-                .slice(0, 4)
-                .map((project) => (
-                <Grid size={{ xs: 12, sm: 6 }} key={project.id} data-gsap-card>
-                  <Card sx={{ height: '100%', p: 1 }}>
-                    <CardContent sx={{ p: 4, display: 'flex', flexDirection: 'column', height: '100%' }}>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
+            <Grid container spacing={4} sx={{ mb: 5 }}>
+              {workData.slice(0, 3).map((project) => (
+                <Grid size={{ xs: 12, md: 4 }} key={project.id} data-gsap-card>
+                  <Card sx={{ height: '100%', p: 1, border: '4px solid #121212', boxShadow: '6px 6px 0px #121212' }}>
+                    <CardContent sx={{ p: 3.5, display: 'flex', flexDirection: 'column', height: '100%' }}>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2, alignItems: 'center' }}>
                         <Chip
-                          label={project.category}
+                          label="Reference build"
+                          size="small"
                           sx={{
-                            backgroundColor: '#1040C0',
-                            color: '#ffffff',
-                            border: '2px solid #121212',
-                            fontWeight: 700,
+                            backgroundColor: '#F0C020',
+                            color: '#121212',
+                            fontWeight: 900,
+                            borderRadius: 0,
+                            border: '1.5px solid #121212',
+                            fontSize: '0.7rem',
                           }}
                         />
-                        <Typography variant="caption" sx={{ fontWeight: 700, color: '#666666' }}>
-                          {project.year}
+                        <Typography variant="caption" sx={{ fontWeight: 800, color: '#666666' }}>
+                          {project.category}
                         </Typography>
                       </Box>
 
-                      <Typography variant="h4" component="h3" sx={{ mb: 2, fontSize: '1.6rem' }}>
+                      <Typography variant="h5" sx={{ fontWeight: 900, mb: 1.5, fontSize: '1.25rem' }}>
                         {project.title}
                       </Typography>
-                      <Typography variant="body1" sx={{ color: '#444444', mb: 3 }}>
+                      <Typography variant="body2" sx={{ color: '#444444', mb: 3, flexGrow: 1, lineHeight: 1.6 }}>
                         {project.shortDescription}
                       </Typography>
 
-                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 4 }}>
-                        {project.technologies.map((t) => (
-                          <Chip key={t} label={t} size="small" variant="outlined" />
+                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.8, mb: 3 }}>
+                        {project.technologies.slice(0, 4).map((t) => (
+                          <Chip key={t} label={t} size="small" variant="outlined" sx={{ borderRadius: 0 }} />
                         ))}
                       </Box>
 
                       <Link href={`/work/${project.slug}`} style={{ textDecoration: 'none', marginTop: 'auto' }}>
-                        <Button variant="contained" color="warning" fullWidth endIcon={<ArrowForwardIcon />}>
-                          VIEW CASE STUDY
+                        <Button variant="contained" color="primary" fullWidth endIcon={<ArrowForwardIcon />} sx={{ fontWeight: 900 }}>
+                          VIEW ARCHITECTURE BREAKDOWN
                         </Button>
                       </Link>
                     </CardContent>
@@ -920,177 +605,62 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
               ))}
             </Grid>
 
-            {/* View All Case Studies Button */}
             <Box sx={{ textAlign: 'center' }}>
               <Link href="/work" style={{ textDecoration: 'none' }}>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  size="large"
-                  endIcon={<ArrowForwardIcon />}
-                  sx={{
-                    px: 5,
-                    py: 1.8,
-                    fontSize: '1rem',
-                    fontWeight: 900,
-                    border: '4px solid #121212',
-                    boxShadow: '6px 6px 0px #121212',
-                    backgroundColor: '#D02020',
-                    color: '#ffffff',
-                    '&:hover': {
-                      backgroundColor: '#121212',
-                      boxShadow: '8px 8px 0px #D02020',
-                    },
-                  }}
-                >
-                  VIEW ALL CASE STUDIES
+                <Button variant="contained" size="large" sx={{ backgroundColor: '#121212', color: '#ffffff', fontWeight: 900, px: 4, py: 1.4 }}>
+                  VIEW ALL SELECTED WORK →
                 </Button>
               </Link>
             </Box>
           </Container>
         </Box>
 
-        {/* ABOUT CODE MINERALS */}
-        <Box component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, borderBottom: '6px solid #121212', backgroundColor: '#ffffff' }}>
+        {/* 7. HOW PRICING WORKS (SHORT CALLOUT) */}
+        <Box component="section" sx={{ py: 6, backgroundColor: '#FFF9E6', borderBottom: '6px solid #121212' }}>
           <Container maxWidth="xl">
-            <Box sx={{ mb: 6 }} data-gsap-title>
-              <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#1040C0', letterSpacing: '0.1em' }}>
-                08 / ABOUT OUR STUDIO
-              </Typography>
-              <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, mt: 1 }}>
-                WE TURN COMPLEX IDEAS INTO PRACTICAL DIGITAL PRODUCTS.
-              </Typography>
-            </Box>
-
-            <Grid container spacing={6} sx={{ alignItems: 'flex-start' }}>
-              <Grid size={{ xs: 12, md: 5 }} data-gsap-card>
-                <Typography variant="body1" sx={{ fontSize: '1.2rem', color: '#444444', mb: 4, lineHeight: 1.75 }}>
-                  Code Minerals is a modern software development, graphic design, and AI solutions studio focused on building scalable digital products and solving real business problems. We bring together strategy, graphic design, product engineering, AI, automation, and modern technology to help businesses create new digital products and improve existing systems.
+            <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, justifyContent: 'space-between', alignItems: { md: 'center' }, gap: 3 }}>
+              <Box>
+                <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.08em', mb: 0.5 }}>
+                  PRICING PHILOSOPHY
                 </Typography>
-
-                <Box
+                <Typography variant="h3" sx={{ fontSize: { xs: '1.6rem', md: '2.2rem' }, fontWeight: 900 }}>
+                  Every project is scoped individually with fixed-price proposals.
+                </Typography>
+                <Typography variant="body2" sx={{ color: '#444444', mt: 0.5, fontWeight: 500 }}>
+                  After a free 20-minute call you receive a locked Statement of Work. No surprise bills.
+                </Typography>
+              </Box>
+              <Link href="/pricing" style={{ textDecoration: 'none', flexShrink: 0 }}>
+                <Button
+                  variant="contained"
+                  size="large"
+                  endIcon={<ArrowForwardIcon />}
                   sx={{
-                    p: 3,
-                    backgroundColor: '#F0C020',
-                    border: '4px solid #121212',
-                    boxShadow: '6px 6px 0px #121212',
-                    mb: 4,
+                    backgroundColor: '#1040C0',
+                    color: '#ffffff',
+                    fontWeight: 900,
+                    px: 3.5,
+                    py: 1.5,
+                    border: '3px solid #121212',
+                    boxShadow: '4px 4px 0px #121212',
                   }}
                 >
-                  <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#121212', mb: 0.5 }}>
-                    STUDIO MISSION
-                  </Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 900, color: '#121212' }}>
-                    ENGINEERING & DESIGNING SOFTWARE THAT DRIVES REAL BUSINESS GROWTH.
-                  </Typography>
-                </Box>
-
-                <Link href="/about" style={{ textDecoration: 'none' }}>
-                  <Button
-                    variant="contained"
-                    size="large"
-                    endIcon={<ArrowForwardIcon />}
-                    sx={{
-                      backgroundColor: '#121212',
-                      color: '#ffffff',
-                      fontWeight: 900,
-                      px: 3.5,
-                      py: 1.5,
-                      border: '3px solid #121212',
-                      boxShadow: '4px 4px 0px #D02020',
-                      '&:hover': {
-                        backgroundColor: '#1040C0',
-                        color: '#ffffff',
-                      },
-                    }}
-                  >
-                    LEARN MORE ABOUT OUR GUILD
-                  </Button>
-                </Link>
-              </Grid>
-
-              <Grid size={{ xs: 12, md: 7 }} data-gsap-card>
-                <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#D02020', mb: 3, letterSpacing: '0.1em' }}>
-                  OUR CORE PILLARS
-                </Typography>
-                <Grid container spacing={2.5}>
-                  {[
-                    { title: 'INNOVATION', desc: 'Explore better ways to solve difficult software, design & operational problems.', border: '#D02020' },
-                    { title: 'ENGINEERING & DESIGN', desc: 'Build clean, reliable, maintainable code & visual identities.', border: '#1040C0' },
-                    { title: 'BUSINESS IMPACT', desc: 'Technology & graphic branding must create measurable revenue value.', border: '#F0C020' },
-                    { title: 'SIMPLICITY', desc: 'Complex backend technology resulting in simple, intuitive user experiences.', border: '#121212' },
-                  ].map((val) => (
-                    <Grid size={{ xs: 12, sm: 6 }} key={val.title}>
-                      <Box
-                        sx={{
-                          border: '4px solid #121212',
-                          borderLeft: `8px solid ${val.border}`,
-                          boxShadow: '4px 4px 0px #121212',
-                          p: 3,
-                          backgroundColor: '#F0F0F0',
-                          height: '100%',
-                        }}
-                      >
-                        <Typography variant="h5" sx={{ color: '#121212', mb: 1, fontWeight: 900 }}>
-                          {val.title}
-                        </Typography>
-                        <Typography variant="body2" sx={{ color: '#555555', lineHeight: 1.6 }}>
-                          {val.desc}
-                        </Typography>
-                      </Box>
-                    </Grid>
-                  ))}
-                </Grid>
-              </Grid>
-            </Grid>
-          </Container>
-        </Box>
-
-        {/* WHO WE HELP */}
-        <Box component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, borderBottom: '6px solid #121212' }}>
-          <Container maxWidth="xl">
-            <Box sx={{ mb: 6 }} data-gsap-title>
-              <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.1em' }}>
-                09 / WHO WE HELP
-              </Typography>
-              <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, mt: 1 }}>
-                BUILT FOR BUSINESSES READY TO BUILD.
-              </Typography>
+                  READ HOW PRICING WORKS
+                </Button>
+              </Link>
             </Box>
-
-            <Grid container spacing={4}>
-              {[
-                { title: 'STARTUPS', desc: 'Turn product ideas into MVPs, graphic branding, and scalable digital products.' },
-                { title: 'GROWING BUSINESSES', desc: 'Build new applications, automation systems, graphic collateral, and digital experiences.' },
-                { title: 'ESTABLISHED BUSINESSES', desc: 'Modernize legacy software, brand assets, workflows, and digital infrastructure.' },
-                { title: 'PRODUCT TEAMS', desc: 'Extend engineering & design capabilities to accelerate product development.' },
-              ].map((who) => (
-                <Grid size={{ xs: 12, sm: 6, md: 3 }} key={who.title} data-gsap-card>
-                  <Card sx={{ height: '100%', p: 1 }}>
-                    <CardContent sx={{ p: 3 }}>
-                      <Typography variant="h5" sx={{ color: '#1040C0', mb: 1.5 }}>
-                        {who.title}
-                      </Typography>
-                      <Typography variant="body2" sx={{ color: '#444444', lineHeight: 1.6 }}>
-                        {who.desc}
-                      </Typography>
-                    </CardContent>
-                  </Card>
-                </Grid>
-              ))}
-            </Grid>
           </Container>
         </Box>
 
-        {/* FAQ */}
+        {/* 8. FAQ */}
         <Box component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, borderBottom: '6px solid #121212', backgroundColor: '#ffffff' }}>
           <Container maxWidth="xl">
             <Box sx={{ mb: 6, textAlign: 'center' }} data-gsap-title>
               <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#1040C0', letterSpacing: '0.1em' }}>
-                10 / FAQ
+                06 / FREQUENTLY ASKED QUESTIONS
               </Typography>
-              <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, mt: 1 }}>
-                QUESTIONS, ANSWERED.
+              <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3rem' }, mt: 1 }}>
+                COMMON QUESTIONS ABOUT WORKING WITH US
               </Typography>
             </Box>
 
@@ -1098,135 +668,52 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
           </Container>
         </Box>
 
-        {/* 11 / TECH JOURNAL & INSIGHTS */}
+        {/* 9. BLOG / PERSPECTIVES (IF ANY) */}
         {latestBlogs && latestBlogs.length > 0 && (
-          <Box component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, borderBottom: '6px solid #121212', backgroundColor: '#121212', color: '#ffffff' }}>
+          <Box component="section" sx={{ py: { xs: 8, md: 10 }, borderBottom: '6px solid #121212', backgroundColor: '#121212', color: '#ffffff' }}>
             <Container maxWidth="xl">
-              <Box sx={{ mb: 6, display: 'flex', flexDirection: { xs: 'column', md: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', md: 'flex-end' }, gap: 3 }} data-gsap-title>
+              <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
                 <Box>
                   <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#F0C020', letterSpacing: '0.1em' }}>
-                    11 / TECH JOURNAL &amp; INSIGHTS
+                    07 / ENGINEERING PERSPECTIVES
                   </Typography>
-                  <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, mt: 1, color: '#ffffff' }}>
-                    ENGINEERING PERSPECTIVES &amp; GUIDES.
+                  <Typography variant="h3" sx={{ fontSize: { xs: '1.8rem', md: '2.6rem' }, color: '#ffffff', fontWeight: 900 }}>
+                    LATEST ARTICLES &amp; GUIDES
                   </Typography>
                 </Box>
-                <Button
-                  component={Link}
-                  href="/blogs"
-                  variant="outlined"
-                  endIcon={<ArrowForwardIcon />}
-                  sx={{
-                    color: '#F0C020',
-                    borderColor: '#F0C020',
-                    borderWidth: '2px',
-                    fontWeight: 900,
-                    fontSize: '0.9rem',
-                    px: 3,
-                    py: 1.2,
-                    borderRadius: 0,
-                    '&:hover': {
-                      backgroundColor: '#F0C020',
-                      color: '#121212',
-                      borderColor: '#F0C020',
-                    },
-                  }}
-                >
-                  EXPLORE ALL ARTICLES
-                </Button>
+                <Link href="/blogs" style={{ textDecoration: 'none' }}>
+                  <Button variant="outlined" sx={{ color: '#F0C020', borderColor: '#F0C020', fontWeight: 900 }}>
+                    VIEW ALL →
+                  </Button>
+                </Link>
               </Box>
 
-              <Grid container spacing={4}>
-                {latestBlogs.map((b) => (
-                  <Grid size={{ xs: 12, md: 4 }} key={b.id || b.slug} data-gsap-card>
+              <Grid container spacing={3}>
+                {latestBlogs.slice(0, 3).map((b) => (
+                  <Grid size={{ xs: 12, md: 4 }} key={b.slug}>
                     <Card
                       component={Link}
                       href={`/blogs/${b.slug}`}
                       sx={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        height: '100%',
+                        p: 3,
                         backgroundColor: '#1E1E1E',
                         color: '#ffffff',
                         border: '3px solid #333333',
-                        borderRadius: 0,
                         textDecoration: 'none',
-                        transition: 'transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease',
-                        '&:hover': {
-                          transform: 'translateY(-6px)',
-                          borderColor: '#F0C020',
-                          boxShadow: '6px 6px 0px #F0C020',
-                        },
+                        display: 'block',
+                        height: '100%',
+                        '&:hover': { borderColor: '#F0C020' },
                       }}
                     >
-                      {b.coverImage && (
-                        <Box
-                          sx={{
-                            width: '100%',
-                            height: 200,
-                            backgroundImage: `url(${b.coverImage})`,
-                            backgroundSize: 'cover',
-                            backgroundPosition: 'center',
-                            borderBottom: '3px solid #333333',
-                          }}
-                        />
-                      )}
-                      <CardContent sx={{ p: 3, display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
-                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-                          <Chip
-                            label={b.category?.toUpperCase() || 'ENGINEERING'}
-                            size="small"
-                            sx={{
-                              backgroundColor: '#F0C020',
-                              color: '#121212',
-                              fontWeight: 900,
-                              fontSize: '0.7rem',
-                              borderRadius: 0,
-                            }}
-                          />
-                          <Typography variant="caption" sx={{ color: '#888888', fontWeight: 700 }}>
-                            {b.readTime || '5 min read'}
-                          </Typography>
-                        </Box>
-
-                        <Typography
-                          variant="h5"
-                          sx={{
-                            fontWeight: 900,
-                            color: '#ffffff',
-                            lineHeight: 1.3,
-                            mb: 1.5,
-                            fontSize: '1.25rem',
-                          }}
-                        >
-                          {b.title}
-                        </Typography>
-
-                        <Typography
-                          variant="body2"
-                          sx={{
-                            color: '#AAAAAA',
-                            lineHeight: 1.6,
-                            mb: 3,
-                            flexGrow: 1,
-                            display: '-webkit-box',
-                            WebkitLineClamp: 3,
-                            WebkitBoxOrient: 'vertical',
-                            overflow: 'hidden',
-                          }}
-                        >
-                          {b.excerpt}
-                        </Typography>
-
-                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pt: 2, borderTop: '1px solid #333333' }}>
-                          <Typography variant="caption" sx={{ color: '#666666', fontWeight: 700 }}>
-                            {b.publishedAt ? new Date(b.publishedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recent'}
-                          </Typography>
-                          <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 900, display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                            READ ARTICLE <ArrowForwardIcon sx={{ fontSize: 13 }} />
-                          </Typography>
-                        </Box>
-                      </CardContent>
+                      <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 800, mb: 1, display: 'block' }}>
+                        {b.category || 'TECH'} • {b.readTime || '5 min read'}
+                      </Typography>
+                      <Typography variant="h5" sx={{ fontWeight: 900, color: '#ffffff', mb: 1, fontSize: '1.2rem' }}>
+                        {b.title}
+                      </Typography>
+                      <Typography variant="body2" sx={{ color: '#AAAAAA', lineHeight: 1.6 }}>
+                        {b.excerpt}
+                      </Typography>
                     </Card>
                   </Grid>
                 ))}
@@ -1235,56 +722,45 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
           </Box>
         )}
 
-        {/* CONTACT */}
+        {/* 10. FINAL CTA & CONTACT FORM */}
         <Box id="contact" component="section" data-gsap-section sx={{ py: { xs: 8, md: 12 }, backgroundColor: '#F0C020', borderBottom: '6px solid #121212' }}>
           <Container maxWidth="xl">
-            <Grid container spacing={6} sx={{ alignItems: 'center' }}>
+            <Grid container spacing={6} sx={{ alignItems: 'flex-start' }}>
               <Grid size={{ xs: 12, md: 5 }} data-gsap-card>
                 <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#121212', letterSpacing: '0.1em' }}>
-                  12 / CLAIM YOUR SPRINT
+                  LET&apos;S TALK ABOUT YOUR PROJECT
                 </Typography>
-                <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.25rem' }, mt: 1, mb: 3 }}>
-                  GET YOUR FREE ARCHITECTURE AUDIT.
+                <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3.2rem' }, mt: 1, mb: 3 }}>
+                  NOT SURE WHERE TO START?
                 </Typography>
-                <Typography variant="body1" sx={{ color: '#121212', fontSize: '1.1rem', mb: 3, fontWeight: 600, lineHeight: 1.7 }}>
-                  No sales pitch. Speak directly with lead software engineers. We will analyze your site speed, architecture bottlenecks, or SaaS roadmap in a 15-minute call or send a customized action plan within 4 business hours.
+                <Typography variant="body1" sx={{ color: '#121212', fontSize: '1.15rem', mb: 4, fontWeight: 600, lineHeight: 1.7 }}>
+                  Send us your website URL or product idea. We reply within 1 business day with clear, actionable next steps.
                 </Typography>
 
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.8, mb: 4 }}>
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mb: 4 }}>
                   {[
-                    '⚡ Guaranteed response in under 4 hours.',
-                    '🔒 100% mutual NDA & source code protection.',
-                    '💰 Zero obligation, free technical roadmap.',
-                    '📞 Direct access to lead software engineers (no sales reps).',
-                  ].map((benefit) => (
-                    <Box key={benefit} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                      <Box sx={{ backgroundColor: '#121212', color: '#ffffff', borderRadius: '50%', width: 22, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 900 }}>✓</Box>
-                      <Typography sx={{ color: '#121212', fontWeight: 700, fontSize: '0.95rem' }}>{benefit}</Typography>
+                    'Direct reply within 1 business day',
+                    'Free technical scope & architecture review',
+                    'Zero obligation, no high-pressure sales reps',
+                    'Mutual NDA upon request',
+                  ].map((text) => (
+                    <Box key={text} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                      <Box sx={{ backgroundColor: '#121212', color: '#ffffff', width: 22, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 900 }}>✓</Box>
+                      <Typography sx={{ color: '#121212', fontWeight: 800, fontSize: '0.95rem' }}>{text}</Typography>
                     </Box>
                   ))}
                 </Box>
 
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  <Button
-                    variant="contained"
-                    size="large"
-                    component="a"
-                    href="mailto:hello@codeminerals.com?subject=Code%20Minerals%20Sprint%20Inquiry"
-                    sx={{
-                      backgroundColor: '#1040C0',
-                      color: '#ffffff',
-                      border: '3px solid #121212',
-                      boxShadow: '4px 4px 0px #121212',
-                      fontWeight: 900,
-                      py: 1.5,
-                      '&:hover': {
-                        backgroundColor: '#0A2D8A',
-                        boxShadow: '6px 6px 0px #121212',
-                      },
-                    }}
-                  >
-                    ✉️ DIRECT EMAIL: HELLO@CODEMINERALS.COM
-                  </Button>
+                <Box sx={{ p: 2.5, border: '3px solid #121212', backgroundColor: '#ffffff', boxShadow: '4px 4px 0px #121212' }}>
+                  <Typography variant="caption" sx={{ fontWeight: 900, color: '#D02020', display: 'block', mb: 0.5 }}>
+                    DIRECT EMAIL
+                  </Typography>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 900 }}>
+                    hello@codeminerals.com
+                  </Typography>
+                  <Typography variant="caption" sx={{ color: '#666666', fontWeight: 700 }}>
+                    Delhi NCR, India • Working with clients worldwide
+                  </Typography>
                 </Box>
               </Grid>
 
@@ -1299,11 +775,11 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                     p: { xs: 3, sm: 5 },
                   }}
                 >
-                  <Typography variant="h4" sx={{ mb: 4, color: '#D02020' }}>
-                    PROJECT INQUIRY FORM
+                  <Typography variant="h4" sx={{ mb: 3, color: '#D02020', fontWeight: 900 }}>
+                    PROJECT INQUIRY
                   </Typography>
 
-                  <Grid container spacing={3}>
+                  <Grid container spacing={2.5}>
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <TextField
                         fullWidth
@@ -1329,39 +805,12 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <TextField
                         fullWidth
-                        label="Phone / WhatsApp Number *"
-                        name="phone"
-                        value={formData.phone}
-                        onChange={handleFormChange}
-                        required
-                      />
-                    </Grid>
-                    <Grid size={{ xs: 12, sm: 6 }}>
-                      <TextField
-                        fullWidth
-                        label="Current Website URL (optional, for speed audit)"
+                        label="Current Website URL (if any)"
                         name="websiteUrl"
-                        placeholder="https://yourbrand.com"
+                        placeholder="https://example.com"
                         value={formData.websiteUrl}
                         onChange={handleFormChange}
                       />
-                    </Grid>
-
-                    <Grid size={{ xs: 12, sm: 6 }}>
-                      <TextField
-                        select
-                        fullWidth
-                        label="Target Launch Timeline"
-                        name="timeline"
-                        value={formData.timeline}
-                        onChange={handleFormChange}
-                      >
-                        {timelineOptions.map((opt) => (
-                          <MenuItem key={opt} value={opt}>
-                            {opt}
-                          </MenuItem>
-                        ))}
-                      </TextField>
                     </Grid>
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <TextField
@@ -1384,7 +833,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                       <TextField
                         select
                         fullWidth
-                        label="Project Type (Select one or more) *"
+                        label="What do you need help with? *"
                         name="projectType"
                         value={formData.projectType}
                         onChange={(e) => {
@@ -1405,7 +854,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                                     label={value}
                                     size="small"
                                     sx={{
-                                      backgroundColor: '#D02020',
+                                      backgroundColor: '#121212',
                                       color: '#ffffff',
                                       fontWeight: 800,
                                       fontSize: '0.75rem',
@@ -1414,10 +863,6 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                                 ))}
                               </Box>
                             ),
-                            MenuProps: {
-                              anchorOrigin: { vertical: 'bottom', horizontal: 'left' },
-                              transformOrigin: { vertical: 'top', horizontal: 'left' },
-                            },
                           },
                         }}
                       >
@@ -1435,8 +880,9 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                         fullWidth
                         multiline
                         rows={4}
-                        label="Project Description & Goals *"
+                        label="Tell us about your project or bottleneck *"
                         name="message"
+                        placeholder="What are you building? What is the current challenge or timeline?"
                         value={formData.message}
                         onChange={handleFormChange}
                         required
@@ -1452,9 +898,9 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                         fullWidth
                         disabled={submitting}
                         endIcon={<SendIcon />}
-                        sx={{ py: 2, fontSize: '1.05rem' }}
+                        sx={{ py: 1.8, fontSize: '1rem', fontWeight: 900 }}
                       >
-                        {submitting ? 'SENDING INQUIRY...' : 'SEND PROJECT INQUIRY'}
+                        {submitting ? 'SENDING INQUIRY...' : 'SEND INQUIRY (REPLY WITHIN 1 BUSINESS DAY)'}
                       </Button>
                     </Grid>
                   </Grid>

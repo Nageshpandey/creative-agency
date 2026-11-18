@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Box,
   Typography,
@@ -12,11 +13,11 @@ import {
   DialogTitle,
   DialogContent,
   TextField,
+  MenuItem,
   CircularProgress,
   Snackbar,
   Alert,
 } from '@mui/material';
-import CalculateIcon from '@mui/icons-material/Calculate';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import SendIcon from '@mui/icons-material/Send';
@@ -25,46 +26,54 @@ import CloseIcon from '@mui/icons-material/Close';
 interface ProjectTypeOption {
   id: string;
   name: string;
-  baseCost: number;
   baseWeeks: number;
   desc: string;
 }
 
 const PROJECT_TYPES: ProjectTypeOption[] = [
-  { id: 'web', name: 'Web Application', baseCost: 1500, baseWeeks: 3, desc: 'Responsive high-speed Next.js web application' },
-  { id: 'saas', name: 'SaaS Platform', baseCost: 2800, baseWeeks: 5, desc: 'Multi-tenant cloud platform with billing & admin' },
-  { id: 'mobile', name: 'Mobile App', baseCost: 2200, baseWeeks: 4, desc: 'Cross-platform iOS & Android mobile application' },
-  { id: 'ai', name: 'AI & Automation Studio', baseCost: 2500, baseWeeks: 4, desc: 'Custom LLM agents, RAG, & workflow automation' },
-  { id: 'design', name: 'UI/UX & Branding', baseCost: 1000, baseWeeks: 2, desc: 'Design system, Figma prototypes & visual identity' },
+  { id: 'web', name: 'Web Application', baseWeeks: 3, desc: 'Responsive high-speed Next.js web application with 95+ PageSpeed' },
+  { id: 'saas', name: 'SaaS Platform MVP', baseWeeks: 4, desc: 'Multi-tenant cloud platform with billing, auth, and admin dashboard' },
+  { id: 'mobile', name: 'Mobile App', baseWeeks: 5, desc: 'Cross-platform iOS & Android mobile app built with React Native + Expo' },
+  { id: 'ai', name: 'AI & Automation Pilot', baseWeeks: 3, desc: 'Custom LLM agents, vector RAG search, and business workflows' },
+  { id: 'design', name: 'UI/UX & Design System', baseWeeks: 2, desc: 'Interactive Figma design system, clickable prototypes & visual identity' },
 ];
 
 interface FeatureOption {
   id: string;
   label: string;
-  cost: number;
   weeks: number;
 }
 
 const FEATURE_MODULES: FeatureOption[] = [
-  { id: 'auth', label: 'User Authentication & RBAC', cost: 350, weeks: 0.5 },
-  { id: 'payments', label: 'Stripe / Razorpay Payments & Invoicing', cost: 450, weeks: 0.8 },
-  { id: 'admin', label: 'Custom Admin Dashboard & CMS', cost: 600, weeks: 1 },
-  { id: 'ai_bot', label: 'AI Chatbot & Intelligent Assistant', cost: 750, weeks: 1 },
-  { id: 'db_api', label: 'Scalable REST/GraphQL APIs & Database', cost: 500, weeks: 0.7 },
-  { id: 'seo_analytics', label: 'Advanced SEO Engine & Traffic Geolocation', cost: 400, weeks: 0.5 },
+  { id: 'auth', label: 'User Authentication & RBAC', weeks: 0.5 },
+  { id: 'payments', label: 'Stripe / Razorpay Payments & Subscriptions', weeks: 0.8 },
+  { id: 'admin', label: 'Custom Admin Dashboard & CMS', weeks: 1.0 },
+  { id: 'ai_bot', label: 'AI Chatbot & Workflow Assistant', weeks: 1.0 },
+  { id: 'db_api', label: 'Scalable REST/GraphQL APIs & Cloud Database', weeks: 0.7 },
+  { id: 'seo_geo', label: 'High-Speed SEO Engine & GEO AI Optimization', weeks: 0.5 },
+];
+
+const BUDGET_OPTIONS = [
+  { value: 'Under $2k', label: 'Under $2k (Speed Sprint / Code Audit)' },
+  { value: '$2-5k', label: '$2k - $5k (MVP / High-Priority Feature)' },
+  { value: '$5-10k', label: '$5k - $10k (Complete Platform Build)' },
+  { value: '$10k+', label: '$10k+ (Enterprise Architecture / Scale)' },
+  { value: 'Not sure', label: 'Not sure / Need technical scoping advice' },
 ];
 
 export default function ProjectCostEstimator() {
+  const router = useRouter();
   const [selectedType, setSelectedType] = useState<string>('saas');
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>(['auth', 'admin', 'db_api']);
   const [timelineUrgency, setTimelineUrgency] = useState<'standard' | 'rush'>('standard');
-  const [currency, setCurrency] = useState<'USD' | 'INR'>('USD');
 
   // Contact modal state
   const [modalOpen, setModalOpen] = useState(false);
   const [clientName, setClientName] = useState('');
   const [clientEmail, setClientEmail] = useState('');
+  const [clientWebsite, setClientWebsite] = useState('');
   const [clientPhone, setClientPhone] = useState('');
+  const [clientBudget, setClientBudget] = useState('$2-5k');
   const [clientNotes, setClientNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [toast, setToast] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
@@ -84,35 +93,22 @@ export default function ProjectCostEstimator() {
   }, [selectedType]);
 
   const calculation = useMemo(() => {
-    let cost = currentType.baseCost;
     let weeks = currentType.baseWeeks;
 
     selectedFeatures.forEach((fId) => {
       const feat = FEATURE_MODULES.find((m) => m.id === fId);
       if (feat) {
-        cost += feat.cost;
         weeks += feat.weeks;
       }
     });
 
     if (timelineUrgency === 'rush') {
-      cost = Math.round(cost * 1.25);
-      weeks = Math.max(2, Math.round(weeks * 0.7));
+      weeks = Math.max(2, Math.round(weeks * 0.75));
     }
-
-    const minCostUSD = Math.round(cost * 0.9);
-    const maxCostUSD = Math.round(cost * 1.15);
-
-    const minCostINR = Math.round(minCostUSD * 86);
-    const maxCostINR = Math.round(maxCostUSD * 86);
 
     const totalWeeksRounded = Math.max(2, Math.round(weeks));
 
     return {
-      minCostUSD,
-      maxCostUSD,
-      minCostINR,
-      maxCostINR,
       weeks: totalWeeksRounded,
     };
   }, [currentType, selectedFeatures, timelineUrgency]);
@@ -130,13 +126,14 @@ export default function ProjectCostEstimator() {
       .filter(Boolean)
       .join(', ');
 
-    const projectBrief = `[PROJECT COST ESTIMATOR BRIEF]
+    const projectBrief = `[PROJECT SCOPE & TIMELINE PLANNER BRIEF]
 Project Category: ${currentType.name}
 Selected Capabilities: ${selectedFeatureNames || 'None'}
-Timeline Delivery: ${timelineUrgency === 'rush' ? 'Fast-Track / Sprint' : 'Standard Delivery'}
-Estimated Budget Range: $${calculation.minCostUSD.toLocaleString()} - $${calculation.maxCostUSD.toLocaleString()} USD (~₹${calculation.minCostINR.toLocaleString()} - ₹${calculation.maxCostINR.toLocaleString()} INR)
+Timeline Delivery: ${timelineUrgency === 'rush' ? 'Fast-Track / Sprint Pace' : 'Standard Cadence'}
 Estimated Timeline: ~${calculation.weeks} weeks
-Client Additional Notes: ${clientNotes || 'N/A'}`;
+Indicated Budget Bracket: ${clientBudget}
+Website / Reference URL: ${clientWebsite || 'N/A'}
+Client Notes: ${clientNotes || 'N/A'}`;
 
     try {
       const res = await fetch('/api/contact', {
@@ -146,6 +143,9 @@ Client Additional Notes: ${clientNotes || 'N/A'}`;
           name: clientName,
           email: clientEmail,
           phone: clientPhone,
+          websiteUrl: clientWebsite,
+          budget: clientBudget,
+          timeline: `${calculation.weeks} weeks (${timelineUrgency === 'rush' ? 'Fast-Track' : 'Standard'})`,
           projectType: currentType.name,
           message: projectBrief,
         }),
@@ -153,14 +153,10 @@ Client Additional Notes: ${clientNotes || 'N/A'}`;
 
       const data = await res.json();
       if (data.success) {
-        setToast({ open: true, message: 'Project specification received! Our engineering team will contact you within 24 hours.', severity: 'success' });
         setModalOpen(false);
-        setClientName('');
-        setClientEmail('');
-        setClientPhone('');
-        setClientNotes('');
+        router.push('/thank-you');
       } else {
-        setToast({ open: true, message: data.message || 'Failed to submit estimate', severity: 'error' });
+        setToast({ open: true, message: data.message || 'Failed to submit plan', severity: 'error' });
       }
     } catch {
       setToast({ open: true, message: 'Network error submitting inquiry.', severity: 'error' });
@@ -170,7 +166,7 @@ Client Additional Notes: ${clientNotes || 'N/A'}`;
   };
 
   return (
-    <Box sx={{ py: 8 }}>
+    <Box sx={{ py: 6 }}>
       <Paper
         elevation={0}
         sx={{
@@ -182,49 +178,19 @@ Client Additional Notes: ${clientNotes || 'N/A'}`;
         }}
       >
         {/* Header */}
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4, flexWrap: 'wrap', gap: 2 }}>
-          <Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
-              <Box sx={{ width: 14, height: 14, backgroundColor: '#D02020', border: '2px solid #ffffff' }} />
-              <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 900, letterSpacing: '0.1em' }}>
-                INTERACTIVE COST & TIMELINE CALCULATOR
-              </Typography>
-            </Box>
-            <Typography variant="h3" sx={{ fontWeight: 900, color: '#ffffff', letterSpacing: '-0.02em' }}>
-              PROJECT ESTIMATOR
-            </Typography>
-            <Typography variant="body2" sx={{ color: '#AAAAAA', mt: 0.5 }}>
-              Select your required platform and modules to calculate an accurate architectural estimate instantly.
+        <Box sx={{ mb: 4 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
+            <Box sx={{ width: 14, height: 14, backgroundColor: '#D02020', border: '2px solid #ffffff' }} />
+            <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 900, letterSpacing: '0.1em' }}>
+              INTERACTIVE PROJECT SCOPE & TIMELINE PLANNER
             </Typography>
           </Box>
-
-          {/* Currency Toggle */}
-          <Box sx={{ display: 'flex', gap: 1 }}>
-            <Button
-              size="small"
-              onClick={() => setCurrency('USD')}
-              sx={{
-                fontWeight: 900,
-                backgroundColor: currency === 'USD' ? '#F0C020' : '#121212',
-                color: currency === 'USD' ? '#121212' : '#ffffff',
-                border: '2px solid #F0C020',
-              }}
-            >
-              $ USD
-            </Button>
-            <Button
-              size="small"
-              onClick={() => setCurrency('INR')}
-              sx={{
-                fontWeight: 900,
-                backgroundColor: currency === 'INR' ? '#F0C020' : '#121212',
-                color: currency === 'INR' ? '#121212' : '#ffffff',
-                border: '2px solid #F0C020',
-              }}
-            >
-              ₹ INR
-            </Button>
-          </Box>
+          <Typography variant="h3" sx={{ fontWeight: 900, color: '#ffffff', letterSpacing: '-0.02em', fontSize: { xs: '1.8rem', md: '2.5rem' } }}>
+            PROJECT SCOPE & TIMELINE PLANNER
+          </Typography>
+          <Typography variant="body2" sx={{ color: '#AAAAAA', mt: 0.5, maxWidth: 750 }}>
+            Configure your technical requirements to receive a realistic sprint timeline and scope summary. Every project receives an itemized fixed-price proposal following a 20-minute scoping call.
+          </Typography>
         </Box>
 
         <Grid container spacing={4}>
@@ -255,9 +221,22 @@ Client Additional Notes: ${clientNotes || 'N/A'}`;
                           },
                         }}
                       >
-                        <Typography variant="subtitle2" sx={{ fontWeight: 900, color: isSelected ? '#F0C020' : '#ffffff' }}>
-                          {type.name}
-                        </Typography>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <Typography variant="subtitle2" sx={{ fontWeight: 900, color: isSelected ? '#F0C020' : '#ffffff' }}>
+                            {type.name}
+                          </Typography>
+                          <Chip
+                            label={`~${type.baseWeeks}w`}
+                            size="small"
+                            sx={{
+                              height: 20,
+                              fontSize: '0.7rem',
+                              fontWeight: 800,
+                              backgroundColor: isSelected ? '#F0C020' : '#333333',
+                              color: isSelected ? '#121212' : '#ffffff',
+                            }}
+                          />
+                        </Box>
                         <Typography variant="caption" sx={{ color: '#AAAAAA', display: 'block', mt: 0.5, lineHeight: 1.3 }}>
                           {type.desc}
                         </Typography>
@@ -285,6 +264,7 @@ Client Additional Notes: ${clientNotes || 'N/A'}`;
                           cursor: 'pointer',
                           display: 'flex',
                           alignItems: 'center',
+                          justifyContent: 'space-between',
                           gap: 1.5,
                           backgroundColor: isChecked ? '#121212' : '#262626',
                           border: isChecked ? '2px solid #00E676' : '2px solid #444444',
@@ -292,23 +272,28 @@ Client Additional Notes: ${clientNotes || 'N/A'}`;
                           '&:hover': { borderColor: '#00E676' },
                         }}
                       >
-                        <Box
-                          sx={{
-                            width: 18,
-                            height: 18,
-                            borderRadius: '2px',
-                            border: isChecked ? '2px solid #00E676' : '2px solid #666666',
-                            backgroundColor: isChecked ? '#00E676' : 'transparent',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            flexShrink: 0,
-                          }}
-                        >
-                          {isChecked && <Typography sx={{ color: '#121212', fontWeight: 900, fontSize: '0.75rem', lineHeight: 1 }}>✓</Typography>}
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                          <Box
+                            sx={{
+                              width: 18,
+                              height: 18,
+                              borderRadius: '2px',
+                              border: isChecked ? '2px solid #00E676' : '2px solid #666666',
+                              backgroundColor: isChecked ? '#00E676' : 'transparent',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              flexShrink: 0,
+                            }}
+                          >
+                            {isChecked && <Typography sx={{ color: '#121212', fontWeight: 900, fontSize: '0.75rem', lineHeight: 1 }}>✓</Typography>}
+                          </Box>
+                          <Typography variant="caption" sx={{ fontWeight: 800, color: isChecked ? '#ffffff' : '#DDDDDD' }}>
+                            {feat.label}
+                          </Typography>
                         </Box>
-                        <Typography variant="caption" sx={{ fontWeight: 800, color: isChecked ? '#ffffff' : '#DDDDDD' }}>
-                          {feat.label}
+                        <Typography variant="caption" sx={{ color: '#888888', fontWeight: 700, flexShrink: 0 }}>
+                          +{feat.weeks}w
                         </Typography>
                       </Box>
                     </Grid>
@@ -336,9 +321,9 @@ Client Additional Notes: ${clientNotes || 'N/A'}`;
                     }}
                   >
                     <Typography variant="subtitle2" sx={{ fontWeight: 900, color: timelineUrgency === 'standard' ? '#F0C020' : '#ffffff' }}>
-                      Standard Pace
+                      Standard Cadence
                     </Typography>
-                    <Typography variant="caption" sx={{ color: '#AAAAAA' }}>Thorough sprint cadence</Typography>
+                    <Typography variant="caption" sx={{ color: '#AAAAAA' }}>Thorough sprint iterations</Typography>
                   </Box>
                 </Grid>
                 <Grid size={{ xs: 6 }}>
@@ -354,16 +339,16 @@ Client Additional Notes: ${clientNotes || 'N/A'}`;
                     }}
                   >
                     <Typography variant="subtitle2" sx={{ fontWeight: 900, color: timelineUrgency === 'rush' ? '#D02020' : '#ffffff' }}>
-                      ⚡ Fast-Track / Sprint
+                      ⚡ Fast-Track / Sprint Pace
                     </Typography>
-                    <Typography variant="caption" sx={{ color: '#AAAAAA' }}>Priority engineering team</Typography>
+                    <Typography variant="caption" sx={{ color: '#AAAAAA' }}>Priority engineering deployment</Typography>
                   </Box>
                 </Grid>
               </Grid>
             </Box>
           </Grid>
 
-          {/* Right Column: Live Dynamic Estimate Summary Card */}
+          {/* Right Column: Live Dynamic Scope Summary Card */}
           <Grid size={{ xs: 12, lg: 5 }}>
             <Box
               sx={{
@@ -379,26 +364,27 @@ Client Additional Notes: ${clientNotes || 'N/A'}`;
             >
               <Box>
                 <Chip
-                  label="ESTIMATED SPECIFICATION SUMMARY"
+                  label="ESTIMATED SPRINT SPECIFICATION"
                   size="small"
                   sx={{ backgroundColor: '#F0C020', color: '#121212', fontWeight: 900, mb: 2 }}
                 />
 
                 <Typography variant="caption" sx={{ color: '#888888', display: 'block' }}>
-                  ESTIMATED INVESTMENT RANGE:
+                  TARGET PLATFORM:
                 </Typography>
-                <Typography variant="h3" sx={{ fontWeight: 900, color: '#00E676', my: 1, letterSpacing: '-0.02em' }}>
-                  {currency === 'USD'
-                    ? `$${calculation.minCostUSD.toLocaleString()} – $${calculation.maxCostUSD.toLocaleString()}`
-                    : `₹${calculation.minCostINR.toLocaleString()} – ₹${calculation.maxCostINR.toLocaleString()}`}
+                <Typography variant="h5" sx={{ fontWeight: 900, color: '#ffffff', mb: 2 }}>
+                  {currentType.name}
                 </Typography>
 
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 3 }}>
-                  <Typography variant="body2" sx={{ color: '#F0C020', fontWeight: 800 }}>
-                    ⏱️ Estimated Timeline:
+                <Box sx={{ p: 2.5, backgroundColor: '#1A1A1A', border: '2px solid #333333', mb: 3 }}>
+                  <Typography variant="caption" sx={{ color: '#AAAAAA', display: 'block', mb: 0.5 }}>
+                    ESTIMATED DELIVERY TIMELINE:
                   </Typography>
-                  <Typography variant="body2" sx={{ color: '#ffffff', fontWeight: 700 }}>
-                    ~{calculation.weeks} Weeks to Production
+                  <Typography variant="h3" sx={{ fontWeight: 900, color: '#00E676', letterSpacing: '-0.02em', fontSize: { xs: '2rem', md: '2.5rem' } }}>
+                    ~{calculation.weeks} Weeks
+                  </Typography>
+                  <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 700, mt: 0.5, display: 'block' }}>
+                    {timelineUrgency === 'rush' ? '⚡ Fast-track priority sprint' : '✓ Predictable phased milestone delivery'}
                   </Typography>
                 </Box>
 
@@ -406,16 +392,17 @@ Client Additional Notes: ${clientNotes || 'N/A'}`;
                   ENGINEERING INCLUSIONS:
                 </Typography>
 
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 4 }}>
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 3 }}>
                   {[
-                    'Production-ready Next.js & TypeScript architecture',
-                    'High-speed SEO & Core Web Vitals optimization',
+                    'Production-ready Next.js / React Native & TypeScript architecture',
+                    '95+ PageSpeed & Core Web Vitals optimization',
                     'Clean modular codebase with 100% intellectual property handover',
                     '30 Days complimentary post-deployment warranty support',
+                    'Transparent milestone payments with zero hidden fees',
                   ].map((item) => (
-                    <Box key={item} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <CheckCircleIcon sx={{ color: '#00E676', fontSize: '1rem', flexShrink: 0 }} />
-                      <Typography variant="caption" sx={{ color: '#DDDDDD' }}>
+                    <Box key={item} sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+                      <CheckCircleIcon sx={{ color: '#00E676', fontSize: '1rem', flexShrink: 0, mt: 0.3 }} />
+                      <Typography variant="caption" sx={{ color: '#DDDDDD', lineHeight: 1.4 }}>
                         {item}
                       </Typography>
                     </Box>
@@ -443,7 +430,7 @@ Client Additional Notes: ${clientNotes || 'N/A'}`;
                   },
                 }}
               >
-                PROCEED WITH THIS SPECIFICATION
+                REQUEST SCOPED PROPOSAL
               </Button>
             </Box>
           </Grid>
@@ -470,7 +457,7 @@ Client Additional Notes: ${clientNotes || 'N/A'}`;
       >
         <DialogTitle sx={{ backgroundColor: '#121212', borderBottom: '2px solid #F0C020', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Typography variant="h6" sx={{ fontWeight: 900, color: '#F0C020' }}>
-            SUBMIT PROJECT BRIEF
+            SUBMIT PROJECT BRIEF FOR PROPOSAL
           </Typography>
           <Button onClick={() => setModalOpen(false)} sx={{ color: '#ffffff', minWidth: 'auto' }}>
             <CloseIcon />
@@ -480,7 +467,7 @@ Client Additional Notes: ${clientNotes || 'N/A'}`;
         <form onSubmit={handleSubmitInquiry}>
           <DialogContent sx={{ p: 4, display: 'flex', flexDirection: 'column', gap: 2.5 }}>
             <Typography variant="body2" sx={{ color: '#AAAAAA' }}>
-              We will attach your chosen specifications (<strong>{currentType.name}</strong>, {selectedFeatures.length} modules, ~{calculation.weeks} weeks) to your brief.
+              We will attach your chosen specifications (<strong>{currentType.name}</strong>, {selectedFeatures.length} modules, ~{calculation.weeks} weeks timeline) to your inquiry. We reply within 1 business day with clear next steps.
             </Typography>
 
             <TextField
@@ -522,6 +509,48 @@ Client Additional Notes: ${clientNotes || 'N/A'}`;
 
             <TextField
               fullWidth
+              label="Website or Product URL (Optional)"
+              value={clientWebsite}
+              onChange={(e) => setClientWebsite(e.target.value)}
+              placeholder="e.g. https://yourcompany.com"
+              sx={{
+                '& .MuiInputLabel-root': { color: '#F0C020 !important', fontWeight: 800 },
+                '& .MuiOutlinedInput-root': {
+                  backgroundColor: '#121212 !important',
+                  color: '#ffffff !important',
+                  '& fieldset': { borderColor: '#444444 !important' },
+                  '&:hover fieldset': { borderColor: '#F0C020 !important' },
+                },
+                '& .MuiInputBase-input': { color: '#ffffff !important' },
+              }}
+            />
+
+            <TextField
+              select
+              fullWidth
+              label="Expected Investment Bracket"
+              value={clientBudget}
+              onChange={(e) => setClientBudget(e.target.value)}
+              sx={{
+                '& .MuiInputLabel-root': { color: '#F0C020 !important', fontWeight: 800 },
+                '& .MuiOutlinedInput-root': {
+                  backgroundColor: '#121212 !important',
+                  color: '#ffffff !important',
+                  '& fieldset': { borderColor: '#444444 !important' },
+                  '&:hover fieldset': { borderColor: '#F0C020 !important' },
+                },
+                '& .MuiSelect-select': { color: '#ffffff !important', fontWeight: 700 },
+              }}
+            >
+              {BUDGET_OPTIONS.map((opt) => (
+                <MenuItem key={opt.value} value={opt.value}>
+                  {opt.label}
+                </MenuItem>
+              ))}
+            </TextField>
+
+            <TextField
+              fullWidth
               label="Phone / WhatsApp Number (Optional)"
               value={clientPhone}
               onChange={(e) => setClientPhone(e.target.value)}
@@ -541,10 +570,10 @@ Client Additional Notes: ${clientNotes || 'N/A'}`;
               fullWidth
               multiline
               rows={3}
-              label="Any specific goals or technical requirements?"
+              label="Key Goals or Target Deadlines"
               value={clientNotes}
               onChange={(e) => setClientNotes(e.target.value)}
-              placeholder="e.g. Needs integration with existing ERP or third-party CRM..."
+              placeholder="e.g. We have an existing database and need the MVP ready for beta users next month..."
               sx={{
                 '& .MuiInputLabel-root': { color: '#F0C020 !important', fontWeight: 800 },
                 '& .MuiOutlinedInput-root': {
@@ -574,7 +603,7 @@ Client Additional Notes: ${clientNotes || 'N/A'}`;
                 '&:hover': { backgroundColor: '#1040C0' },
               }}
             >
-              {submitting ? 'DISPATCHING BRIEF...' : 'SEND PROJECT BRIEF TO CODE MINERALS'}
+              {submitting ? 'DISPATCHING BRIEF...' : 'SEND SPECIFICATION TO CODE MINERALS'}
             </Button>
           </DialogContent>
         </form>

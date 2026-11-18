@@ -17,6 +17,7 @@ import ForumIcon from '@mui/icons-material/Forum';
 import LaptopMacIcon from '@mui/icons-material/LaptopMac';
 import CodeIcon from '@mui/icons-material/Code';
 import RocketLaunchIcon from '@mui/icons-material/RocketLaunch';
+import SupportAgentIcon from '@mui/icons-material/SupportAgent';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { useBauhausAnimation } from '@/hooks/useBauhausAnimation';
@@ -36,72 +37,89 @@ interface ProcessStep {
 const steps: ProcessStep[] = [
   {
     step: '01',
-    name: 'Discovery & Architecture Scope',
-    timing: 'Days 1–3',
+    name: 'Discover: Technical Architecture & Scope',
+    timing: 'Step 1 • Discovery',
     icon: <ForumIcon sx={{ fontSize: 32 }} />,
     color: '#D02020',
     badge: 'PHASE 1 • SPECIFICATION',
     description:
-      'We eliminate ambiguity before writing a single line of code. We audit your existing stack, model your database schemas, define strict feature boundaries, and lock in the 30-40-30 milestone schedule.',
+      'We eliminate ambiguity before writing code. We audit your existing stack, model database schemas, define strict feature boundaries, and provide a written fixed-price proposal.',
     deliverables: [
       'Written Statement of Work (SOW) & feature boundary checklist',
-      'Database entity-relationship diagram (PostgreSQL / Supabase / MongoDB)',
+      'Database entity-relationship schema (PostgreSQL / Supabase / MongoDB)',
       'API integration matrix (Stripe, OpenAI, Auth, third-party webhooks)',
-      'Fixed delivery timeline and day-21 launch schedule',
+      'Fixed delivery timeline and milestone schedule',
     ],
-    clientCommitment: '1–2 hours for initial technical discovery call and schema alignment.',
+    clientCommitment: '20–30 minutes for technical discovery call and scope alignment.',
   },
   {
     step: '02',
-    name: 'Interactive UI/UX Prototype',
-    timing: 'Week 1',
+    name: 'Design: Interactive UI/UX Prototype',
+    timing: 'Step 2 • Prototype',
     icon: <LaptopMacIcon sx={{ fontSize: 32 }} />,
     color: '#1040C0',
     badge: 'PHASE 2 • DESIGN TOKENS',
     description:
-      'You experience your digital product before development starts. We design high-fidelity clickable Figma prototypes, define design system tokens, and refine user flows with up to 2 revision rounds.',
+      'Experience your digital product before development starts. We design high-fidelity clickable Figma prototypes, define design system tokens, and refine user flows with structured revision rounds.',
     deliverables: [
       'Clickable interactive Figma prototype with all key user journeys',
       'Atomic design system components (buttons, typography, theme tokens)',
       'Responsive mobile, tablet, and desktop layout specifications',
-      'Formal client prototype sign-off before full-stack sprint begins',
+      'Formal client prototype sign-off before coding begins',
     ],
     clientCommitment: 'Review clickable prototype and provide structured feedback.',
   },
   {
     step: '03',
-    name: 'Sprint Engineering & Testing',
-    timing: 'Weeks 2–3',
+    name: 'Build: Sprint Engineering & Weekly Demos',
+    timing: 'Step 3 • Engineering',
     icon: <CodeIcon sx={{ fontSize: 32 }} />,
     color: '#F0C020',
     badge: 'PHASE 3 • BUILD & DEMO',
     description:
-      'Type-safe, production-grade coding with Next.js 16 App Router, TypeScript, and Tailwind CSS. You receive weekly staging access to interact with live software as each feature is built.',
+      'Production-grade coding with Next.js 16 App Router or React Native + Expo. You receive a private staging URL with weekly live demos as each feature is completed.',
     deliverables: [
       'Clean TypeScript codebase adhering to strict type safety (zero any)',
       'Secure User Authentication & Role-Based Access Control (RBAC)',
       'Payment checkout integration (Stripe / Razorpay) & database APIs',
       'Live staging environment preview with continuous CI/CD updates',
-      'Automated integration tests and cross-browser quality assurance',
+      'Automated integration tests and cross-device responsiveness',
     ],
-    clientCommitment: 'Attend weekly 20-minute staging review demo to approve milestone.',
+    clientCommitment: 'Attend weekly 20-minute staging demo to verify milestone progress.',
   },
   {
     step: '04',
-    name: 'Production Deployment & Handover',
-    timing: 'Day 21 Handover',
+    name: 'Launch: Deployment & IP Handover',
+    timing: 'Step 4 • Production',
     icon: <RocketLaunchIcon sx={{ fontSize: 32 }} />,
     color: '#121212',
-    badge: 'PHASE 4 • DAY 21 LAUNCH',
+    badge: 'PHASE 4 • LAUNCH',
     description:
-      'We take your product live on production edge infrastructure (Vercel, AWS), run Google Lighthouse audits to guarantee 95+ PageSpeed, and transfer 100% of the repository and IP to your team.',
+      'We launch your product live on production edge infrastructure (Vercel, AWS), run performance tests to verify sub-second loading, and transfer 100% of the repository and IP to your team.',
     deliverables: [
       'Live production deployment on your custom domain with SSL',
-      'Verified Google Lighthouse audit (95+ Mobile & Desktop PageSpeed)',
+      'Verified performance audit (zero layout shift, sub-second LCP)',
       '100% GitHub repository ownership transfer & environment docs',
-      'Commencement of 30-Day complimentary bug-fix warranty',
+      'Complete intellectual property assignment to your company',
     ],
-    clientCommitment: 'Final launch sign-off and receiving full IP repository transfer.',
+    clientCommitment: 'Final launch verification and receiving repository transfer.',
+  },
+  {
+    step: '05',
+    name: 'Support: 30-Day Warranty & Growth Retainer',
+    timing: 'Step 5 • Ongoing Care',
+    icon: <SupportAgentIcon sx={{ fontSize: 32 }} />,
+    color: '#00E676',
+    badge: 'PHASE 5 • WARRANTY',
+    description:
+      'Every completed project includes a complimentary 30-day bug warranty. Any bug attributable to our code is fixed free of charge. Optional monthly retainers available for ongoing scaling.',
+    deliverables: [
+      'Complimentary 30-day post-launch bug warranty',
+      'Priority triage for critical server and dependency issues',
+      'Direct developer access via Slack, Teams, or WhatsApp',
+      'Optional monthly SLA retainer for continuous feature sprints',
+    ],
+    clientCommitment: 'Report any post-launch findings directly to your engineer.',
   },
 ];
 

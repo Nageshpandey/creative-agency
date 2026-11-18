@@ -16,9 +16,14 @@ export function useBauhausAnimation() {
     const timer = setTimeout(() => {
       ctx = gsap.context(() => {
         const isMobile = window.innerWidth < 768;
+        if (isMobile) {
+          // On mobile devices, skip JS transforms to ensure instant LCP, 0ms blocking and zero reflow
+          return;
+        }
+
         const heroTitle = document.querySelectorAll('.gsap-hero-title');
 
-        if (heroTitle.length && !isMobile) {
+        if (heroTitle.length) {
           const heroBadge = document.querySelectorAll('.gsap-hero-badge');
           const heroText = document.querySelectorAll('.gsap-hero-text');
           const heroButtons = document.querySelectorAll('.gsap-hero-buttons');
