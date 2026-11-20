@@ -160,46 +160,136 @@ export default function AboutPageClient() {
           </Container>
         </Box>
 
-        {/* AGENCY METRICS GRID */}
-        <Container maxWidth="xl" sx={{ px: { xs: 2, sm: 4, md: 6 }, py: { xs: 6, md: 9 } }}>
-          <Grid container spacing={3.5}>
-            {[
-              { stat: '3 WEEKS', label: 'CORE SaaS MVP DELIVERY', sub: 'Fixed-scope sprint from architecture to live production handover.', bg: '#D02020', color: '#ffffff' },
-              { stat: '95+', label: 'PAGESPEED BENCHMARK', sub: 'Guaranteed mobile & desktop Core Web Vitals optimization.', bg: '#1040C0', color: '#ffffff' },
-              { stat: '100%', label: 'CLEAN CODE & IP OWNERSHIP', sub: 'Strict TypeScript, complete GitHub repo handover, zero vendor lock-in.', bg: '#F0C020', color: '#121212' },
-              { stat: '10', label: 'SPECIALIZED SERVICE DOMAINS', sub: 'Web, SaaS, AI Automations, Mobile, SEO, UI/UX, & Graphics.', bg: '#121212', color: '#ffffff' },
-            ].map((item) => (
-              <Grid size={{ xs: 12, sm: 6, md: 3 }} key={item.label}>
-                <Paper
-                  elevation={0}
+        {/* STATEMENT BANNER: 100% ENGINEERED IN INDIA */}
+        <Box
+          component="section"
+          sx={{
+            position: 'relative',
+            py: { xs: 9, sm: 12, md: 16 },
+            backgroundColor: '#FAFAFA',
+            borderBottom: '4px solid #121212',
+            overflow: 'hidden',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            textAlign: 'center',
+          }}
+        >
+          {/* GHOST WATERMARK TEXT STACK */}
+          <Box
+            aria-hidden="true"
+            sx={{
+              position: 'absolute',
+              inset: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              userSelect: 'none',
+              pointerEvents: 'none',
+              zIndex: 1,
+              lineHeight: { xs: 1.15, sm: 1.1, md: 1.05 },
+            }}
+          >
+            {['RESEARCHED', 'ARCHITECTED', 'CODED', 'TESTED', 'PERFECTED'].map((word) => (
+              <Typography
+                key={word}
+                component="div"
+                sx={{
+                  fontWeight: 900,
+                  fontSize: { xs: '2.4rem', sm: '4rem', md: '5.8rem', lg: '7rem' },
+                  color: 'rgba(18, 18, 18, 0.05)',
+                  letterSpacing: { xs: '0.04em', md: '0.08em' },
+                  textTransform: 'uppercase',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {word}
+              </Typography>
+            ))}
+          </Box>
+
+          {/* FOREGROUND PUNCHLINE BANNER */}
+          <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 2, px: { xs: 2, sm: 3 } }}>
+            <Box
+              sx={{
+                display: 'inline-flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: { xs: 1.2, sm: 1.8, md: 2.4 },
+              }}
+            >
+              <Typography
+                component="span"
+                sx={{
+                  fontWeight: 900,
+                  fontSize: { xs: '2.1rem', sm: '3.4rem', md: '4.8rem', lg: '5.6rem' },
+                  color: '#E63E00',
+                  letterSpacing: '-0.02em',
+                  lineHeight: 1,
+                }}
+              >
+                100%
+              </Typography>
+
+              <Box
+                component="span"
+                sx={{
+                  display: 'inline-block',
+                  backgroundColor: '#E63E00',
+                  color: '#121212',
+                  px: { xs: 2, sm: 3, md: 4 },
+                  py: { xs: 0.6, sm: 1, md: 1.4 },
+                  transform: { xs: 'rotate(-2deg)', md: 'rotate(-2.5deg)' },
+                  boxShadow: '4px 4px 0px #121212',
+                  border: '3px solid #121212',
+                }}
+              >
+                <Typography
+                  component="span"
                   sx={{
-                    backgroundColor: item.bg,
-                    color: item.color,
-                    border: '4px solid #121212',
-                    boxShadow: '6px 6px 0px #121212',
-                    p: { xs: 3, md: 4 },
-                    height: '100%',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
+                    fontWeight: 900,
+                    fontSize: { xs: '1.9rem', sm: '3.2rem', md: '4.4rem', lg: '5.2rem' },
+                    letterSpacing: '0.02em',
+                    lineHeight: 1,
+                    display: 'block',
+                    color: '#121212',
                   }}
                 >
-                  <Typography variant="h2" component="span" sx={{ fontWeight: 900, fontSize: { xs: '2.8rem', md: '3.6rem' }, mb: 1, letterSpacing: '-0.03em', display: 'block' }}>
-                    {item.stat}
-                  </Typography>
-                  <Box>
-                    <Typography variant="subtitle1" sx={{ fontWeight: 900, mb: 1, lineHeight: 1.25, fontSize: '1rem', letterSpacing: '0.02em' }}>
-                      {item.label}
-                    </Typography>
-                    <Typography variant="caption" sx={{ fontWeight: 600, opacity: 0.85, display: 'block', lineHeight: 1.4 }}>
-                      {item.sub}
-                    </Typography>
-                  </Box>
-                </Paper>
-              </Grid>
-            ))}
-          </Grid>
-        </Container>
+                  ENGINEERED
+                </Typography>
+              </Box>
+
+              <Typography
+                component="span"
+                sx={{
+                  fontWeight: 900,
+                  fontSize: { xs: '2.1rem', sm: '3.4rem', md: '4.8rem', lg: '5.6rem' },
+                  color: '#E63E00',
+                  letterSpacing: '-0.02em',
+                  lineHeight: 1,
+                }}
+              >
+                IN INDIA
+              </Typography>
+            </Box>
+
+            <Typography
+              variant="body1"
+              sx={{
+                mt: { xs: 3, md: 4.5 },
+                fontWeight: 700,
+                fontSize: { xs: '0.85rem', sm: '1rem', md: '1.15rem' },
+                letterSpacing: { xs: '0.06em', sm: '0.1em' },
+                color: '#222222',
+                textTransform: 'uppercase',
+              }}
+            >
+              Handcrafted In-House • Zero Outsourcing • Global Engineering Standards
+            </Typography>
+          </Container>
+        </Box>
 
         {/* OUR STORY & PHILOSOPHY */}
         <Box component="section" sx={{ backgroundColor: '#ffffff', py: { xs: 8, md: 12 }, borderVertical: '4px solid #121212' }}>
