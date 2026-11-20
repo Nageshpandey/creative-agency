@@ -35,7 +35,6 @@ import SearchIcon from '@mui/icons-material/Search';
 import MemoryIcon from '@mui/icons-material/Memory';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import ScrollStatementSection from '@/components/ScrollStatementSection';
 import { useBauhausAnimation } from '@/hooks/useBauhausAnimation';
 
 export default function AboutPageClient() {
@@ -161,8 +160,46 @@ export default function AboutPageClient() {
           </Container>
         </Box>
 
-        {/* SCROLL-DRIVEN STATEMENT: 100% [STEP] IN INDIA */}
-        <ScrollStatementSection />
+        {/* AGENCY METRICS GRID */}
+        <Container maxWidth="xl" sx={{ px: { xs: 2, sm: 4, md: 6 }, py: { xs: 6, md: 9 } }}>
+          <Grid container spacing={3.5}>
+            {[
+              { stat: '3 WEEKS', label: 'CORE SaaS MVP DELIVERY', sub: 'Fixed-scope sprint from architecture to live production handover.', bg: '#D02020', color: '#ffffff' },
+              { stat: '95+', label: 'PAGESPEED BENCHMARK', sub: 'Guaranteed mobile & desktop Core Web Vitals optimization.', bg: '#1040C0', color: '#ffffff' },
+              { stat: '100%', label: 'CLEAN CODE & IP OWNERSHIP', sub: 'Strict TypeScript, complete GitHub repo handover, zero vendor lock-in.', bg: '#F0C020', color: '#121212' },
+              { stat: '10', label: 'SPECIALIZED SERVICE DOMAINS', sub: 'Web, SaaS, AI Automations, Mobile, SEO, UI/UX, & Graphics.', bg: '#121212', color: '#ffffff' },
+            ].map((item) => (
+              <Grid size={{ xs: 12, sm: 6, md: 3 }} key={item.label}>
+                <Paper
+                  elevation={0}
+                  sx={{
+                    backgroundColor: item.bg,
+                    color: item.color,
+                    border: '4px solid #121212',
+                    boxShadow: '6px 6px 0px #121212',
+                    p: { xs: 3, md: 4 },
+                    height: '100%',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                  }}
+                >
+                  <Typography variant="h2" component="span" sx={{ fontWeight: 900, fontSize: { xs: '2.8rem', md: '3.6rem' }, mb: 1, letterSpacing: '-0.03em', display: 'block' }}>
+                    {item.stat}
+                  </Typography>
+                  <Box>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 900, mb: 1, lineHeight: 1.25, fontSize: '1rem', letterSpacing: '0.02em' }}>
+                      {item.label}
+                    </Typography>
+                    <Typography variant="caption" sx={{ fontWeight: 600, opacity: 0.85, display: 'block', lineHeight: 1.4 }}>
+                      {item.sub}
+                    </Typography>
+                  </Box>
+                </Paper>
+              </Grid>
+            ))}
+          </Grid>
+        </Container>
 
         {/* OUR STORY & PHILOSOPHY */}
         <Box component="section" sx={{ backgroundColor: '#ffffff', py: { xs: 8, md: 12 }, borderVertical: '4px solid #121212' }}>
