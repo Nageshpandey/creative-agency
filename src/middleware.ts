@@ -3,7 +3,7 @@ import type { NextRequest } from 'next/server';
 
 // Comprehensive list of Search Engines, AI Crawlers, Social Previews, and SEO Bots
 const BOT_REGEX =
-  /googlebot|google-extended|mediapartners-google|adsbot-google|bingbot|bingpreview|msnbot|yandex|baiduspider|duckduckbot|slurp|yeti|sogou|seznam|petalbot|applebot|twitterbot|facebookexternalhit|facebookbot|meta-externalagent|linkedinbot|whatsapp|telegrambot|slackbot|discordbot|pinterest|redditbot|skypeuripreview|mastodon|ahrefs|semrush|dotbot|rogerbot|screaming frog|sitebulb|uptimerobot|pingdom|gptbot|chatgpt-user|oai-searchbot|claudebot|claude-web|anthropic-ai|perplexity|bytespider|amazonbot|cohere-ai|diffbot|ccbot|deepseek|youbot|crawler|spider/i;
+  /googlebot|google-extended|mediapartners-google|adsbot-google|bingbot|bingpreview|msnbot|yandex|baiduspider|duckduckbot|slurp|yeti|sogou|seznam|petalbot|applebot|bravebot|qwant|mojeek|360spider|coccoc|twitterbot|facebookexternalhit|facebookbot|meta-externalagent|meta-externalfetcher|linkedinbot|whatsapp|telegrambot|slackbot|discordbot|pinterest|redditbot|skypeuripreview|mastodon|bluesky|bsky|threadsbot|snapchat|ahrefs|semrush|dotbot|rogerbot|screaming frog|sitebulb|uptimerobot|pingdom|gptbot|chatgpt-user|oai-searchbot|claudebot|claude-web|anthropic-ai|perplexity|bytespider|amazonbot|cohere-ai|diffbot|ccbot|deepseek|mistral|grok|xai|tavily|firecrawl|kagibot|youbot|crawler|spider/i;
 
 
 export async function middleware(req: NextRequest) {
