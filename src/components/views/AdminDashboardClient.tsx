@@ -211,16 +211,16 @@ const formatDuration = (seconds?: number) => {
 };
 
 const isAiBot = (name: string = '') =>
-  /gpt|chatgpt|openai|claude|anthropic|perplexity|deepseek|bytespider|amazonbot|cohere|diffbot|ccbot|gemini|google-extended|youbot|mistral|grok|xai|tavily|firecrawl|kagi|duckassist/i.test(name);
+  /gpt|chatgpt|openai|claude|anthropic|perplexity|deepseek|bytespider|amazonbot|cohere|diffbot|ccbot|gemini|google-extended|googleother|vertexbot|youbot|mistral|grok|xai|tavily|firecrawl|kagi|duckassist|phind|iask|omgili|timpi|webzio|dataforseo|imagesift|cursor|devin|codeium/i.test(name);
 
 const isSearchBot = (name: string = '') =>
-  /googlebot|google inspection|bingbot|msnbot|bingpreview|yandex|baidu|duckduck|slurp|yahoo|applebot|petalbot|yeti|seznam|sogou|brave|qwant|mojeek|360spider|coccoc/i.test(name);
+  /googlebot|google inspection|bingbot|msnbot|bingpreview|yandex|baidu|duckduck|slurp|yahoo|applebot|petalbot|yeti|seznam|sogou|brave|qwant|mojeek|360spider|coccoc|ia_archiver|archive\.org/i.test(name);
 
 const isSeoBot = (name: string = '') =>
-  /ahrefs|semrush|moz|dotbot|rogerbot|screaming frog|sitebulb|uptimerobot|pingdom/i.test(name);
+  /ahrefs|semrush|moz|dotbot|rogerbot|mj12bot|blexbot|seokicks|serpstat|screaming frog|sitebulb|uptimerobot|pingdom|lighthouse/i.test(name);
 
 const isSocialBot = (name: string = '') =>
-  /facebook|meta|twitter|linkedin|whatsapp|telegram|slack|discord|pinterest|reddit|skype|mastodon|threads|bluesky|bsky|snapchat/i.test(name);
+  /facebook|meta|twitter|linkedin|whatsapp|telegram|slack|discord|pinterest|reddit|skype|mastodon|threads|bluesky|bsky|snapchat|quora/i.test(name);
 
 const getBotCategoryMeta = (botName: string = '') => {
   if (isAiBot(botName)) {
