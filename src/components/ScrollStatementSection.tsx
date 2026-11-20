@@ -1,54 +1,76 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Box, Typography, Container } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 
 const WORDS = [
-  'RESEARCHED',
-  'ARCHITECTED',
-  'ENGINEERED',
-  'TESTED',
-  'PERFECTED',
+  'Researched',
+  'Architected',
+  'Engineered',
+  'Tested',
+  'Perfected',
 ] as const;
 
 export default function ScrollStatementSection() {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const sectionRef = useRef<HTMLDivElement | null>(null);
+  const [activeStep, setActiveStep] = useState(0);
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (!containerRef.current) return;
-      const rect = containerRef.current.getBoundingClientRect();
-      const scrollableDist = rect.height - window.innerHeight;
-      if (scrollableDist <= 0) return;
+    const section = sectionRef.current;
+    if (!section) return;
 
-      const progress = Math.max(0, Math.min(1, -rect.top / scrollableDist));
-      const nextIndex = Math.min(
-        WORDS.length - 1,
-        Math.floor(progress * WORDS.length)
-      );
-      setActiveIndex(nextIndex);
+    let rafId: number | null = null;
+
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        const rect = section.getBoundingClientRect();
+        const stickyH = window.innerHeight;
+        const scrollable = rect.height - stickyH;
+        if (scrollable <= 0) return;
+
+        const progress = Math.max(0, Math.min(1, -rect.top / scrollable));
+        const pos = progress * (WORDS.length - 1);
+        section.style.setProperty('--rw-pos', pos.toFixed(4));
+        setActiveStep(Math.min(WORDS.length - 1, Math.round(pos)));
+      });
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    onScroll();
+
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, []);
 
   return (
     <Box
-      ref={containerRef}
+      ref={sectionRef}
       component="section"
+      className="rw"
       sx={{
+        '--rw-count': WORDS.length,
+        '--rw-pos': 0,
+        '--rw-orange': '#D02020',
+        '--rw-dark': '#121212',
+        '--rw-visible': 2,
+        '--rw-lh': '1.2em',
         position: 'relative',
-        height: { xs: '200vh', md: '250vh' },
+        width: '100%',
         backgroundColor: '#FAFAFA',
+        height: 'calc(var(--rw-count) * 80vh)',
         borderTop: '4px solid #121212',
         borderBottom: '4px solid #121212',
+        fontFamily: "'Space Grotesk', sans-serif",
       }}
     >
-      {/* PINNED STICKY VIEWPORT */}
       <Box
+        className="rw__sticky"
         sx={{
           position: 'sticky',
           top: 0,
@@ -57,170 +79,237 @@ export default function ScrollStatementSection() {
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
+          padding: '0 16px',
           overflow: 'hidden',
-          backgroundColor: '#FAFAFA',
         }}
       >
-        {/* FAINT GHOST WATERMARK WORD STACK THAT SHIFTS ON SCROLL */}
         <Box
-          aria-hidden="true"
+          className="rw__inner"
           sx={{
-            position: 'absolute',
-            top: '50%',
-            left: '50%',
-            width: '100%',
+            display: 'grid',
+            gridTemplateColumns: { xs: 'auto', md: 'auto auto auto' },
+            gridTemplateAreas: {
+              xs: "'first' 'wheel' 'second'",
+              md: "'first wheel second'",
+            },
+            columnGap: { md: '0.35em' },
+            rowGap: { xs: '8px', md: 0 },
+            justifyItems: 'center',
+            alignItems: 'center',
             textAlign: 'center',
-            pointerEvents: 'none',
-            userSelect: 'none',
-            zIndex: 1,
-            transform: 'translate(-50%, -50%)',
+            fontSize: { xs: 'clamp(2.1rem, 8.5vw, 3.6rem)', md: 'clamp(3.2rem, 5.4vw, 5.6rem)' },
+            lineHeight: 1,
+            textTransform: 'uppercase',
+            letterSpacing: { xs: '-0.02em', md: '-0.03em' },
           }}
         >
-          <Box
+          {/* 100% */}
+          <Typography
+            component="p"
+            className="rw__text"
             sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              transition: 'transform 0.45s cubic-bezier(0.16, 1, 0.3, 1)',
-              transform: {
-                xs: `translateY(calc((${2 - activeIndex}) * 58px))`,
-                sm: `translateY(calc((${2 - activeIndex}) * 80px))`,
-                md: `translateY(calc((${2 - activeIndex}) * 104px))`,
+              gridArea: 'first',
+              margin: 0,
+              color: 'var(--rw-orange)',
+              whiteSpace: 'nowrap',
+              lineHeight: 1,
+              fontWeight: 900,
+              fontSize: 'inherit',
+              fontFamily: 'inherit',
+            }}
+          >
+            100%
+          </Typography>
+
+          {/* WHEEL CONTAINER */}
+          <Box
+            className="rw__wheel"
+            aria-hidden="true"
+            sx={{
+              gridArea: 'wheel',
+              position: 'relative',
+              display: 'grid',
+              justifyItems: 'center',
+              height: {
+                xs: 'calc(var(--rw-count) * var(--rw-lh))',
+                md: 'calc((var(--rw-visible) * 2 + 1) * var(--rw-lh))',
               },
+              padding: '0 0.5em',
+              whiteSpace: 'nowrap',
             }}
           >
-            {WORDS.map((word, i) => {
-              const isCurrent = i === activeIndex;
-              return (
-                <Typography
-                  key={word}
-                  component="div"
-                  sx={{
-                    height: { xs: '58px', sm: '80px', md: '104px' },
-                    lineHeight: { xs: '58px', sm: '80px', md: '104px' },
-                    fontWeight: 900,
-                    fontSize: { xs: '2.1rem', sm: '3.4rem', md: '4.8rem', lg: '5.8rem' },
-                    color: isCurrent ? 'transparent' : 'rgba(18, 18, 18, 0.12)',
-                    letterSpacing: { xs: '0.04em', md: '0.08em' },
-                    textTransform: 'uppercase',
-                    whiteSpace: 'nowrap',
-                    transition: 'color 0.35s ease',
-                  }}
-                >
-                  {word}
-                </Typography>
-              );
-            })}
-          </Box>
-        </Box>
-
-        {/* FOREGROUND STATEMENT: 100% [ACTIVE WORD TAPE] IN INDIA */}
-        <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 5, textAlign: 'center', px: { xs: 2, sm: 3 } }}>
-          <Box
-            sx={{
-              display: 'inline-flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: { xs: 1.2, sm: 2, md: 2.8 },
-            }}
-          >
-            <Typography
-              component="span"
-              sx={{
-                fontWeight: 900,
-                fontSize: { xs: '2.1rem', sm: '3.4rem', md: '4.6rem', lg: '5.4rem' },
-                color: '#D02020',
-                letterSpacing: '-0.02em',
-                lineHeight: 1,
-              }}
-            >
-              100%
-            </Typography>
-
-            {/* TILTED BAUHAUS RED TAPE BADGE */}
+            {/* SIZER FOR COMPUTED WIDTH */}
             <Box
-              component="span"
+              className="rw__sizer"
               sx={{
-                display: 'inline-block',
-                backgroundColor: '#D02020',
-                color: '#121212',
-                px: { xs: 2.2, sm: 3.5, md: 4.8 },
-                py: { xs: 0.6, sm: 1.1, md: 1.5 },
-                transform: { xs: 'rotate(-2deg)', md: 'rotate(-2.5deg)' },
-                boxShadow: '5px 5px 0px #121212',
-                border: '3px solid #121212',
-                minWidth: { xs: '190px', sm: '290px', md: '380px' },
-                textAlign: 'center',
-                transition: 'transform 0.25s ease',
+                display: 'grid',
+                visibility: 'hidden',
+                height: 'var(--rw-lh)',
+                lineHeight: 'var(--rw-lh)',
+                alignSelf: 'start',
+                mt: { md: 'calc(var(--rw-visible) * var(--rw-lh))' },
+                '& span': {
+                  gridArea: '1 / 1',
+                  fontWeight: 900,
+                  fontFamily: 'inherit',
+                },
               }}
             >
-              <Typography
-                component="span"
-                key={WORDS[activeIndex]}
+              {WORDS.map((w) => (
+                <span key={w}>{w}</span>
+              ))}
+            </Box>
+
+            {/* FADED BACKGROUND LIST */}
+            <Box
+              className="rw__clip"
+              sx={{
+                position: 'absolute',
+                inset: 0,
+                overflow: 'hidden',
+                color: 'var(--rw-dark)',
+                opacity: 0.12,
+              }}
+            >
+              <Box
+                component="ul"
+                className="rw__list"
                 sx={{
-                  fontWeight: 900,
-                  fontSize: { xs: '1.8rem', sm: '2.9rem', md: '4.2rem', lg: '4.9rem' },
-                  letterSpacing: '0.02em',
-                  lineHeight: 1,
-                  display: 'block',
-                  color: '#121212',
-                  animation: 'popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
-                  '@keyframes popIn': {
-                    from: { opacity: 0, transform: 'scale(0.94)' },
-                    to: { opacity: 1, transform: 'scale(1)' },
+                  listStyle: 'none',
+                  margin: 0,
+                  padding: 0,
+                  width: '100%',
+                  textAlign: 'center',
+                  position: 'absolute',
+                  left: 0,
+                  top: { xs: 0, md: 'calc(var(--rw-visible) * var(--rw-lh))' },
+                  transform: {
+                    xs: 'none',
+                    md: 'translate3d(0, calc(var(--rw-pos) * var(--rw-lh) * -1), 0)',
+                  },
+                  willChange: 'transform',
+                  '& li': {
+                    margin: 0,
+                    padding: 0,
+                    height: 'var(--rw-lh)',
+                    lineHeight: 'var(--rw-lh)',
+                    fontWeight: 900,
+                    fontFamily: 'inherit',
                   },
                 }}
               >
-                {WORDS[activeIndex]}
-              </Typography>
+                {WORDS.map((w) => (
+                  <li key={w}>{w}</li>
+                ))}
+              </Box>
             </Box>
 
-            <Typography
-              component="span"
+            {/* TILTED BOX / APERTURE WINDOW */}
+            <Box
+              className="rw__box"
               sx={{
-                fontWeight: 900,
-                fontSize: { xs: '2.1rem', sm: '3.4rem', md: '4.6rem', lg: '5.4rem' },
-                color: '#D02020',
-                letterSpacing: '-0.02em',
-                lineHeight: 1,
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                top: {
+                  xs: '-0.1em',
+                  md: 'calc(var(--rw-visible) * var(--rw-lh) - 0.1em)',
+                },
+                height: 'calc(var(--rw-lh) + 0.2em)',
+                backgroundColor: 'var(--rw-orange)',
+                color: 'var(--rw-dark)',
+                border: '3px solid #121212',
+                boxShadow: '4px 4px 0px #121212',
+                overflow: 'hidden',
+                willChange: 'transform',
+                transform: {
+                  xs: 'translate3d(0, calc(var(--rw-pos) * var(--rw-lh)), 0) rotate(-2.5deg)',
+                  md: 'rotate(-2.5deg)',
+                },
               }}
             >
-              IN INDIA
-            </Typography>
-          </Box>
-
-          {/* PROGRESS STEPPER DOTS */}
-          <Box sx={{ mt: { xs: 3.5, md: 5 }, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1.5 }}>
-            {WORDS.map((w, i) => (
               <Box
-                key={w}
+                component="ul"
+                className="rw__list"
                 sx={{
-                  width: i === activeIndex ? 32 : 10,
-                  height: 8,
-                  backgroundColor: i === activeIndex ? '#D02020' : 'rgba(18, 18, 18, 0.2)',
-                  border: '1.5px solid #121212',
-                  transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+                  listStyle: 'none',
+                  margin: 0,
+                  padding: 0,
+                  width: '100%',
+                  textAlign: 'center',
+                  position: 'absolute',
+                  left: 0,
+                  top: '0.1em',
+                  transform: 'translate3d(0, calc(var(--rw-pos) * var(--rw-lh) * -1), 0)',
+                  willChange: 'transform',
+                  '& li': {
+                    margin: 0,
+                    padding: 0,
+                    height: 'var(--rw-lh)',
+                    lineHeight: 'var(--rw-lh)',
+                    fontWeight: 900,
+                    fontFamily: 'inherit',
+                    color: '#121212',
+                  },
                 }}
-              />
-            ))}
+              >
+                {WORDS.map((w) => (
+                  <li key={w}>{w}</li>
+                ))}
+              </Box>
+            </Box>
           </Box>
 
+          {/* IN INDIA */}
           <Typography
-            variant="body2"
+            component="p"
+            className="rw__text"
             sx={{
-              mt: 2,
-              fontWeight: 800,
-              fontSize: { xs: '0.8rem', sm: '0.95rem', md: '1.05rem' },
-              letterSpacing: { xs: '0.06em', sm: '0.12em' },
-              color: '#121212',
-              textTransform: 'uppercase',
+              gridArea: 'second',
+              margin: 0,
+              color: 'var(--rw-orange)',
+              whiteSpace: 'nowrap',
+              lineHeight: 1,
+              fontWeight: 900,
+              fontSize: 'inherit',
+              fontFamily: 'inherit',
             }}
           >
-            Handcrafted In-House • Zero Outsourcing • World-Class Standards
+            In India
           </Typography>
-        </Container>
+        </Box>
+
+        {/* PROGRESS STEPPER DOTS */}
+        <Box sx={{ mt: { xs: 3.5, md: 5 }, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1.5 }}>
+          {WORDS.map((w, i) => (
+            <Box
+              key={w}
+              sx={{
+                width: i === activeStep ? 30 : 10,
+                height: 8,
+                backgroundColor: i === activeStep ? '#D02020' : 'rgba(18, 18, 18, 0.2)',
+                border: '1.5px solid #121212',
+                transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+              }}
+            />
+          ))}
+        </Box>
+
+        {/* SUBTITLE */}
+        <Typography
+          variant="body2"
+          sx={{
+            mt: 2,
+            fontWeight: 800,
+            fontSize: { xs: '0.8rem', sm: '0.95rem', md: '1.05rem' },
+            letterSpacing: { xs: '0.06em', sm: '0.12em' },
+            color: '#121212',
+            textTransform: 'uppercase',
+            textAlign: 'center',
+          }}
+        >
+          Handcrafted In-House • Zero Outsourcing • Global Engineering Standards
+        </Typography>
       </Box>
     </Box>
   );

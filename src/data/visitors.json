@@ -1,5 +1,27 @@
 [
   {
+    "id": "vis_1795175896589_g05ghi",
+    "sessionId": "vis_1795175896589_g05ghi",
+    "ip": "127.0.0.1",
+    "country": "Localhost",
+    "countryCode": "DEV",
+    "city": "Local Development",
+    "region": "Local Environment",
+    "isp": "Internal Loopback",
+    "path": "/about",
+    "referrer": "http://localhost:4014/about",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+    "deviceType": "Desktop",
+    "browser": "Chrome",
+    "os": "Windows",
+    "duration": 24,
+    "screenResolution": "1366x768",
+    "exactAddress": "",
+    "locSource": "ip",
+    "createdAt": "2026-11-20T11:58:18.254Z",
+    "updatedAt": "2026-11-20T11:58:40.958Z"
+  },
+  {
     "id": "vis_1795175831607_5wrhio",
     "sessionId": "vis_1795175831607_5wrhio",
     "ip": "127.0.0.1",
@@ -14,12 +36,12 @@
     "deviceType": "Desktop",
     "browser": "Chrome",
     "os": "Windows",
-    "duration": 0,
+    "duration": 65,
     "screenResolution": "1366x768",
     "exactAddress": "",
     "locSource": "ip",
     "createdAt": "2026-11-20T11:57:13.888Z",
-    "updatedAt": "2026-11-20T11:57:13.888Z"
+    "updatedAt": "2026-11-20T11:58:16.956Z"
   },
   {
     "id": "vis_1795175807255_uxj33m",
