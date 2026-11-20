@@ -211,16 +211,16 @@ const formatDuration = (seconds?: number) => {
 };
 
 const isAiBot = (name: string = '') =>
-  /gpt|chatgpt|openai|claude|anthropic|perplexity|deepseek|bytespider|amazonbot|cohere|diffbot|ccbot|gemini|google-extended|youbot/i.test(name);
+  /gpt|chatgpt|openai|claude|anthropic|perplexity|deepseek|bytespider|amazonbot|cohere|diffbot|ccbot|gemini|google-extended|youbot|mistral|grok|xai|tavily|firecrawl|kagi|duckassist/i.test(name);
 
 const isSearchBot = (name: string = '') =>
-  /googlebot|google inspection|bingbot|msnbot|bingpreview|yandex|baidu|duckduck|slurp|yahoo|applebot|petalbot|yeti|seznam|sogou/i.test(name);
+  /googlebot|google inspection|bingbot|msnbot|bingpreview|yandex|baidu|duckduck|slurp|yahoo|applebot|petalbot|yeti|seznam|sogou|brave|qwant|mojeek|360spider|coccoc/i.test(name);
 
 const isSeoBot = (name: string = '') =>
   /ahrefs|semrush|moz|dotbot|rogerbot|screaming frog|sitebulb|uptimerobot|pingdom/i.test(name);
 
 const isSocialBot = (name: string = '') =>
-  /facebook|meta|twitter|linkedin|whatsapp|telegram|slack|discord|pinterest|reddit|skype|mastodon/i.test(name);
+  /facebook|meta|twitter|linkedin|whatsapp|telegram|slack|discord|pinterest|reddit|skype|mastodon|threads|bluesky|bsky|snapchat/i.test(name);
 
 const getBotCategoryMeta = (botName: string = '') => {
   if (isAiBot(botName)) {

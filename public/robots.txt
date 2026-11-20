@@ -3,7 +3,7 @@ Allow: /
 Disallow: /codemineralbase/
 Disallow: /api/admin/
 
-# Search Engine Crawlers
+# Major Search Engine Crawlers
 User-agent: Googlebot
 Allow: /
 Disallow: /codemineralbase/
@@ -19,41 +19,210 @@ Allow: /
 Disallow: /codemineralbase/
 Disallow: /api/admin/
 
+User-agent: Slurp
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: DuckDuckBot
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: Baiduspider
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: YandexBot
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: Yeti
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: SeznamBot
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: PetalBot
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: BraveBot
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: Qwantify
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: MojeekBot
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: Sogou web spider
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: 360Spider
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: CocCocBot
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
 # AI Search & LLM Crawlers (GEO / Answer Engine Optimization)
 User-agent: GPTBot
 Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
 
 User-agent: Claude-Web
 Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: anthropic-ai
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: DeepSeekBot
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: Meta-ExternalAgent
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: Meta-ExternalFetcher
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: FacebookBot
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: MistralAI
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: MistralBot
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: Grok
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: xai-bot
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
 
 User-agent: Applebot
 Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
 
 User-agent: ByteSpider
 Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
 
 User-agent: Diffbot
 Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
 
 User-agent: Cohere-ai
 Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: CCBot
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: Amazonbot
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: YouBot
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: TavilyBot
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: FirecrawlAgent
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: KagiBot
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
+
+User-agent: DuckAssistBot
+Allow: /
+Disallow: /codemineralbase/
+Disallow: /api/admin/
 
 Sitemap: https://www.codeminerals.com/sitemap.xml
