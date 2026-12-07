@@ -68,9 +68,9 @@ const organizationSchema = {
     longitude: 77.3079,
   },
   areaServed: [
-    { '@type': 'City', name: 'Delhi', '@id': 'https://www.wikidata.org/wiki/Q1353' },
+    { '@type': 'City', name: 'Delhi', sameAs: 'https://www.wikidata.org/wiki/Q1353' },
     { '@type': 'AdministrativeArea', name: 'Delhi NCR' },
-    { '@type': 'Country', name: 'India', '@id': 'https://www.wikidata.org/wiki/Q668' },
+    { '@type': 'Country', name: 'India', sameAs: 'https://www.wikidata.org/wiki/Q668' },
     { '@type': 'Country', name: 'United States' },
     { '@type': 'Country', name: 'United Kingdom' },
     { '@type': 'AdministrativeArea', name: 'Worldwide' },
@@ -114,6 +114,9 @@ const organizationSchema = {
       name: s.title,
       description: s.shortDescription,
       url: `https://www.codeminerals.com/services/${s.slug}`,
+      provider: {
+        '@id': 'https://www.codeminerals.com/#organization',
+      },
     })),
   },
   knowsAbout: [
@@ -157,14 +160,6 @@ const websiteSchema = {
     '@id': 'https://www.codeminerals.com/#organization',
   },
   inLanguage: 'en-US',
-  hasPart: [
-    {
-      '@type': 'WebPage',
-      name: 'Our Latest Blog & Engineering Insights',
-      url: 'https://www.codeminerals.com/blogs',
-      description: 'Read the newest published engineering articles, SaaS architecture deep-dives, and AI automation guides from Code Minerals.',
-    },
-  ],
 };
 
 const siteNavigationSchema = {
@@ -258,9 +253,16 @@ const webPageSchema = {
   inLanguage: 'en-US',
 };
 
+const stripContext = ({ '@context': _ctx, ...rest }: Record<string, unknown>) => rest;
+
 const defaultGraphSchema = {
   '@context': 'https://schema.org',
-  '@graph': [organizationSchema, websiteSchema, webPageSchema, siteNavigationSchema],
+  '@graph': [
+    stripContext(organizationSchema),
+    stripContext(websiteSchema),
+    stripContext(webPageSchema),
+    stripContext(siteNavigationSchema),
+  ],
 };
 
 const schemaMap: Record<string, Record<string, unknown>> = {
