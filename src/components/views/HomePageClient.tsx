@@ -310,7 +310,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                       />
                     </Box>
 
-                    <Typography variant="h5" sx={{ fontWeight: 900, color: '#ffffff', mb: 2, fontSize: '1.25rem' }}>
+                    <Typography variant="h5" component="h2" sx={{ fontWeight: 900, color: '#ffffff', mb: 2, fontSize: '1.25rem' }}>
                       OUR CORE PRACTICES
                     </Typography>
 
@@ -334,7 +334,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                           }}
                         >
                           <Box sx={{ pr: 1 }}>
-                            <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#ffffff', fontSize: '0.88rem' }}>
+                            <Typography variant="subtitle2" component="h3" sx={{ fontWeight: 900, color: '#ffffff', fontSize: '0.88rem' }}>
                               {practice.icon} {practice.name}
                             </Typography>
                             <Typography variant="caption" sx={{ color: '#AAAAAA', display: 'block', fontSize: '0.7rem', lineHeight: 1.3, mt: 0.3 }}>
@@ -364,7 +364,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
         <Box component="section" data-gsap-section sx={{ py: { xs: 6, sm: 8, md: 10 }, borderBottom: '6px solid #121212', backgroundColor: '#F0F0F0' }}>
           <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 3, md: 4 } }}>
             <Box sx={{ mb: { xs: 4, md: 6 } }} data-gsap-title>
-              <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.1em' }}>
+              <Typography variant="subtitle2" component="p" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.1em' }}>
                 01 / WHAT WE DO
               </Typography>
               <Typography variant="h2" sx={{ fontSize: { xs: '1.65rem', sm: '2.2rem', md: '3rem' }, mt: 1 }}>
@@ -417,7 +417,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                         borderRadius: 0,
                       }}
                     />
-                    <Typography variant="h4" sx={{ fontWeight: 900, color: '#121212', mb: 1.5, fontSize: { xs: '1.3rem', md: '1.5rem' } }}>
+                    <Typography variant="h4" component="h3" sx={{ fontWeight: 900, color: '#121212', mb: 1.5, fontSize: { xs: '1.3rem', md: '1.5rem' } }}>
                       {p.title}
                     </Typography>
                     <Typography variant="body1" sx={{ color: '#444444', lineHeight: 1.6, fontWeight: 500, fontSize: { xs: '0.92rem', md: '1rem' } }}>
@@ -434,7 +434,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
         <Box id="capabilities" component="section" data-gsap-section sx={{ py: { xs: 6, sm: 8, md: 10 }, borderBottom: '6px solid #121212', backgroundColor: '#ffffff' }}>
           <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 3, md: 4 } }}>
             <Box sx={{ mb: { xs: 4, md: 6 } }} data-gsap-title>
-              <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#1040C0', letterSpacing: '0.1em' }}>
+              <Typography variant="subtitle2" component="p" sx={{ fontWeight: 900, color: '#1040C0', letterSpacing: '0.1em' }}>
                 02 / CORE CAPABILITIES
               </Typography>
               <Typography variant="h2" sx={{ fontSize: { xs: '1.65rem', sm: '2.2rem', md: '3rem' }, mt: 1 }}>
@@ -494,7 +494,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                           }}
                         />
                       </Box>
-                      <Typography variant="h5" sx={{ fontWeight: 900, mb: 1, fontSize: '1.2rem' }}>
+                      <Typography variant="h5" component="h3" sx={{ fontWeight: 900, mb: 1, fontSize: '1.2rem' }}>
                         {s.offer}
                       </Typography>
                       <Typography variant="body2" sx={{ color: '#444444', lineHeight: 1.55, flexGrow: 1, mb: 2.5, fontSize: '0.9rem' }}>
@@ -552,7 +552,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
         {/* 4. THE CODE MINERALS STANDARD */}
         <Box component="section" data-gsap-section sx={{ py: { xs: 6, sm: 8, md: 10 }, borderBottom: '6px solid #121212', backgroundColor: '#121212', color: '#ffffff' }}>
           <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 3, md: 4 } }}>
-            <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#F0C020', letterSpacing: '0.1em', mb: 1 }}>
+            <Typography variant="subtitle2" component="p" sx={{ fontWeight: 900, color: '#F0C020', letterSpacing: '0.1em', mb: 1 }}>
               03 / THE CODE MINERALS STANDARD
             </Typography>
             <Typography variant="h2" sx={{ fontSize: { xs: '1.65rem', sm: '2.2rem', md: '3rem' }, mb: { xs: 3.5, md: 5 }, color: '#ffffff' }}>
@@ -585,7 +585,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
         <Box id="process" component="section" data-gsap-section sx={{ py: { xs: 6, sm: 8, md: 10 }, borderBottom: '6px solid #121212', backgroundColor: '#ffffff' }}>
           <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 3, md: 4 } }}>
             <Box sx={{ mb: { xs: 4, md: 6 } }} data-gsap-title>
-              <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.1em' }}>
+              <Typography variant="subtitle2" component="p" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.1em' }}>
                 04 / OUR PROCESS
               </Typography>
               <Typography variant="h2" sx={{ fontSize: { xs: '1.65rem', sm: '2.2rem', md: '3rem' }, mt: 1 }}>
@@ -619,7 +619,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                       <Typography variant="caption" sx={{ fontWeight: 900, letterSpacing: '0.1em', opacity: 0.9, fontSize: '0.72rem' }}>
                         STEP {s.step}
                       </Typography>
-                      <Typography variant="h5" sx={{ fontWeight: 900, mt: 0.5, fontSize: '1.25rem' }}>
+                      <Typography variant="h5" component="h3" sx={{ fontWeight: 900, mt: 0.5, fontSize: '1.25rem' }}>
                         {s.title}
                       </Typography>
                     </Box>
@@ -645,7 +645,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
         <Box id="work" component="section" data-gsap-section sx={{ py: { xs: 6, sm: 8, md: 10 }, borderBottom: '6px solid #121212', backgroundColor: '#F0F0F0' }}>
           <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 3, md: 4 } }}>
             <Box sx={{ mb: { xs: 4, md: 6 } }} data-gsap-title>
-              <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#1040C0', letterSpacing: '0.1em' }}>
+              <Typography variant="subtitle2" component="p" sx={{ fontWeight: 900, color: '#1040C0', letterSpacing: '0.1em' }}>
                 05 / SELECTED WORK
               </Typography>
               <Typography variant="h2" sx={{ fontSize: { xs: '1.65rem', sm: '2.2rem', md: '3rem' }, mt: 1 }}>
@@ -679,7 +679,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                         </Typography>
                       </Box>
 
-                      <Typography variant="h5" sx={{ fontWeight: 900, mb: 1, fontSize: '1.25rem' }}>
+                      <Typography variant="h5" component="h3" sx={{ fontWeight: 900, mb: 1, fontSize: '1.25rem' }}>
                         {project.title}
                       </Typography>
                       <Typography variant="body2" sx={{ color: '#444444', mb: 2.5, flexGrow: 1, lineHeight: 1.6, fontSize: '0.9rem' }}>
@@ -717,7 +717,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
         <Box component="section" data-gsap-section sx={{ py: { xs: 6, sm: 8, md: 10 }, borderBottom: '6px solid #121212', backgroundColor: '#ffffff' }}>
           <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 3, md: 4 } }}>
             <Box sx={{ mb: { xs: 4, md: 6 }, textAlign: 'center' }} data-gsap-title>
-              <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#1040C0', letterSpacing: '0.1em' }}>
+              <Typography variant="subtitle2" component="p" sx={{ fontWeight: 900, color: '#1040C0', letterSpacing: '0.1em' }}>
                 06 / FREQUENTLY ASKED QUESTIONS
               </Typography>
               <Typography variant="h2" sx={{ fontSize: { xs: '1.65rem', sm: '2.2rem', md: '3rem' }, mt: 1 }}>
@@ -735,10 +735,10 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
             <Container maxWidth="xl">
               <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
                 <Box>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#F0C020', letterSpacing: '0.1em' }}>
+                  <Typography variant="subtitle2" component="p" sx={{ fontWeight: 900, color: '#F0C020', letterSpacing: '0.1em' }}>
                     07 / ENGINEERING PERSPECTIVES
                   </Typography>
-                  <Typography variant="h3" sx={{ fontSize: { xs: '1.8rem', md: '2.6rem' }, color: '#ffffff', fontWeight: 900 }}>
+                  <Typography variant="h3" component="h2" sx={{ fontSize: { xs: '1.8rem', md: '2.6rem' }, color: '#ffffff', fontWeight: 900 }}>
                     LATEST ARTICLES &amp; GUIDES
                   </Typography>
                 </Box>
@@ -769,7 +769,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                       <Typography variant="caption" sx={{ color: '#F0C020', fontWeight: 800, mb: 1, display: 'block' }}>
                         {b.category || 'TECH'} • {b.readTime || '5 min read'}
                       </Typography>
-                      <Typography variant="h5" sx={{ fontWeight: 900, color: '#ffffff', mb: 1, fontSize: '1.2rem' }}>
+                      <Typography variant="h5" component="h3" sx={{ fontWeight: 900, color: '#ffffff', mb: 1, fontSize: '1.2rem' }}>
                         {b.title}
                       </Typography>
                       <Typography variant="body2" sx={{ color: '#AAAAAA', lineHeight: 1.6 }}>
@@ -788,14 +788,14 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
           <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 3, md: 4 } }}>
             <Grid container spacing={{ xs: 4, md: 6 }} sx={{ alignItems: 'flex-start' }}>
               <Grid size={{ xs: 12, md: 5 }} data-gsap-card>
-                <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#121212', letterSpacing: '0.1em' }}>
+                <Typography variant="subtitle2" component="p" sx={{ fontWeight: 900, color: '#121212', letterSpacing: '0.1em' }}>
                   START A CONVERSATION
                 </Typography>
                 <Typography variant="h2" sx={{ fontSize: { xs: '1.75rem', sm: '2.4rem', md: '3.2rem' }, mt: 1, mb: 2.5 }}>
                   HAVE A PROJECT IN MIND?
                 </Typography>
                 <Typography variant="body1" sx={{ color: '#121212', fontSize: { xs: '1rem', md: '1.15rem' }, mb: 3.5, fontWeight: 600, lineHeight: 1.6 }}>
-                  Tell us about your digital product, web application, or mobile app idea. Our software engineering team will review your requirements and respond within one business day.
+                  Yes—tell us about your digital product, web application, or mobile app idea. Our software engineering team will review your requirements and respond within one business day.
                 </Typography>
 
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 3.5 }}>
@@ -816,7 +816,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                   <Typography variant="caption" sx={{ fontWeight: 900, color: '#D02020', display: 'block', mb: 0.5 }}>
                     DIRECT EMAIL
                   </Typography>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 900 }}>
+                  <Typography variant="subtitle1" component="p" sx={{ fontWeight: 900 }}>
                     hello@codeminerals.com
                   </Typography>
                   <Typography variant="caption" sx={{ color: '#666666', fontWeight: 700 }}>
@@ -836,7 +836,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                     p: { xs: 2.5, sm: 4, md: 5 },
                   }}
                 >
-                  <Typography variant="h4" sx={{ mb: 2.5, color: '#D02020', fontWeight: 900, fontSize: { xs: '1.4rem', md: '1.8rem' } }}>
+                  <Typography variant="h4" component="h3" sx={{ mb: 2.5, color: '#D02020', fontWeight: 900, fontSize: { xs: '1.4rem', md: '1.8rem' } }}>
                     PROJECT INQUIRY
                   </Typography>
 

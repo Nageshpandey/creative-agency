@@ -61,7 +61,7 @@ export default function Footer() {
               }}
             >
               <Box>
-                <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.12em', mb: 0.5 }}>
+                <Typography variant="subtitle2" component="p" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.12em', mb: 0.5 }}>
                   READY TO BUILD OR ACCELERATE?
                 </Typography>
                 <Typography variant="h2" sx={{ fontSize: { xs: '1.8rem', md: '2.8rem' }, color: '#121212', lineHeight: 1.1, fontWeight: 900 }}>
@@ -115,7 +115,7 @@ export default function Footer() {
               >
                 <Box sx={{ width: 14, height: 14, backgroundColor: '#F0C020' }} />
               </Box>
-              <Typography variant="h5" sx={{ fontWeight: 900, color: '#ffffff', letterSpacing: '-0.02em' }}>
+              <Typography variant="h5" component="span" sx={{ fontWeight: 900, color: '#ffffff', letterSpacing: '-0.02em' }}>
                 CODE MINERALS
               </Typography>
             </Box>
@@ -158,6 +158,7 @@ export default function Footer() {
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
             <Typography
               variant="h6"
+              component="h3"
               sx={{
                 color: '#F0C020',
                 mb: 2,
@@ -195,6 +196,7 @@ export default function Footer() {
           <Grid size={{ xs: 6, sm: 6, md: 2.5 }}>
             <Typography
               variant="h6"
+              component="h3"
               sx={{
                 color: '#F0C020',
                 mb: 2,
@@ -239,6 +241,7 @@ export default function Footer() {
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
             <Typography
               variant="h6"
+              component="h3"
               sx={{
                 color: '#F0C020',
                 mb: 2,
@@ -268,7 +271,7 @@ export default function Footer() {
                   EMAIL INQUIRIES
                 </Typography>
               </Box>
-              <Typography variant="subtitle2" sx={{ fontWeight: 900 }}>
+              <Typography variant="subtitle2" component="p" sx={{ fontWeight: 900 }}>
                 hello@codeminerals.com
               </Typography>
               <Typography variant="caption" sx={{ color: '#444444', fontWeight: 700, display: 'block', mt: 0.5 }}>

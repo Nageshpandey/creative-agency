@@ -56,6 +56,7 @@ export default function Navbar() {
               </Box>
               <Typography
                 variant="h5"
+                component="span"
                 sx={{
                   fontWeight: 900,
                   letterSpacing: '-0.03em',
@@ -156,7 +157,7 @@ export default function Navbar() {
         }}
       >
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
-          <Typography variant="h6" sx={{ fontWeight: 900 }}>
+          <Typography variant="h6" component="span" sx={{ fontWeight: 900 }}>
             CODE MINERALS
           </Typography>
           <IconButton

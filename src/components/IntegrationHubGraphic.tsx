@@ -298,6 +298,7 @@ export default function IntegrationHubGraphic() {
           </Box>
           <Typography
             variant="subtitle2"
+            component="span"
             sx={{
               fontFamily: 'Space Grotesk, sans-serif',
               fontWeight: 900,

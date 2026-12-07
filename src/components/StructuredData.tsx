@@ -98,6 +98,14 @@ const organizationSchema = {
     jobTitle: 'Founder',
     url: 'https://www.codeminerals.com/about',
   },
+  openingHoursSpecification: [
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+      opens: '10:00',
+      closes: '19:00',
+    },
+  ],
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
     name: 'Software Engineering & IT Services',
@@ -224,9 +232,35 @@ const faqSchema = {
   })),
 };
 
+const webPageSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  '@id': 'https://www.codeminerals.com/#webpage',
+  url: 'https://www.codeminerals.com/',
+  name: 'Web, Mobile & AI Software Engineering | Code Minerals',
+  description:
+    'Code Minerals builds fast web platforms, SaaS products, mobile apps, and AI automations with clean architecture and transparent delivery.',
+  isPartOf: {
+    '@id': 'https://www.codeminerals.com/#website',
+  },
+  about: {
+    '@id': 'https://www.codeminerals.com/#organization',
+  },
+  mainEntity: {
+    '@id': 'https://www.codeminerals.com/#organization',
+  },
+  publisher: {
+    '@id': 'https://www.codeminerals.com/#organization',
+  },
+  primaryImageOfPage: {
+    '@id': 'https://www.codeminerals.com/#websiteImage',
+  },
+  inLanguage: 'en-US',
+};
+
 const defaultGraphSchema = {
   '@context': 'https://schema.org',
-  '@graph': [organizationSchema, websiteSchema, siteNavigationSchema],
+  '@graph': [organizationSchema, websiteSchema, webPageSchema, siteNavigationSchema],
 };
 
 const schemaMap: Record<string, Record<string, unknown>> = {
