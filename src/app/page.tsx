@@ -38,7 +38,7 @@ export const metadata: Metadata = {
 
 import { getBlogsFromStore } from '@/lib/blogStore';
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export default async function HomePage() {
   let latestBlogs: any[] = [];

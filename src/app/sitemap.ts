@@ -3,8 +3,7 @@ import { servicesData } from '@/data/servicesData';
 import { workData } from '@/data/workData';
 import { getBlogsFromStore } from '@/lib/blogStore';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 3600;
 
 function parseSafeDate(dateInput?: string | Date): Date {
   if (!dateInput) return new Date();

@@ -2,8 +2,7 @@ import type { Metadata } from 'next';
 import { getBlogsFromStore } from '@/lib/blogStore';
 import BlogsPageClient from '@/components/views/BlogsPageClient';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: 'SaaS Architecture & AI Engineering Journal',

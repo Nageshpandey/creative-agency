@@ -7,15 +7,20 @@ const BOT_REGEX =
 
 
 export async function middleware(req: NextRequest) {
+  const pathname = req.nextUrl.pathname;
+  if (
+    pathname.startsWith('/api/') ||
+    pathname.startsWith('/_next/') ||
+    /\.(?:svg|png|jpg|jpeg|webp|gif|ico|css|js|woff2?|txt|xml|json|map)$/i.test(pathname)
+  ) {
+    return NextResponse.next();
+  }
+
   const ua = req.headers.get('user-agent') || '';
 
-  // Intercept and log all search engine bots and crawlers visiting the site
+  // Intercept and log all search engine bots and crawlers visiting content pages
   if (BOT_REGEX.test(ua)) {
-    const pathname = req.nextUrl.pathname;
-
-    // Avoid logging static bundles or internal api loops
-    if (!pathname.startsWith('/api/') && !pathname.startsWith('/_next/')) {
-      const forwardedFor = req.headers.get('x-forwarded-for');
+    const forwardedFor = req.headers.get('x-forwarded-for');
       const cfIp = req.headers.get('cf-connecting-ip');
       const realIp = req.headers.get('x-real-ip');
       const clientIp =
@@ -42,7 +47,6 @@ export async function middleware(req: NextRequest) {
           referrer: req.headers.get('referer') || 'Direct Search Crawler',
         }),
       }).catch(() => {});
-    }
   }
 
   return NextResponse.next();
@@ -51,11 +55,8 @@ export async function middleware(req: NextRequest) {
 export const config = {
   matcher: [
     /*
-     * Match all request paths except:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico, icon.png
+     * Match page routes only; skip APIs, Next internals, metadata files, and static assets
      */
-    '/((?!_next/static|_next/image|favicon.ico|icon.png).*)',
+    '/((?!api/|_next/static|_next/image|favicon.ico|icon.png|apple-icon.png|opengraph-image|robots.txt|sitemap.xml|feed.xml|llms.txt|llms-full.txt).*)',
   ],
 };
