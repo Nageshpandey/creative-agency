@@ -38,6 +38,14 @@ import MemoryIcon from '@mui/icons-material/Memory';
 import CloudIcon from '@mui/icons-material/CloudQueue';
 import SecurityIcon from '@mui/icons-material/Security';
 import SparklesIcon from '@mui/icons-material/AutoAwesome';
+
+const CORE_SERVICE_LINKS = [
+  { label: 'Web & Next.js Development', href: '/services/web-development' },
+  { label: 'Mobile App Development', href: '/services/mobile-app-development' },
+  { label: 'SaaS MVP Engineering', href: '/services/saas-development' },
+  { label: 'AI Automation & Agents', href: '/services/ai-automation-integrations' },
+  { label: 'Technical SEO & GEO', href: '/services/seo-search-engine-optimization' },
+];
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import Navbar from '@/components/Navbar';
@@ -894,6 +902,67 @@ export default function BlogDetailClient({
                       ),
                   }}
                 />
+
+                {/* Conversion CTA & Internal Service Links */}
+                <Box
+                  sx={{
+                    mt: 6,
+                    backgroundColor: '#F0C020',
+                    p: { xs: 2.5, sm: 3.5 },
+                    border: '3.5px solid #121212',
+                    boxShadow: '6px 6px 0px #121212',
+                  }}
+                >
+                  <Typography variant="h6" component="h2" sx={{ fontWeight: 900, color: '#121212', mb: 1 }}>
+                    NEED HELP BUILDING OR SCALING THIS IN PRODUCTION?
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: '#1F1F1F', fontWeight: 600, mb: 2.5 }}>
+                    Book a free 15-minute architecture &amp; Core Web Vitals audit with our engineering team, or estimate your project scope online.
+                  </Typography>
+                  <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', mb: 2.5 }}>
+                    <Link href="/contact" style={{ textDecoration: 'none' }}>
+                      <Button variant="contained" color="primary" endIcon={<ArrowForwardIcon />}>
+                        BOOK FREE AUDIT
+                      </Button>
+                    </Link>
+                    <Link href="/solutions" style={{ textDecoration: 'none' }}>
+                      <Button
+                        variant="outlined"
+                        sx={{
+                          border: '2.5px solid #121212',
+                          color: '#121212',
+                          backgroundColor: '#ffffff',
+                          fontWeight: 800,
+                          '&:hover': { backgroundColor: '#121212', color: '#ffffff' },
+                        }}
+                      >
+                        ESTIMATE PROJECT COST
+                      </Button>
+                    </Link>
+                  </Box>
+                  <Box sx={{ pt: 2, borderTop: '2px solid rgba(18,18,18,0.2)', display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
+                    <Typography variant="caption" sx={{ fontWeight: 900, color: '#121212', mr: 0.5 }}>
+                      EXPLORE SERVICES:
+                    </Typography>
+                    {CORE_SERVICE_LINKS.map((item) => (
+                      <Link key={item.href} href={item.href} style={{ textDecoration: 'none' }}>
+                        <Chip
+                          label={item.label}
+                          size="small"
+                          clickable
+                          sx={{
+                            backgroundColor: '#ffffff',
+                            color: '#121212',
+                            fontWeight: 800,
+                            border: '1.5px solid #121212',
+                            borderRadius: 0,
+                            '&:hover': { backgroundColor: '#1040C0', color: '#ffffff' },
+                          }}
+                        />
+                      </Link>
+                    ))}
+                  </Box>
+                </Box>
 
                 {/* Article Bottom Share Bar */}
                 <Box
