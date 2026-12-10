@@ -49,6 +49,24 @@ const projectTypeOptions = [
   '☁️ Cloud Architecture & Dedicated Engineering',
 ];
 
+const ENGINEERING_STACK = [
+  'Next.js 16 & React',
+  'TypeScript',
+  'Node.js & Express',
+  'Python & AI Pipelines',
+  'MongoDB & PostgreSQL',
+  'React Native (iOS/Android)',
+  'Nginx & Linux Cloud',
+  'Technical SEO & GEO',
+];
+
+const VERIFIED_PROFILES = [
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/company/code-minerals/' },
+  { label: 'GitHub', href: 'https://github.com/codeminerals' },
+  { label: 'Clutch', href: 'https://clutch.co/profile/code-minerals' },
+  { label: 'Crunchbase', href: 'https://www.crunchbase.com/organization/code-minerals' },
+];
+
 export interface HomePageBlogItem {
   id?: string;
   title: string;
@@ -663,7 +681,7 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                     <CardContent sx={{ p: { xs: 2.5, sm: 3.5 }, display: 'flex', flexDirection: 'column', height: '100%' }}>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2, alignItems: 'center' }}>
                         <Chip
-                          label="Reference build"
+                          label={project.engagementType}
                           size="small"
                           sx={{
                             backgroundColor: '#F0C020',
@@ -675,16 +693,21 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                           }}
                         />
                         <Typography variant="caption" sx={{ fontWeight: 800, color: '#666666' }}>
-                          {project.category}
+                          {project.category} • {project.year}
                         </Typography>
                       </Box>
 
                       <Typography variant="h5" component="h3" sx={{ fontWeight: 900, mb: 1, fontSize: '1.25rem' }}>
                         {project.title}
                       </Typography>
-                      <Typography variant="body2" sx={{ color: '#444444', mb: 2.5, flexGrow: 1, lineHeight: 1.6, fontSize: '0.9rem' }}>
+                      <Typography variant="body2" sx={{ color: '#444444', mb: 2, flexGrow: 1, lineHeight: 1.6, fontSize: '0.9rem' }}>
                         {project.shortDescription}
                       </Typography>
+                      {project.results?.[0] && (
+                        <Typography variant="caption" sx={{ color: '#121212', fontWeight: 700, mb: 2, display: 'block', backgroundColor: '#F7F7F7', p: 1, borderLeft: '3px solid #1040C0' }}>
+                          Outcome: {project.results[0]}
+                        </Typography>
+                      )}
 
                       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.8, mb: 3 }}>
                         {project.technologies.slice(0, 4).map((t) => (
@@ -726,6 +749,136 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
             </Box>
 
             <BauhausAccordion />
+          </Container>
+        </Box>
+
+        {/* 8. STUDIO LEADERSHIP, CREDENTIALS & ACCOUNTABILITY (E-E-A-T) */}
+        <Box component="section" data-gsap-section sx={{ py: { xs: 6, sm: 8, md: 9 }, borderBottom: '6px solid #121212', backgroundColor: '#F0F0F0' }}>
+          <Container maxWidth="xl" sx={{ px: { xs: 2.5, sm: 3, md: 4 } }}>
+            <Grid container spacing={4} sx={{ alignItems: 'stretch' }}>
+              <Grid size={{ xs: 12, md: 6 }} data-gsap-card>
+                <Paper
+                  elevation={0}
+                  sx={{
+                    p: { xs: 3, sm: 4 },
+                    height: '100%',
+                    backgroundColor: '#ffffff',
+                    border: '4px solid #121212',
+                    boxShadow: '6px 6px 0px #121212',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                  }}
+                >
+                  <Box>
+                    <Typography variant="subtitle2" component="p" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.1em', mb: 1 }}>
+                      LEADERSHIP &amp; ACCOUNTABILITY
+                    </Typography>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2.5 }}>
+                      <Box
+                        component="img"
+                        src="/icon.png"
+                        alt="Code Minerals Engineering Studio Emblem"
+                        width={56}
+                        height={56}
+                        sx={{
+                          width: 56,
+                          height: 56,
+                          border: '3px solid #121212',
+                          backgroundColor: '#ffffff',
+                          objectFit: 'contain',
+                          flexShrink: 0,
+                        }}
+                      />
+                      <Box>
+                        <Typography variant="h4" component="h2" sx={{ fontWeight: 900, color: '#121212', fontSize: { xs: '1.35rem', md: '1.6rem' } }}>
+                          Founded by Nikita Pandey
+                        </Typography>
+                        <Typography variant="body2" sx={{ fontWeight: 700, color: '#444444' }}>
+                          Code Minerals • Software &amp; AI Engineering Studio (Est. 2024, Delhi NCR)
+                        </Typography>
+                      </Box>
+                    </Box>
+                    <Typography variant="body1" sx={{ color: '#333333', lineHeight: 1.65, mb: 3, fontSize: { xs: '0.94rem', md: '1rem' } }}>
+                      Every project is led directly by our core engineering team in New Ashok Nagar, Delhi. We write clean, maintainable TypeScript and Python systems with full GitHub repository handover and mutual NDA protection.
+                    </Typography>
+                  </Box>
+
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.2 }}>
+                    <Button component={Link} href="/about" variant="contained" size="small" sx={{ backgroundColor: '#121212', color: '#ffffff', fontWeight: 900 }}>
+                      ABOUT OUR STUDIO
+                    </Button>
+                    {VERIFIED_PROFILES.map((profile) => (
+                      <Button
+                        key={profile.label}
+                        component="a"
+                        href={profile.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        variant="outlined"
+                        size="small"
+                        sx={{ border: '2px solid #121212', color: '#121212', fontWeight: 800 }}
+                      >
+                        {profile.label} ↗
+                      </Button>
+                    ))}
+                  </Box>
+                </Paper>
+              </Grid>
+
+              <Grid size={{ xs: 12, md: 6 }} data-gsap-card>
+                <Paper
+                  elevation={0}
+                  sx={{
+                    p: { xs: 3, sm: 4 },
+                    height: '100%',
+                    backgroundColor: '#ffffff',
+                    border: '4px solid #121212',
+                    boxShadow: '6px 6px 0px #1040C0',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                  }}
+                >
+                  <Box>
+                    <Typography variant="subtitle2" component="p" sx={{ fontWeight: 900, color: '#1040C0', letterSpacing: '0.1em', mb: 1 }}>
+                      PRODUCTION TECH STACK
+                    </Typography>
+                    <Typography variant="h4" component="h2" sx={{ fontWeight: 900, color: '#121212', mb: 2, fontSize: { xs: '1.35rem', md: '1.6rem' } }}>
+                      ENGINEERED FOR REAL-WORLD RELIABILITY
+                    </Typography>
+                    <Typography variant="body1" sx={{ color: '#333333', lineHeight: 1.65, mb: 2.5, fontSize: { xs: '0.94rem', md: '1rem' } }}>
+                      Our specialists build across modern web, mobile, and AI stacks—combining strict static typing, automated testing, and cloud Linux infrastructure.
+                    </Typography>
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 3 }}>
+                      {ENGINEERING_STACK.map((tech) => (
+                        <Chip
+                          key={tech}
+                          label={tech}
+                          size="small"
+                          sx={{
+                            backgroundColor: '#F0C020',
+                            color: '#121212',
+                            fontWeight: 800,
+                            border: '2px solid #121212',
+                            borderRadius: 0,
+                          }}
+                        />
+                      ))}
+                    </Box>
+                  </Box>
+
+                  <Box sx={{ pt: 2, borderTop: '2px solid #E5E5E5', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
+                    <Typography variant="caption" sx={{ fontWeight: 800, color: '#121212' }}>
+                      Direct Email: hello@codeminerals.com
+                    </Typography>
+                    <Typography variant="caption" sx={{ fontWeight: 800, color: '#1040C0' }}>
+                      <Link href="/privacy" style={{ color: 'inherit', textDecoration: 'none' }}>Privacy</Link> • <Link href="/terms" style={{ color: 'inherit', textDecoration: 'none' }}>Terms &amp; SLA</Link>
+                    </Typography>
+                  </Box>
+                </Paper>
+              </Grid>
+            </Grid>
           </Container>
         </Box>
 
@@ -772,8 +925,11 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                       <Typography variant="h5" component="h3" sx={{ fontWeight: 900, color: '#ffffff', mb: 1, fontSize: '1.2rem' }}>
                         {b.title}
                       </Typography>
-                      <Typography variant="body2" sx={{ color: '#AAAAAA', lineHeight: 1.6 }}>
+                      <Typography variant="body2" sx={{ color: '#AAAAAA', lineHeight: 1.6, mb: 1.5 }}>
                         {b.excerpt}
+                      </Typography>
+                      <Typography variant="caption" sx={{ color: '#E0E0E0', fontWeight: 700, display: 'block' }}>
+                        By {b.author || 'Code Minerals Engineering Team'}
                       </Typography>
                     </Card>
                   </Grid>

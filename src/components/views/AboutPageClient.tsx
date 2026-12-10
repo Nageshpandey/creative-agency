@@ -280,11 +280,11 @@ export default function AboutPageClient() {
                       CM
                     </Box>
                     <Box>
-                      <Typography variant="subtitle1" sx={{ fontWeight: 900, color: '#121212', lineHeight: 1.2 }}>
-                        CODE MINERALS GUILD
+                      <Typography variant="subtitle1" component="p" sx={{ fontWeight: 900, color: '#121212', lineHeight: 1.2 }}>
+                        CODE MINERALS GUILD • FOUNDED BY NIKITA PANDEY
                       </Typography>
                       <Typography variant="caption" sx={{ fontWeight: 700, color: '#333333' }}>
-                        Full-Stack Software & AI Engineering Studio
+                        Full-Stack Software &amp; AI Engineering Studio • Delhi NCR, India
                       </Typography>
                     </Box>
                   </Box>
