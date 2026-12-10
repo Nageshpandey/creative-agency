@@ -282,6 +282,8 @@ interface VisitorStats {
   totalVisits: number;
   todayVisits: number;
   uniqueVisitors: number;
+  humanVisits?: number;
+  botVisits?: number;
   topCountries: Array<{ country: string; countryCode: string; count: number; percentage: number }>;
   topPages: Array<{ path: string; count: number }>;
   recentVisitors: VisitorLogItem[];
@@ -784,38 +786,45 @@ export default function AdminDashboardPage() {
     const todayCount = !isAnyVisitorFilterActive && visitorStats ? visitorStats.todayVisits : calculatedToday;
     const uniqueIPs = !isAnyVisitorFilterActive && visitorStats ? visitorStats.uniqueVisitors : calculatedUnique;
 
-    // Countries breakdown
-    const countryMap: Record<string, { countryName: string; countryCode: string; count: number }> = {};
-    list.forEach((v) => {
-      const code = v.countryCode || 'UN';
-      const name = getCountryDisplayName(v.country, code);
-      const key = name || code;
-      if (!countryMap[key]) {
-        countryMap[key] = { countryName: name, countryCode: code, count: 0 };
-      }
-      countryMap[key].count++;
-    });
+    // Use full-DB aggregations when no filter is active so percentages & top pages match totalVisits
+    const useFullDbMetrics = !isAnyVisitorFilterActive && visitorStats;
 
-    const topCountries = Object.values(countryMap)
-      .map((item) => ({
-        country: item.countryName,
-        countryCode: item.countryCode,
-        count: item.count,
-        percentage: total > 0 ? Math.round((item.count / total) * 100) : 0,
-      }))
-      .sort((a, b) => b.count - a.count);
+    let topCountries = useFullDbMetrics ? visitorStats.topCountries : [];
+    if (!useFullDbMetrics) {
+      const countryMap: Record<string, { countryName: string; countryCode: string; count: number }> = {};
+      list.forEach((v) => {
+        const code = v.countryCode || 'UN';
+        const name = getCountryDisplayName(v.country, code);
+        const key = name || code;
+        if (!countryMap[key]) {
+          countryMap[key] = { countryName: name, countryCode: code, count: 0 };
+        }
+        countryMap[key].count++;
+      });
 
-    // Pages breakdown
-    const pageMap: Record<string, number> = {};
-    list.forEach((v) => {
-      const p = v.path || '/';
-      pageMap[p] = (pageMap[p] || 0) + 1;
-    });
+      topCountries = Object.values(countryMap)
+        .map((item) => ({
+          country: item.countryName,
+          countryCode: item.countryCode,
+          count: item.count,
+          percentage: total > 0 ? Math.round((item.count / total) * 100) : 0,
+        }))
+        .sort((a, b) => b.count - a.count);
+    }
 
-    const topPages = Object.entries(pageMap)
-      .map(([path, count]) => ({ path, count }))
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 6);
+    let topPages = useFullDbMetrics ? visitorStats.topPages : [];
+    if (!useFullDbMetrics) {
+      const pageMap: Record<string, number> = {};
+      list.forEach((v) => {
+        const p = v.path || '/';
+        pageMap[p] = (pageMap[p] || 0) + 1;
+      });
+
+      topPages = Object.entries(pageMap)
+        .map(([path, count]) => ({ path, count }))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 6);
+    }
 
     const validDurations = list.filter((v) => (v.duration || 0) > 0);
     const avgDurationSeconds =
@@ -3201,7 +3210,11 @@ export default function AdminDashboardPage() {
                   {
                     label: isAnyVisitorFilterActive ? 'FILTERED SESSIONS' : 'TOTAL WEBSITE VISITS',
                     value: filteredMetrics.total,
-                    sub: isAnyVisitorFilterActive ? `Out of ${visitorStats?.totalVisits ?? 0} total recorded` : 'All recorded sessions',
+                    sub: isAnyVisitorFilterActive
+                      ? `Out of ${visitorStats?.totalVisits ?? 0} total recorded`
+                      : visitorStats?.humanVisits !== undefined
+                        ? `${visitorStats.humanVisits} Human • ${visitorStats.botVisits ?? 0} Bots`
+                        : 'All recorded sessions',
                     color: '#ffffff',
                     border: '#F0C020',
                   },

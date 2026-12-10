@@ -987,6 +987,8 @@ export async function getVisitorStats(): Promise<{
   totalVisits: number;
   todayVisits: number;
   uniqueVisitors: number;
+  humanVisits: number;
+  botVisits: number;
   topCountries: Array<{ country: string; countryCode: string; count: number; percentage: number }>;
   topPages: Array<{ path: string; count: number }>;
   recentVisitors: VisitorLogItem[];
@@ -997,20 +999,37 @@ export async function getVisitorStats(): Promise<{
   let realTotalVisits = 0;
   let realTodayVisits = 0;
   let realUniqueVisitors = 0;
+  let realBotVisits = 0;
+  let dbCountryAgg: Array<{ _id: { country?: string; countryCode?: string }; count: number }> = [];
+  let dbPageAgg: Array<{ _id: string; count: number }> = [];
 
-  // 1. Get true, uncapped total counts directly from MongoDB database
+  // 1. Get true, uncapped counts & aggregations directly from MongoDB database
   try {
     const db = await connectToDatabase();
     if (db) {
-      realTotalVisits = await VisitorLog.countDocuments();
-      realTodayVisits = await VisitorLog.countDocuments({
-        createdAt: { $gte: new Date(todayStart) },
-      });
-      const distinctIps = await VisitorLog.distinct('ip');
+      const [totalCount, todayCount, distinctIps, botCount, countryAgg, pageAgg] = await Promise.all([
+        VisitorLog.countDocuments(),
+        VisitorLog.countDocuments({ createdAt: { $gte: new Date(todayStart) } }),
+        VisitorLog.distinct('ip'),
+        VisitorLog.countDocuments({ deviceType: 'Bot' }),
+        VisitorLog.aggregate([
+          { $group: { _id: { country: '$country', countryCode: '$countryCode' }, count: { $sum: 1 } } },
+        ]),
+        VisitorLog.aggregate([
+          { $group: { _id: { $ifNull: ['$path', '/'] }, count: { $sum: 1 } } },
+          { $sort: { count: -1 } },
+          { $limit: 6 },
+        ]),
+      ]);
+      realTotalVisits = totalCount;
+      realTodayVisits = todayCount;
       realUniqueVisitors = distinctIps.length;
+      realBotVisits = botCount;
+      dbCountryAgg = countryAgg;
+      dbPageAgg = pageAgg;
     }
   } catch (err) {
-    console.warn('[VisitorStore] MongoDB countDocuments failed, using memory count:', err);
+    console.warn('[VisitorStore] MongoDB aggregation failed, using memory count:', err);
   }
 
   // 2. Fetch up to 1000 recent logs for the analytics table and breakdown charts
@@ -1090,23 +1109,36 @@ export async function getVisitorStats(): Promise<{
   const finalTotal = Math.max(realTotalVisits, logs.length);
   const finalToday = realTodayVisits || logs.filter((l) => new Date(l.createdAt).getTime() >= todayStart).length;
   const finalUnique = realUniqueVisitors || new Set(logs.map((l) => l.ip)).size;
+  const finalBots = realTotalVisits > 0 ? realBotVisits : logs.filter((l) => l.deviceType === 'Bot').length;
+  const finalHumans = Math.max(0, finalTotal - finalBots);
 
-  // Group by Country
-  const countryMap: Record<string, { count: number; countryCode: string }> = {};
-  logs.forEach((l) => {
-    let c = l.country || 'Unknown';
-    const code = l.countryCode || 'UN';
+  const normalizeCountry = (rawCountry?: string, rawCode?: string) => {
+    let c = rawCountry || 'Unknown';
+    const code = rawCode || 'UN';
     if ((c === code || c.length === 2) && code.length === 2 && code !== 'UN' && code !== 'DEV') {
       try {
         const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
         c = regionNames.of(code.toUpperCase()) || c;
       } catch {}
     }
-    if (!countryMap[c]) {
-      countryMap[c] = { count: 0, countryCode: code };
-    }
-    countryMap[c].count++;
-  });
+    return { country: c, countryCode: code };
+  };
+
+  // Group by Country (prefer full-DB aggregation when available)
+  const countryMap: Record<string, { count: number; countryCode: string }> = {};
+  if (dbCountryAgg.length > 0) {
+    dbCountryAgg.forEach((entry) => {
+      const { country, countryCode } = normalizeCountry(entry._id?.country, entry._id?.countryCode);
+      if (!countryMap[country]) countryMap[country] = { count: 0, countryCode };
+      countryMap[country].count += entry.count;
+    });
+  } else {
+    logs.forEach((l) => {
+      const { country, countryCode } = normalizeCountry(l.country, l.countryCode);
+      if (!countryMap[country]) countryMap[country] = { count: 0, countryCode };
+      countryMap[country].count++;
+    });
+  }
 
   const topCountries = Object.entries(countryMap)
     .map(([country, data]) => ({
@@ -1117,22 +1149,27 @@ export async function getVisitorStats(): Promise<{
     }))
     .sort((a, b) => b.count - a.count);
 
-  // Group by Page / Path
-  const pageMap: Record<string, number> = {};
-  logs.forEach((l) => {
-    const p = l.path || '/';
-    pageMap[p] = (pageMap[p] || 0) + 1;
-  });
-
-  const topPages = Object.entries(pageMap)
-    .map(([path, count]) => ({ path, count }))
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 6);
+  // Group by Page / Path (prefer full-DB aggregation when available)
+  const topPages =
+    dbPageAgg.length > 0
+      ? dbPageAgg.map((entry) => ({ path: entry._id || '/', count: entry.count }))
+      : Object.entries(
+          logs.reduce<Record<string, number>>((acc, l) => {
+            const p = l.path || '/';
+            acc[p] = (acc[p] || 0) + 1;
+            return acc;
+          }, {})
+        )
+          .map(([path, count]) => ({ path, count }))
+          .sort((a, b) => b.count - a.count)
+          .slice(0, 6);
 
   return {
     totalVisits: finalTotal,
     todayVisits: finalToday,
     uniqueVisitors: finalUnique,
+    humanVisits: finalHumans,
+    botVisits: finalBots,
     topCountries,
     topPages,
     recentVisitors: logs,
