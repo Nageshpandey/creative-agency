@@ -166,6 +166,11 @@ export default async function SingleBlogPostPage({
       : `https://www.codeminerals.com${blog.coverImage.startsWith('/') ? '' : '/'}${blog.coverImage}`
     : 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&h=630&q=80';
 
+  const isOrgAuthor = !blog?.author || /team|code\s*minerals/i.test(blog.author);
+  const articleWordCount = blog?.content
+    ? blog.content.replace(/<[^>]*>/g, ' ').trim().split(/\s+/).filter(Boolean).length
+    : undefined;
+
   const articleSchema = blog
     ? {
         '@context': 'https://schema.org',
@@ -176,11 +181,23 @@ export default async function SingleBlogPostPage({
         image: [coverImg],
         datePublished: blog.publishedAt,
         dateModified: blog.publishedAt,
-        author: {
-          '@type': 'Organization',
-          name: blog.author || 'Code Minerals Team',
-          url: 'https://www.codeminerals.com',
-        },
+        wordCount: articleWordCount,
+        author: isOrgAuthor
+          ? {
+              '@type': 'Organization',
+              name: blog.author || 'Code Minerals Team',
+              url: 'https://www.codeminerals.com',
+            }
+          : {
+              '@type': 'Person',
+              name: blog.author,
+              url: 'https://www.codeminerals.com/about',
+              worksFor: {
+                '@type': 'Organization',
+                name: 'Code Minerals',
+                url: 'https://www.codeminerals.com',
+              },
+            },
         publisher: {
           '@type': 'Organization',
           name: 'Code Minerals',

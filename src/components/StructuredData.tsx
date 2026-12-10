@@ -93,11 +93,9 @@ const organizationSchema = {
     },
   ],
   founder: {
-    '@type': 'Person',
-    name: 'Nikita Pandey',
-    jobTitle: 'Founder',
-    url: 'https://www.codeminerals.com/about',
+    '@id': 'https://www.codeminerals.com/#founder',
   },
+  publishingPrinciples: 'https://www.codeminerals.com/about',
   openingHoursSpecification: [
     {
       '@type': 'OpeningHoursSpecification',
@@ -147,7 +145,7 @@ const websiteSchema = {
   disambiguatingDescription:
     'Official web portal and engineering agency platform for Code Minerals (also known as Code Mineral, CodeMinerals, codemineral), specializing in custom SaaS development, Next.js architecture, and AI automation systems.',
   datePublished: '2026-08-01T00:00:00.000Z',
-  dateModified: '2026-10-16T00:00:00.000Z',
+  dateModified: '2026-12-10T00:00:00.000Z',
   image: {
     '@type': 'ImageObject',
     '@id': 'https://www.codeminerals.com/#websiteImage',
@@ -227,6 +225,36 @@ const faqSchema = {
   })),
 };
 
+const founderPersonSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  '@id': 'https://www.codeminerals.com/#founder',
+  name: 'Nikita Pandey',
+  jobTitle: 'Founder',
+  description:
+    'Founder of Code Minerals, a full-stack Next.js, SaaS, and AI engineering studio based in Delhi NCR, India.',
+  url: 'https://www.codeminerals.com/about',
+  image: 'https://www.codeminerals.com/icon.png',
+  worksFor: {
+    '@id': 'https://www.codeminerals.com/#organization',
+  },
+  affiliation: {
+    '@id': 'https://www.codeminerals.com/#organization',
+  },
+  knowsAbout: [
+    'Next.js',
+    'React',
+    'TypeScript',
+    'SaaS Architecture',
+    'AI Workflow Automation',
+    'Technical SEO',
+  ],
+  sameAs: [
+    'https://www.linkedin.com/company/code-minerals/',
+    'https://github.com/codeminerals',
+  ],
+};
+
 const webPageSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
@@ -235,6 +263,11 @@ const webPageSchema = {
   name: 'Web, Mobile & AI Software Engineering | Code Minerals',
   description:
     'Code Minerals builds fast web platforms, SaaS products, mobile apps, and AI automations with clean architecture and transparent delivery.',
+  datePublished: '2026-08-01T00:00:00.000Z',
+  dateModified: '2026-12-10T00:00:00.000Z',
+  author: {
+    '@id': 'https://www.codeminerals.com/#founder',
+  },
   isPartOf: {
     '@id': 'https://www.codeminerals.com/#website',
   },
@@ -259,6 +292,7 @@ const defaultGraphSchema = {
   '@context': 'https://schema.org',
   '@graph': [
     stripContext(organizationSchema),
+    stripContext(founderPersonSchema),
     stripContext(websiteSchema),
     stripContext(webPageSchema),
     stripContext(siteNavigationSchema),
