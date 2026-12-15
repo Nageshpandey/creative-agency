@@ -36,13 +36,14 @@ interface ReelSlide {
   badge: string;
   heading: string;
   body: string;
+  bullets?: string[];
   accent: string;
 }
 
 const REEL_WIDTH = 1080;
 const REEL_HEIGHT = 1920;
-const SLIDE_DURATION_MS = 3200;
-const ACCENT_PALETTE = ['#F0C020', '#00E676', '#38BDF8', '#F472B6', '#F0C020'];
+const SLIDE_DURATION_MS = 3500;
+const ACCENT_PALETTE = ['#F0C020', '#00E676', '#38BDF8', '#F472B6', '#FF9800', '#F0C020'];
 
 function stripHtml(html: string): string {
   return html
@@ -55,42 +56,100 @@ function stripHtml(html: string): string {
     .trim();
 }
 
+function truncateCleanly(text: string, maxChars: number): string {
+  if (!text || text.length <= maxChars) return text;
+  const sliced = text.slice(0, maxChars);
+  const lastPeriod = sliced.lastIndexOf('.');
+  if (lastPeriod >= Math.floor(maxChars * 0.55)) {
+    return sliced.slice(0, lastPeriod + 1);
+  }
+  const lastSpace = sliced.lastIndexOf(' ');
+  return `${(lastSpace > 20 ? sliced.slice(0, lastSpace) : sliced).trimEnd()}...`;
+}
+
+const GENERIC_HEADING_RE = /^(introduction|overview|conclusion|final thoughts|summary|table of contents|faq|faqs|frequently asked questions)$/i;
+
+function pickCrispSentence(rawText: string, maxChars = 155): string {
+  const sentences = rawText
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length >= 25 && !/^in this (article|guide|post)/i.test(s));
+  const best = sentences.find((s) => s.length <= maxChars) || sentences[0] || rawText;
+  return truncateCleanly(best, maxChars);
+}
+
 function buildSlidesFromBlog(blog: ReelBlogInput): ReelSlide[] {
   const slides: ReelSlide[] = [
     {
       badge: (blog.category || 'TECH INSIGHTS').toUpperCase(),
-      heading: blog.title,
-      body: stripHtml(blog.excerpt || '').slice(0, 140),
+      heading: truncateCleanly(blog.title, 100),
+      body: pickCrispSentence(stripHtml(blog.excerpt || ''), 165),
       accent: ACCENT_PALETTE[0],
     },
   ];
 
-  const headingMatches = Array.from(
-    (blog.content || '').matchAll(/<h[23][^>]*>([\s\S]*?)<\/h[23]>\s*(?:<p[^>]*>([\s\S]*?)<\/p>)?/gi)
-  );
+  const html = blog.content || '';
+  const keywords = (blog.keywords || '')
+    .toLowerCase()
+    .split(',')
+    .map((k) => k.trim())
+    .filter((k) => k.length >= 3);
 
-  headingMatches.slice(0, 3).forEach((m, idx) => {
-    const heading = stripHtml(m[1]).slice(0, 85);
-    const body = stripHtml(m[2] || '').slice(0, 150);
-    if (heading.length >= 6) {
-      slides.push({
-        badge: `KEY POINT 0${idx + 1}`,
-        heading,
-        body: body || 'Practical engineering insight from Code Minerals.',
-        accent: ACCENT_PALETTE[(idx + 1) % ACCENT_PALETTE.length],
-      });
-    }
+  const rawSections = Array.from(
+    html.matchAll(/<h[23][^>]*>([\s\S]*?)<\/h[23]>([\s\S]*?)(?=<h[23][^>]*>|$)/gi)
+  ).map((m, order) => {
+    const heading = stripHtml(m[1]).replace(/^\d+[.)]\s*/, '');
+    const sectionBodyHtml = m[2] || '';
+    const paragraphs = Array.from(sectionBodyHtml.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi))
+      .map((p) => stripHtml(p[1]))
+      .filter((t) => t.length >= 25);
+
+    const bullets = Array.from(sectionBodyHtml.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi))
+      .map((li) => truncateCleanly(stripHtml(li[1]), 72))
+      .filter((t) => t.length >= 8)
+      .slice(0, 3);
+
+    const combinedText = `${heading} ${paragraphs.join(' ')}`.toLowerCase();
+    let score = 0;
+    if (!GENERIC_HEADING_RE.test(heading)) score += 3;
+    if (bullets.length > 0) score += 4;
+    if (/\b(how|why|fix|step|best|avoid|tip|mistake|rule|check|optimize)\b/i.test(heading)) score += 2;
+    keywords.forEach((kw) => {
+      if (combinedText.includes(kw)) score += 1;
+    });
+
+    const summary = paragraphs.length > 0
+      ? pickCrispSentence(paragraphs.join(' '), 160)
+      : pickCrispSentence(stripHtml(sectionBodyHtml), 160);
+
+    return { order, score, heading: truncateCleanly(heading, 85), summary, bullets };
+  });
+
+  const selectedSections = rawSections
+    .filter((s) => s.heading.length >= 6 && (s.summary.length >= 15 || s.bullets.length > 0))
+    .sort((a, b) => b.score - a.score || a.order - b.order)
+    .slice(0, 4)
+    .sort((a, b) => a.order - b.order);
+
+  selectedSections.forEach((sec, idx) => {
+    slides.push({
+      badge: `KEY POINT 0${idx + 1}`,
+      heading: sec.heading,
+      body: sec.summary || 'Practical engineering insight from Code Minerals.',
+      bullets: sec.bullets,
+      accent: ACCENT_PALETTE[(idx + 1) % ACCENT_PALETTE.length],
+    });
   });
 
   if (slides.length === 1) {
     const sentences = stripHtml(blog.content || blog.excerpt || '')
       .split(/(?<=[.!?])\s+/)
       .filter((s) => s.length > 25);
-    sentences.slice(0, 3).forEach((sentence, idx) => {
+    sentences.slice(0, 4).forEach((sentence, idx) => {
       slides.push({
         badge: `KEY POINT 0${idx + 1}`,
-        heading: sentence.slice(0, 90),
-        body: '',
+        heading: truncateCleanly(sentence, 88),
+        body: sentences[idx + 1] ? truncateCleanly(sentences[idx + 1], 150) : '',
         accent: ACCENT_PALETTE[(idx + 1) % ACCENT_PALETTE.length],
       });
     });
@@ -99,7 +158,8 @@ function buildSlidesFromBlog(blog: ReelBlogInput): ReelSlide[] {
   slides.push({
     badge: 'FULL GUIDE LIVE',
     heading: 'Read the complete breakdown on Code Minerals',
-    body: `codeminerals.com/blogs/${blog.slug}`,
+    body: 'Direct article link is in the caption & bio.',
+    bullets: ['Blog: codeminerals.com/blogs', 'Follow: @code.minerals', 'Free Audit: codeminerals.com/contact'],
     accent: '#F0C020',
   });
 
@@ -152,7 +212,21 @@ function wrapCanvasText(
       current = candidate;
     } else {
       if (current) lines.push(current);
-      current = word;
+      // Break ultra-long unbroken tokens (e.g. URLs) so nothing ever clips off-canvas
+      if (ctx.measureText(word).width > maxWidth) {
+        let chunk = '';
+        for (const ch of word) {
+          if (ctx.measureText(chunk + ch).width <= maxWidth) {
+            chunk += ch;
+          } else {
+            if (chunk) lines.push(chunk);
+            chunk = ch;
+          }
+        }
+        current = chunk;
+      } else {
+        current = word;
+      }
     }
   }
   if (current) lines.push(current);
@@ -174,13 +248,15 @@ function drawReelFrame(
   ctx.fillStyle = '#0F0F12';
   ctx.fillRect(0, 0, REEL_WIDTH, REEL_HEIGHT);
 
-  // Subtle cover image on first & last slide (if CORS-safe)
+  // Aspect-ratio-preserving cover crop on first & last slide (if CORS-safe)
   if (coverImg && (slideIdx === 0 || slideIdx === slides.length - 1)) {
     ctx.save();
-    const scale = 1.04 + slideProgress * 0.06;
-    const drawW = REEL_WIDTH * scale;
-    const drawH = REEL_HEIGHT * scale;
-    ctx.globalAlpha = 0.28;
+    const imgRatio = coverImg.naturalWidth / Math.max(1, coverImg.naturalHeight);
+    const canvasRatio = REEL_WIDTH / REEL_HEIGHT;
+    const zoom = 1.04 + slideProgress * 0.05;
+    const drawW = (imgRatio > canvasRatio ? REEL_HEIGHT * imgRatio : REEL_WIDTH) * zoom;
+    const drawH = (imgRatio > canvasRatio ? REEL_HEIGHT : REEL_WIDTH / imgRatio) * zoom;
+    ctx.globalAlpha = 0.25;
     ctx.drawImage(coverImg, (REEL_WIDTH - drawW) / 2, (REEL_HEIGHT - drawH) / 2, drawW, drawH);
     ctx.restore();
   }
@@ -227,39 +303,63 @@ function drawReelFrame(
   ctx.font = '700 26px Inter, system-ui, sans-serif';
   ctx.fillText('@code.minerals', 72, 204);
 
-  // Category / Slide badge
+  // Content Card Frame for crisp readability over any background
   ctx.save();
   ctx.globalAlpha = ease;
+  ctx.fillStyle = 'rgba(15, 15, 20, 0.86)';
+  ctx.fillRect(52, 410 + offsetY, REEL_WIDTH - 104, 1140);
+  ctx.strokeStyle = slide.accent;
+  ctx.lineWidth = 5;
+  ctx.strokeRect(52, 410 + offsetY, REEL_WIDTH - 104, 1140);
+
+  // Category / Slide badge
   ctx.fillStyle = slide.accent;
   ctx.font = '900 30px Inter, system-ui, sans-serif';
   const badgeText = slide.badge;
-  const badgeWidth = Math.min(REEL_WIDTH - 144, ctx.measureText(badgeText).width + 56);
-  ctx.fillRect(72, 460 + offsetY, badgeWidth, 66);
+  const badgeWidth = Math.min(REEL_WIDTH - 176, ctx.measureText(badgeText).width + 56);
+  ctx.fillRect(88, 460 + offsetY, badgeWidth, 66);
   ctx.strokeStyle = '#121212';
   ctx.lineWidth = 4;
-  ctx.strokeRect(72, 460 + offsetY, badgeWidth, 66);
+  ctx.strokeRect(88, 460 + offsetY, badgeWidth, 66);
   ctx.fillStyle = '#121212';
-  ctx.fillText(badgeText, 100, 504 + offsetY);
+  ctx.fillText(badgeText, 116, 504 + offsetY);
 
   // Main slide heading
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '900 68px Inter, system-ui, sans-serif';
-  const headingLines = wrapCanvasText(ctx, slide.heading, REEL_WIDTH - 144).slice(0, 6);
-  let cursorY = 620 + offsetY;
+  ctx.font = '900 60px Inter, system-ui, sans-serif';
+  const headingLines = wrapCanvasText(ctx, slide.heading, REEL_WIDTH - 176).slice(0, 5);
+  let cursorY = 605 + offsetY;
   for (const line of headingLines) {
-    ctx.fillText(line, 72, cursorY);
-    cursorY += 86;
+    ctx.fillText(line, 88, cursorY);
+    cursorY += 76;
   }
 
   // Supporting body text
   if (slide.body) {
-    cursorY += 32;
-    ctx.fillStyle = 'rgba(255,255,255,0.84)';
-    ctx.font = '600 40px Inter, system-ui, sans-serif';
-    const bodyLines = wrapCanvasText(ctx, slide.body, REEL_WIDTH - 144).slice(0, 5);
+    cursorY += 26;
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.font = '600 37px Inter, system-ui, sans-serif';
+    const bodyLines = wrapCanvasText(ctx, slide.body, REEL_WIDTH - 176).slice(0, 6);
     for (const line of bodyLines) {
-      ctx.fillText(line, 72, cursorY);
-      cursorY += 56;
+      ctx.fillText(line, 88, cursorY);
+      cursorY += 52;
+    }
+  }
+
+  // Optional bullet takeaways for richer slide details
+  if (slide.bullets && slide.bullets.length > 0) {
+    cursorY += 28;
+    ctx.font = '700 34px Inter, system-ui, sans-serif';
+    for (const bullet of slide.bullets) {
+      ctx.fillStyle = slide.accent;
+      ctx.fillText('▸', 88, cursorY);
+      ctx.fillStyle = '#F5F5F5';
+      const bLines = wrapCanvasText(ctx, bullet, REEL_WIDTH - 224).slice(0, 2);
+      for (const bLine of bLines) {
+        ctx.fillText(bLine, 132, cursorY);
+        cursorY += 46;
+      }
+      cursorY += 12;
     }
   }
   ctx.restore();
@@ -285,18 +385,24 @@ export default function InstagramReelModal({ blog, onClose }: InstagramReelModal
   const [copied, setCopied] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const slides = useMemo(() => (blog ? buildSlidesFromBlog(blog) : []), [blog]);
+  const autoSlides = useMemo(() => (blog ? buildSlidesFromBlog(blog) : []), [blog]);
+  const [slides, setSlides] = useState<ReelSlide[]>([]);
 
   useEffect(() => {
     if (!blog) return;
+    setSlides(autoSlides);
     setVideoUrl((prev) => {
       if (prev) URL.revokeObjectURL(prev);
       return null;
     });
     setProgress(0);
     setErrorMsg(null);
-    setCaption(buildInstagramCaption(blog, slides));
-  }, [blog, slides]);
+    setCaption(buildInstagramCaption(blog, autoSlides));
+  }, [blog, autoSlides]);
+
+  const handleSlideHeadingChange = (idx: number, value: string) => {
+    setSlides((prev) => prev.map((s, i) => (i === idx ? { ...s, heading: value } : s)));
+  };
 
   // Draw preview frame when modal opens (after Dialog portal mounts)
   const drawInitialPreview = () => {
@@ -592,7 +698,7 @@ export default function InstagramReelModal({ blog, onClose }: InstagramReelModal
 
               <TextField
                 multiline
-                rows={8}
+                rows={5}
                 fullWidth
                 value={caption}
                 onChange={(e) => setCaption(e.target.value)}
@@ -614,6 +720,44 @@ export default function InstagramReelModal({ blog, onClose }: InstagramReelModal
                   },
                 }}
               />
+            </Box>
+
+            {/* Quick Slide Headlines Editor */}
+            <Box>
+              <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#00E676', mb: 1 }}>
+                FINALIZED REEL SLIDES (EDITABLE BEFORE GENERATE)
+              </Typography>
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, maxHeight: 190, overflowY: 'auto', pr: 0.5 }}>
+                {slides.map((s, idx) => (
+                  <TextField
+                    key={idx}
+                    size="small"
+                    fullWidth
+                    label={`${s.badge} (Slide ${idx + 1})`}
+                    value={s.heading}
+                    onChange={(e) => handleSlideHeadingChange(idx, e.target.value)}
+                    slotProps={{
+                      htmlInput: {
+                        style: {
+                          color: '#F5F5F5',
+                          WebkitTextFillColor: '#F5F5F5',
+                          fontSize: '0.82rem',
+                        },
+                      },
+                      inputLabel: {
+                        style: { color: s.accent, fontWeight: 800, fontSize: '0.75rem' },
+                      },
+                    }}
+                    sx={{
+                      '& .MuiOutlinedInput-root': {
+                        backgroundColor: '#0F0F12',
+                        borderRadius: 0,
+                        '& fieldset': { borderColor: '#333333' },
+                      },
+                    }}
+                  />
+                ))}
+              </Box>
             </Box>
           </Box>
         </Box>
