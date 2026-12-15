@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import HomePageClient from '@/components/views/HomePageClient';
+import StructuredData from '@/components/StructuredData';
 
 export const metadata: Metadata = {
   title: {
@@ -49,5 +50,10 @@ export default async function HomePage() {
     console.error('[HomePage] Error loading latest blogs:', err);
   }
 
-  return <HomePageClient latestBlogs={latestBlogs} />;
+  return (
+    <>
+      <StructuredData type="FAQPage" />
+      <HomePageClient latestBlogs={latestBlogs} />
+    </>
+  );
 }

@@ -850,20 +850,21 @@ export default function Home({ latestBlogs = [] }: HomePageClientProps) {
                     <Typography variant="body1" sx={{ color: '#333333', lineHeight: 1.65, mb: 2.5, fontSize: { xs: '0.94rem', md: '1rem' } }}>
                       Our specialists build across modern web, mobile, and AI stacks—combining strict static typing, automated testing, and cloud Linux infrastructure.
                     </Typography>
-                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 3 }}>
+                    <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'flex', flexWrap: 'wrap', gap: 1, mb: 3 }}>
                       {ENGINEERING_STACK.map((tech) => (
-                        <Chip
-                          key={tech}
-                          label={tech}
-                          size="small"
-                          sx={{
-                            backgroundColor: '#F0C020',
-                            color: '#121212',
-                            fontWeight: 800,
-                            border: '2px solid #121212',
-                            borderRadius: 0,
-                          }}
-                        />
+                        <Box component="li" key={tech} sx={{ display: 'inline-flex' }}>
+                          <Chip
+                            label={tech}
+                            size="small"
+                            sx={{
+                              backgroundColor: '#F0C020',
+                              color: '#121212',
+                              fontWeight: 800,
+                              border: '2px solid #121212',
+                              borderRadius: 0,
+                            }}
+                          />
+                        </Box>
                       ))}
                     </Box>
                   </Box>
