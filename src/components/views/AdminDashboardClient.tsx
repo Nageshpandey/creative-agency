@@ -58,6 +58,8 @@ import ClearAllIcon from '@mui/icons-material/ClearAll';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import ComputerIcon from '@mui/icons-material/Computer';
+import MovieCreationIcon from '@mui/icons-material/MovieCreation';
+import InstagramReelModal, { type ReelBlogInput } from '@/components/admin/InstagramReelModal';
 import SmartphoneIcon from '@mui/icons-material/Smartphone';
 import TabletIcon from '@mui/icons-material/Tablet';
 import SmartToyIcon from '@mui/icons-material/SmartToy';
@@ -903,6 +905,7 @@ export default function AdminDashboardPage() {
   }, [searchBlogsQuery]);
 
   // Blog Editor Modal State
+  const [reelTargetBlog, setReelTargetBlog] = useState<ReelBlogInput | null>(null);
   const [editorOpen, setEditorOpen] = useState<boolean>(false);
   const [editingBlogId, setEditingBlogId] = useState<string | null>(null); // null = create new
   const [blogFormData, setBlogFormData] = useState<{
@@ -2677,6 +2680,16 @@ export default function AdminDashboardPage() {
                                 }}
                               >
                                 {b.status === 'Published' ? <UnpublishedIcon fontSize="small" /> : <PublishIcon fontSize="small" />}
+                              </IconButton>
+                            </Tooltip>
+
+                            <Tooltip title="Generate Instagram Reel Video (Free)">
+                              <IconButton
+                                size="small"
+                                onClick={() => setReelTargetBlog(b)}
+                                sx={{ color: '#E1306C', border: '1px solid #E1306C', borderRadius: 0 }}
+                              >
+                                <MovieCreationIcon fontSize="small" />
                               </IconButton>
                             </Tooltip>
 
@@ -5691,6 +5704,9 @@ export default function AdminDashboardPage() {
           </Button>
         </DialogActions>
       </Dialog>
+
+      {/* Instagram Reel Generator Modal */}
+      <InstagramReelModal blog={reelTargetBlog} onClose={() => setReelTargetBlog(null)} />
 
       {/* Toast Alert */}
       <Snackbar
