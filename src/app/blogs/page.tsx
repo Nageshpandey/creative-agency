@@ -24,7 +24,7 @@ export const metadata: Metadata = {
         url: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=1200&h=630&q=80',
         width: 1200,
         height: 630,
-        alt: 'Code Minerals Journal & Engineering Blog',
+        alt: 'Code Minerals Blog',
       },
     ],
   },

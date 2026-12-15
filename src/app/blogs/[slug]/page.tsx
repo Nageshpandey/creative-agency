@@ -152,6 +152,15 @@ export async function generateMetadata({
   };
 }
 
+function extractFaqItemsFromHtml(html: string): Array<{ question: string; answer: string }> {
+  const stripTags = (s: string) => s.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const matches = Array.from(html.matchAll(/<h[23][^>]*>(.*?\?)<\/h[23]>\s*<p[^>]*>([\s\S]*?)<\/p>/gi));
+  return matches
+    .map((m) => ({ question: stripTags(m[1]), answer: stripTags(m[2]) }))
+    .filter((item) => item.question.length >= 10 && item.answer.length >= 25)
+    .slice(0, 5);
+}
+
 export default async function SingleBlogPostPage({
   params,
 }: {
@@ -182,6 +191,10 @@ export default async function SingleBlogPostPage({
         datePublished: blog.publishedAt,
         dateModified: blog.publishedAt,
         wordCount: articleWordCount,
+        inLanguage: 'en-US',
+        isPartOf: {
+          '@id': 'https://www.codeminerals.com/#website',
+        },
         author: isOrgAuthor
           ? {
               '@type': 'Organization',
@@ -248,10 +261,28 @@ export default async function SingleBlogPostPage({
     relatedBlogs = allCategoryBlogs.filter((b) => b.slug !== slug).slice(0, 3);
   }
 
+  const extractedFaqs = blog?.content ? extractFaqItemsFromHtml(blog.content) : [];
+  const faqSchema =
+    extractedFaqs.length >= 2
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: extractedFaqs.map((item) => ({
+            '@type': 'Question',
+            name: item.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: item.answer,
+            },
+          })),
+        }
+      : undefined;
+
   return (
     <>
       {articleSchema && <StructuredData data={articleSchema} />}
       {breadcrumbSchema && <StructuredData data={breadcrumbSchema} />}
+      {faqSchema && <StructuredData data={faqSchema} />}
       <BlogDetailClient initialBlog={blog} initialRelatedBlogs={relatedBlogs} />
     </>
   );

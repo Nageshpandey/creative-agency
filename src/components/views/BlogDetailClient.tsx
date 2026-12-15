@@ -46,6 +46,15 @@ const CORE_SERVICE_LINKS = [
   { label: 'AI Automation & Agents', href: '/services/ai-automation-integrations' },
   { label: 'Technical SEO & GEO', href: '/services/seo-search-engine-optimization' },
 ];
+
+function splitHtmlAtMidpoint(html: string): [string, string] {
+  const matches = Array.from(html.matchAll(/<\/p>/gi));
+  if (matches.length < 4) return [html, ''];
+  const splitIdx = matches[Math.floor(matches.length / 2)].index;
+  if (splitIdx === undefined) return [html, ''];
+  const cut = splitIdx + 4;
+  return [html.slice(0, cut), html.slice(cut)];
+}
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import Navbar from '@/components/Navbar';
@@ -890,18 +899,54 @@ export default function BlogDetailClient({
                   </Box>
                 </Box>
 
-                <div
-                  ref={contentRef}
-                  dangerouslySetInnerHTML={{
-                    __html: blog.content
-                      .replace(/<h1(\s|>)/gi, '<h2$1')
-                      .replace(/<\/h1>/gi, '</h2>')
-                      .replace(
-                        /<img\s+(?![^>]*\balt=)([^>]*)\/?>/gi,
-                        `<img alt="Illustration for ${blog.title.replace(/"/g, '&quot;')}" $1 />`
-                      ),
-                  }}
-                />
+                {(() => {
+                  const normalizedHtml = blog.content
+                    .replace(/<h1(\s|>)/gi, '<h2$1')
+                    .replace(/<\/h1>/gi, '</h2>')
+                    .replace(
+                      /<img\s+(?![^>]*\balt=)([^>]*)\/?>/gi,
+                      `<img alt="Illustration for ${blog.title.replace(/"/g, '&quot;')}" $1 />`
+                    );
+                  const [firstHalfHtml, secondHalfHtml] = splitHtmlAtMidpoint(normalizedHtml);
+
+                  return (
+                    <Box ref={contentRef}>
+                      <div dangerouslySetInnerHTML={{ __html: firstHalfHtml }} />
+                      {secondHalfHtml && (
+                        <Box
+                          sx={{
+                            my: 4,
+                            p: { xs: 2, sm: 2.5 },
+                            backgroundColor: '#FAF9F6',
+                            border: '3px solid #121212',
+                            borderLeft: '8px solid #1040C0',
+                            boxShadow: '4px 4px 0px #121212',
+                            display: 'flex',
+                            flexWrap: 'wrap',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: 2,
+                          }}
+                        >
+                          <Box sx={{ flex: '1 1 260px' }}>
+                            <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#121212' }}>
+                              SHIPPING A WEB, SAAS, OR AI PRODUCT?
+                            </Typography>
+                            <Typography variant="caption" sx={{ color: '#444444', fontWeight: 600 }}>
+                              Get a free 15-minute architecture &amp; Core Web Vitals audit from Code Minerals.
+                            </Typography>
+                          </Box>
+                          <Link href="/contact" style={{ textDecoration: 'none' }}>
+                            <Button variant="contained" color="primary" size="small" endIcon={<ArrowForwardIcon />}>
+                              FREE AUDIT
+                            </Button>
+                          </Link>
+                        </Box>
+                      )}
+                      {secondHalfHtml && <div dangerouslySetInnerHTML={{ __html: secondHalfHtml }} />}
+                    </Box>
+                  );
+                })()}
 
                 {/* Conversion CTA & Internal Service Links */}
                 <Box
@@ -961,6 +1006,64 @@ export default function BlogDetailClient({
                         />
                       </Link>
                     ))}
+                  </Box>
+                </Box>
+
+                {/* Author Bio Card */}
+                <Box
+                  sx={{
+                    mt: 4,
+                    p: { xs: 2.5, sm: 3 },
+                    backgroundColor: '#ffffff',
+                    border: '3.5px solid #121212',
+                    boxShadow: '6px 6px 0px #121212',
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: 2.5,
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <Box
+                    component="img"
+                    src="/icon.png"
+                    alt={`${blog.author || 'Code Minerals Engineering Team'} - Code Minerals`}
+                    sx={{
+                      width: 56,
+                      height: 56,
+                      border: '2.5px solid #121212',
+                      backgroundColor: '#FAF9F6',
+                      p: 0.5,
+                      flexShrink: 0,
+                    }}
+                  />
+                  <Box sx={{ flex: '1 1 240px' }}>
+                    <Typography variant="caption" sx={{ fontWeight: 900, color: '#D02020', letterSpacing: '0.08em' }}>
+                      WRITTEN BY
+                    </Typography>
+                    <Typography variant="h6" component="p" sx={{ fontWeight: 900, color: '#121212', lineHeight: 1.2 }}>
+                      {blog.author || 'Code Minerals Engineering Team'}
+                    </Typography>
+                    <Typography variant="caption" sx={{ display: 'block', color: '#555555', fontWeight: 700, mb: 1 }}>
+                      {/nikita\s+pandey/i.test(blog.author || '')
+                        ? 'Founder & Principal Architect • Code Minerals (Delhi NCR, India)'
+                        : 'Full-Stack Next.js, SaaS & AI Engineering Studio • Delhi NCR, India'}
+                    </Typography>
+                    <Typography variant="body2" sx={{ color: '#333333', fontWeight: 500, mb: 1.5 }}>
+                      Building 95+ Core Web Vitals platforms, production SaaS MVPs, and custom AI automation pipelines with transparent fixed-price delivery.
+                    </Typography>
+                    <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+                      <Link href="/about" style={{ color: '#1040C0', fontWeight: 800, fontSize: '0.82rem' }}>
+                        About Studio →
+                      </Link>
+                      <a
+                        href="https://www.linkedin.com/company/code-minerals/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ color: '#1040C0', fontWeight: 800, fontSize: '0.82rem' }}
+                      >
+                        LinkedIn →
+                      </a>
+                    </Box>
                   </Box>
                 </Box>
 
