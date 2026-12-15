@@ -298,12 +298,18 @@ export default function InstagramReelModal({ blog, onClose }: InstagramReelModal
     setCaption(buildInstagramCaption(blog, slides));
   }, [blog, slides]);
 
-  // Draw preview frame when modal opens
-  useEffect(() => {
+  // Draw preview frame when modal opens (after Dialog portal mounts)
+  const drawInitialPreview = () => {
     if (!blog || !canvasRef.current || slides.length === 0) return;
     const ctx = canvasRef.current.getContext('2d');
     if (!ctx) return;
     drawReelFrame(ctx, slides, 0, 1, null);
+  };
+
+  useEffect(() => {
+    if (!blog) return;
+    const id = setTimeout(drawInitialPreview, 80);
+    return () => clearTimeout(id);
   }, [blog, slides]);
 
   const handleGenerateVideo = async () => {
@@ -312,84 +318,110 @@ export default function InstagramReelModal({ blog, onClose }: InstagramReelModal
     setRecording(true);
     setProgress(0);
 
-    let coverImg: HTMLImageElement | null = null;
-    if (blog.coverImage) {
-      coverImg = await new Promise<HTMLImageElement | null>((resolve) => {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        const timer = setTimeout(() => resolve(null), 2500);
-        img.onload = () => {
-          clearTimeout(timer);
-          resolve(img);
-        };
-        img.onerror = () => {
-          clearTimeout(timer);
-          resolve(null);
-        };
-        img.src = blog.coverImage!;
-      });
-    }
-
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    if (!ctx || typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
-      setErrorMsg('Your browser does not support in-browser video recording. Try latest Chrome or Edge.');
-      setRecording(false);
-      return;
-    }
-
-    const mimeCandidates = [
-      'video/mp4;codecs=avc1.42E01E',
-      'video/mp4',
-      'video/webm;codecs=vp9',
-      'video/webm',
-    ];
-    const chosenMime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
-    const isMp4 = chosenMime.includes('mp4');
-    setVideoExt(isMp4 ? 'mp4' : 'webm');
-
-    const stream = canvas.captureStream(30);
-    const recorder = chosenMime
-      ? new MediaRecorder(stream, { mimeType: chosenMime, videoBitsPerSecond: 4_500_000 })
-      : new MediaRecorder(stream);
-
-    const chunks: BlobPart[] = [];
-    recorder.ondataavailable = (e) => {
-      if (e.data && e.data.size > 0) chunks.push(e.data);
-    };
-
-    recorder.onstop = () => {
-      const blob = new Blob(chunks, { type: chosenMime || 'video/webm' });
-      const url = URL.createObjectURL(blob);
-      setVideoUrl((prev) => {
-        if (prev) URL.revokeObjectURL(prev);
-        return url;
-      });
-      setRecording(false);
-      setProgress(100);
-    };
-
-    const totalMs = slides.length * SLIDE_DURATION_MS;
-    const startTime = performance.now();
-    recorder.start(200);
-
-    const renderLoop = (now: number) => {
-      const elapsed = now - startTime;
-      const pct = Math.min(100, Math.round((elapsed / totalMs) * 100));
-      setProgress(pct);
-
-      const slideIdx = Math.min(slides.length - 1, Math.floor(elapsed / SLIDE_DURATION_MS));
-      const slideProgress = Math.min(1, (elapsed % SLIDE_DURATION_MS) / SLIDE_DURATION_MS);
-      drawReelFrame(ctx, slides, slideIdx, slideProgress, coverImg);
-
-      if (elapsed < totalMs) {
-        requestAnimationFrame(renderLoop);
-      } else {
-        recorder.stop();
+    try {
+      let coverImg: HTMLImageElement | null = null;
+      if (blog.coverImage) {
+        coverImg = await new Promise<HTMLImageElement | null>((resolve) => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          const timer = setTimeout(() => resolve(null), 2000);
+          img.onload = () => {
+            clearTimeout(timer);
+            resolve(img);
+          };
+          img.onerror = () => {
+            clearTimeout(timer);
+            resolve(null);
+          };
+          img.src = blog.coverImage!;
+        });
       }
-    };
 
-    requestAnimationFrame(renderLoop);
+      const canvas = canvasRef.current;
+      const ctx = canvas?.getContext('2d');
+      if (!canvas || !ctx || typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+        setErrorMsg('Your browser does not support in-browser video recording. Try latest Chrome or Edge.');
+        setRecording(false);
+        return;
+      }
+
+      // Draw first frame immediately before starting recorder
+      drawReelFrame(ctx, slides, 0, 0.25, coverImg);
+
+      // Prefer WebM VP8/VP9 first — most reliable with canvas.captureStream across Chrome/Edge/Firefox
+      const mimeCandidates = [
+        'video/webm;codecs=vp9',
+        'video/webm;codecs=vp8',
+        'video/webm',
+        'video/mp4',
+      ];
+      const chosenMime = mimeCandidates.find((m) => {
+        try {
+          return MediaRecorder.isTypeSupported(m);
+        } catch {
+          return false;
+        }
+      });
+
+      const stream = canvas.captureStream(30);
+      let recorder: MediaRecorder;
+      try {
+        recorder = chosenMime
+          ? new MediaRecorder(stream, { mimeType: chosenMime, videoBitsPerSecond: 3_500_000 })
+          : new MediaRecorder(stream);
+      } catch {
+        recorder = new MediaRecorder(stream);
+      }
+
+      const actualMime = recorder.mimeType || chosenMime || 'video/webm';
+      setVideoExt(actualMime.includes('mp4') ? 'mp4' : 'webm');
+
+      const chunks: BlobPart[] = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      recorder.onerror = () => {
+        setErrorMsg('Video recording failed in this browser. Please try Chrome/Edge.');
+        setRecording(false);
+      };
+
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: actualMime });
+        const url = URL.createObjectURL(blob);
+        setVideoUrl((prev) => {
+          if (prev) URL.revokeObjectURL(prev);
+          return url;
+        });
+        setRecording(false);
+        setProgress(100);
+      };
+
+      const totalMs = slides.length * SLIDE_DURATION_MS;
+      const startTime = Date.now();
+      recorder.start(250);
+
+      // Use setInterval (30fps) so recording completes reliably even if tab focus changes
+      const timerId = window.setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const pct = Math.min(100, Math.round((elapsed / totalMs) * 100));
+        setProgress(pct);
+
+        const slideIdx = Math.min(slides.length - 1, Math.floor(elapsed / SLIDE_DURATION_MS));
+        const slideProgress = Math.min(1, (elapsed % SLIDE_DURATION_MS) / SLIDE_DURATION_MS);
+        drawReelFrame(ctx, slides, slideIdx, slideProgress, coverImg);
+
+        if (elapsed >= totalMs) {
+          window.clearInterval(timerId);
+          if (recorder.state !== 'inactive') {
+            recorder.stop();
+          }
+        }
+      }, 33);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to generate video.');
+      setRecording(false);
+    }
   };
 
   const handleCopyCaption = async () => {
@@ -512,6 +544,7 @@ export default function InstagramReelModal({ blog, onClose }: InstagramReelModal
                   fontWeight: 900,
                   borderRadius: 0,
                   '&:hover': { backgroundColor: '#ffd54f' },
+                  '&.Mui-disabled': { backgroundColor: '#333338', color: '#F0C020' },
                 }}
               >
                 {recording ? 'GENERATING...' : videoUrl ? 'RE-GENERATE REEL' : 'GENERATE REEL VIDEO'}
@@ -563,13 +596,21 @@ export default function InstagramReelModal({ blog, onClose }: InstagramReelModal
                 fullWidth
                 value={caption}
                 onChange={(e) => setCaption(e.target.value)}
+                slotProps={{
+                  htmlInput: {
+                    style: {
+                      color: '#F5F5F5',
+                      WebkitTextFillColor: '#F5F5F5',
+                    },
+                  },
+                }}
                 sx={{
                   '& .MuiOutlinedInput-root': {
-                    color: '#E0E0E0',
+                    color: '#F5F5F5',
                     backgroundColor: '#0F0F12',
                     borderRadius: 0,
                     fontSize: '0.85rem',
-                    '& fieldset': { borderColor: '#333333' },
+                    '& fieldset': { borderColor: '#444444' },
                   },
                 }}
               />
