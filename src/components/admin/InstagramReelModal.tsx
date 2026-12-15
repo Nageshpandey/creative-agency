@@ -37,6 +37,8 @@ interface ReelSlide {
   heading: string;
   body: string;
   bullets?: string[];
+  flowSteps?: Array<{ step: string; title: string; detail: string }>;
+  layout?: 'cover' | 'flowchart' | 'cards';
   accent: string;
 }
 
@@ -69,21 +71,40 @@ function truncateCleanly(text: string, maxChars: number): string {
 
 const GENERIC_HEADING_RE = /^(introduction|overview|conclusion|final thoughts|summary|table of contents|faq|faqs|frequently asked questions)$/i;
 
-function pickCrispSentence(rawText: string, maxChars = 155): string {
-  const sentences = rawText
+function pickCrispSummary(paragraphs: string[], fallbackText: string, maxChars = 320): string {
+  const source = paragraphs.length > 0 ? paragraphs.join(' ') : fallbackText;
+  const sentences = source
     .split(/(?<=[.!?])\s+/)
     .map((s) => s.trim())
-    .filter((s) => s.length >= 25 && !/^in this (article|guide|post)/i.test(s));
-  const best = sentences.find((s) => s.length <= maxChars) || sentences[0] || rawText;
-  return truncateCleanly(best, maxChars);
+    .filter((s) => s.length >= 20 && !/^in this (article|guide|post)/i.test(s));
+
+  let result = '';
+  for (const s of sentences) {
+    const candidate = result ? `${result} ${s}` : s;
+    if (candidate.length <= maxChars) {
+      result = candidate;
+    } else {
+      break;
+    }
+  }
+  return result || truncateCleanly(sentences[0] || source, maxChars);
 }
 
 function buildSlidesFromBlog(blog: ReelBlogInput): ReelSlide[] {
   const slides: ReelSlide[] = [
     {
       badge: (blog.category || 'TECH INSIGHTS').toUpperCase(),
-      heading: truncateCleanly(blog.title, 100),
-      body: pickCrispSentence(stripHtml(blog.excerpt || ''), 165),
+      heading: truncateCleanly(blog.title, 105),
+      body: pickCrispSummary([], stripHtml(blog.excerpt || ''), 240),
+      bullets: blog.keywords
+        ? blog.keywords
+            .split(',')
+            .map((k) => k.trim())
+            .filter((k) => k.length >= 3)
+            .slice(0, 3)
+            .map((k) => `Focus: ${k}`)
+        : undefined,
+      layout: 'cover',
       accent: ACCENT_PALETTE[0],
     },
   ];
@@ -104,10 +125,10 @@ function buildSlidesFromBlog(blog: ReelBlogInput): ReelSlide[] {
       .map((p) => stripHtml(p[1]))
       .filter((t) => t.length >= 25);
 
-    const bullets = Array.from(sectionBodyHtml.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi))
-      .map((li) => truncateCleanly(stripHtml(li[1]), 72))
+    let bullets = Array.from(sectionBodyHtml.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi))
+      .map((li) => truncateCleanly(stripHtml(li[1]), 82))
       .filter((t) => t.length >= 8)
-      .slice(0, 3);
+      .slice(0, 5);
 
     const combinedText = `${heading} ${paragraphs.join(' ')}`.toLowerCase();
     let score = 0;
@@ -118,25 +139,46 @@ function buildSlidesFromBlog(blog: ReelBlogInput): ReelSlide[] {
       if (combinedText.includes(kw)) score += 1;
     });
 
-    const summary = paragraphs.length > 0
-      ? pickCrispSentence(paragraphs.join(' '), 160)
-      : pickCrispSentence(stripHtml(sectionBodyHtml), 160);
+    const summary = pickCrispSummary(paragraphs, stripHtml(sectionBodyHtml), 310);
+    if (bullets.length === 0 && paragraphs.length > 1) {
+      bullets = paragraphs
+        .slice(1, 4)
+        .map((p) => truncateCleanly(p, 82))
+        .filter((t) => t.length >= 15);
+    }
 
-    return { order, score, heading: truncateCleanly(heading, 85), summary, bullets };
+    return { order, score, heading: truncateCleanly(heading, 90), summary, bullets };
   });
 
   const selectedSections = rawSections
     .filter((s) => s.heading.length >= 6 && (s.summary.length >= 15 || s.bullets.length > 0))
     .sort((a, b) => b.score - a.score || a.order - b.order)
-    .slice(0, 4)
+    .slice(0, 5)
     .sort((a, b) => a.order - b.order);
 
-  selectedSections.forEach((sec, idx) => {
+  // Visual Flowchart Overview Slide built from the blog's core sections
+  if (selectedSections.length >= 2) {
+    slides.push({
+      badge: 'VISUAL FLOWCHART',
+      heading: 'How It Works (Step-by-Step Overview)',
+      body: '',
+      flowSteps: selectedSections.slice(0, 4).map((sec, idx) => ({
+        step: `0${idx + 1}`,
+        title: truncateCleanly(sec.heading, 48),
+        detail: truncateCleanly(sec.summary || sec.bullets[0] || '', 78),
+      })),
+      layout: 'flowchart',
+      accent: '#38BDF8',
+    });
+  }
+
+  selectedSections.slice(0, 4).forEach((sec, idx) => {
     slides.push({
       badge: `KEY POINT 0${idx + 1}`,
       heading: sec.heading,
       body: sec.summary || 'Practical engineering insight from Code Minerals.',
       bullets: sec.bullets,
+      layout: 'cards',
       accent: ACCENT_PALETTE[(idx + 1) % ACCENT_PALETTE.length],
     });
   });
@@ -148,18 +190,24 @@ function buildSlidesFromBlog(blog: ReelBlogInput): ReelSlide[] {
     sentences.slice(0, 4).forEach((sentence, idx) => {
       slides.push({
         badge: `KEY POINT 0${idx + 1}`,
-        heading: truncateCleanly(sentence, 88),
-        body: sentences[idx + 1] ? truncateCleanly(sentences[idx + 1], 150) : '',
+        heading: truncateCleanly(sentence, 90),
+        body: sentences[idx + 1] ? truncateCleanly(sentences[idx + 1], 240) : '',
+        layout: 'cards',
         accent: ACCENT_PALETTE[(idx + 1) % ACCENT_PALETTE.length],
       });
     });
   }
 
   slides.push({
-    badge: 'FULL GUIDE LIVE',
-    heading: 'Read the complete breakdown on Code Minerals',
-    body: 'Direct article link is in the caption & bio.',
-    bullets: ['Blog: codeminerals.com/blogs', 'Follow: @code.minerals', 'Free Audit: codeminerals.com/contact'],
+    badge: 'FOLLOW FOR MORE',
+    heading: 'Follow @code.minerals for more content like this!',
+    body: 'Save this Reel and read the complete breakdown on our blog. Need Web, SaaS, or AI engineering? Reach out anytime.',
+    bullets: [
+      'Follow @code.minerals for daily tech & SEO tips',
+      'Full Guide: codeminerals.com/blogs',
+      'Free Audit: codeminerals.com/contact',
+    ],
+    layout: 'cards',
     accent: '#F0C020',
   });
 
@@ -326,40 +374,109 @@ function drawReelFrame(
 
   // Main slide heading
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '900 60px Inter, system-ui, sans-serif';
-  const headingLines = wrapCanvasText(ctx, slide.heading, REEL_WIDTH - 176).slice(0, 5);
-  let cursorY = 605 + offsetY;
+  ctx.font = '900 58px Inter, system-ui, sans-serif';
+  const headingLines = wrapCanvasText(ctx, slide.heading, REEL_WIDTH - 176).slice(0, 4);
+  let cursorY = 600 + offsetY;
   for (const line of headingLines) {
     ctx.fillText(line, 88, cursorY);
-    cursorY += 76;
+    cursorY += 72;
   }
 
-  // Supporting body text
-  if (slide.body) {
-    cursorY += 26;
-    ctx.fillStyle = 'rgba(255,255,255,0.9)';
-    ctx.font = '600 37px Inter, system-ui, sans-serif';
-    const bodyLines = wrapCanvasText(ctx, slide.body, REEL_WIDTH - 176).slice(0, 6);
-    for (const line of bodyLines) {
-      ctx.fillText(line, 88, cursorY);
-      cursorY += 52;
-    }
-  }
+  if (slide.layout === 'flowchart' && slide.flowSteps && slide.flowSteps.length > 0) {
+    // Visual step-by-step Flowchart boxes connected by arrows
+    let boxY = cursorY + 26;
+    const boxW = REEL_WIDTH - 176;
+    const boxH = 148;
+    const stepGap = 52;
 
-  // Optional bullet takeaways for richer slide details
-  if (slide.bullets && slide.bullets.length > 0) {
-    cursorY += 28;
-    ctx.font = '700 34px Inter, system-ui, sans-serif';
-    for (const bullet of slide.bullets) {
-      ctx.fillStyle = slide.accent;
-      ctx.fillText('▸', 88, cursorY);
-      ctx.fillStyle = '#F5F5F5';
-      const bLines = wrapCanvasText(ctx, bullet, REEL_WIDTH - 224).slice(0, 2);
-      for (const bLine of bLines) {
-        ctx.fillText(bLine, 132, cursorY);
-        cursorY += 46;
+    slide.flowSteps.forEach((node, idx) => {
+      if (boxY + boxH > 1525) return;
+
+      // Node card
+      ctx.fillStyle = '#191920';
+      ctx.fillRect(88, boxY, boxW, boxH);
+      ctx.strokeStyle = ACCENT_PALETTE[idx % ACCENT_PALETTE.length];
+      ctx.lineWidth = 4;
+      ctx.strokeRect(88, boxY, boxW, boxH);
+
+      // Step number badge
+      ctx.fillStyle = ACCENT_PALETTE[idx % ACCENT_PALETTE.length];
+      ctx.fillRect(108, boxY + 24, 72, 52);
+      ctx.fillStyle = '#121212';
+      ctx.font = '900 30px Inter, system-ui, sans-serif';
+      ctx.fillText(node.step, 124, boxY + 60);
+
+      // Node title & detail
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 34px Inter, system-ui, sans-serif';
+      ctx.fillText(truncateCleanly(node.title, 36), 202, boxY + 56);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.78)';
+      ctx.font = '500 28px Inter, system-ui, sans-serif';
+      const detailLines = wrapCanvasText(ctx, node.detail, boxW - 134).slice(0, 2);
+      detailLines.forEach((dLine, dIdx) => {
+        ctx.fillText(dLine, 202, boxY + 98 + dIdx * 34);
+      });
+
+      // Connector arrow to next node
+      if (idx < slide.flowSteps!.length - 1 && boxY + boxH + stepGap + 80 <= 1540) {
+        const midX = 88 + boxW / 2;
+        const arrowTop = boxY + boxH + 6;
+        const arrowBot = boxY + boxH + stepGap - 8;
+        ctx.strokeStyle = slide.accent;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(midX, arrowTop);
+        ctx.lineTo(midX, arrowBot);
+        ctx.stroke();
+
+        ctx.fillStyle = slide.accent;
+        ctx.beginPath();
+        ctx.moveTo(midX - 14, arrowBot - 12);
+        ctx.lineTo(midX + 14, arrowBot - 12);
+        ctx.lineTo(midX, arrowBot + 4);
+        ctx.closePath();
+        ctx.fill();
       }
-      cursorY += 12;
+
+      boxY += boxH + stepGap;
+    });
+  } else {
+    // Supporting body text
+    if (slide.body) {
+      cursorY += 22;
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.font = '600 36px Inter, system-ui, sans-serif';
+      const bodyLines = wrapCanvasText(ctx, slide.body, REEL_WIDTH - 176).slice(0, 6);
+      for (const line of bodyLines) {
+        ctx.fillText(line, 88, cursorY);
+        cursorY += 48;
+      }
+    }
+
+    // Visual boxed bullet cards
+    if (slide.bullets && slide.bullets.length > 0) {
+      cursorY += 24;
+      const cardW = REEL_WIDTH - 176;
+      for (const bullet of slide.bullets) {
+        ctx.font = '700 32px Inter, system-ui, sans-serif';
+        const bLines = wrapCanvasText(ctx, bullet, cardW - 84).slice(0, 2);
+        const cardH = Math.max(76, 36 + bLines.length * 42);
+        if (cursorY + cardH > 1520) break;
+
+        ctx.fillStyle = 'rgba(255,255,255,0.06)';
+        ctx.fillRect(88, cursorY, cardW, cardH);
+        ctx.fillStyle = slide.accent;
+        ctx.fillRect(88, cursorY, 10, cardH);
+
+        ctx.fillStyle = slide.accent;
+        ctx.fillText('▸', 114, cursorY + 46);
+        ctx.fillStyle = '#F5F5F5';
+        bLines.forEach((bLine, i) => {
+          ctx.fillText(bLine, 154, cursorY + 46 + i * 40);
+        });
+        cursorY += cardH + 16;
+      }
     }
   }
   ctx.restore();
